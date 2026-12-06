@@ -4,15 +4,31 @@ import GoalTracker
 Rectangle {
     id: root
 
-    property string text: "Раздел"
     property string icon: ""
+    property string text: "Раздел"
     property bool selected: false
+    property bool hovered: false
+    signal clicked()
 
     implicitHeight: Theme.px(42)
-    implicitWidth: Theme.px(200)
+    implicitWidth: Theme.px(168)
     radius: Theme.px(8)
 
-    color: selected ? Theme.accent : "transparent"
+    color: selected
+            ? Theme.accent
+            : hovered
+              ? Theme.background
+              : "transparent"
+
+    MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+
+        onEntered: root.hovered = true
+        onExited: root.hovered = false
+
+        onClicked: root.clicked()
+    }
 
     Row {
         anchors.fill: parent
