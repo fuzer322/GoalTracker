@@ -20,7 +20,10 @@ qt_add_qml_module(appGoalTracker
     URI GoalTracker
     VERSION 1.0
     QML_FILES qml/Main.qml
-    qml/pages/SettingsPage.qml
+    qml/pages/Dashboard.qml
+    qml/pages/Goals.qml
+    qml/pages/Calendar.qml
+    qml/pages/Settings.qml
     qml/styles/Theme.qml
     qml/components/Sidebar.qml
     qml/components/NavButton.qml

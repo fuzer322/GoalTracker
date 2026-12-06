@@ -1,5 +1,13 @@
 import QtQuick
+import GoalTracker
 
 Rectangle {
-    text: "Дашборд"
+    color: Theme.accent
+
+    Text {
+        anchors.centerIn: parent
+        text: "Дашборд"
+        color: Theme.fontColor
+        font.pixelSize: Theme.px(24)
+    }
 }
