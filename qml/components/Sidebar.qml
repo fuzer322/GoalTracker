@@ -16,7 +16,7 @@ Rectangle {
 
         width: implicitWidth
         anchors.fill: parent
-        spacing: 0
+        spacing: Theme.px(2)
         ColumnLayout {
             NavButton {
                 text: "Дашборд"

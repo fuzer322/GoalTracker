@@ -7,12 +7,9 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
 
-    int fontId = QFontDatabase::addApplicationFont(
-        ":/fonts/Montserrat-Regular.ttf"
-    );
+    int fontId = QFontDatabase::addApplicationFont(":/fonts/Montserrat-Regular.ttf");
     QFont font("Montserrat");
     font.setWeight(QFont::Medium);
-
     app.setFont(font);
 
     QQmlApplicationEngine engine;

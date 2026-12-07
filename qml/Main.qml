@@ -1,15 +1,16 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls
 import "./components"
 import GoalTracker
 
-Window {
+ApplicationWindow {
     id: app
     width: 500
     height: 500
     visible: true
-    color: Theme.surface
     title: qsTr("Hello World")
+    color: Theme.surface
 
     property var pageSources: ({
         "dashboard": "./pages/Dashboard.qml",
