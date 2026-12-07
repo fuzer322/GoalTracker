@@ -1,51 +1,51 @@
-import QtQuick
-import QtQuick.Layouts
-import QtQuick.Controls
-import "./components"
 import GoalTracker
 
 ApplicationWindow {
     id: app
-    width: 500
-    height: 500
+    width: Theme.px(850)
+    height: Theme.px(550)
     visible: true
-    title: qsTr("Hello World")
-    color: Theme.surface
+    title: "GoalTracker"
+    color: Theme.background
+    Behavior on color { ColorAnimation { duration: 150 } }
 
-    property var pageSources: ({
-        "dashboard": "./pages/Dashboard.qml",
-        "calendar": "./pages/Calendar.qml",
-        "goals": "./pages/Goals.qml",
-        "settings": "./pages/Settings.qml"
-    })
+    minimumWidth: sidebar.implicitWidth + Theme.px(440)
+    minimumHeight: sidebar.implicitHeight + Theme.px(24)
+
+    readonly property var pageOrder: ["dashboard", "calendar", "goals", "settings"]
 
     RowLayout {
+        id: main
         anchors.fill: parent
         anchors.margins: Theme.px(12)
         spacing: Theme.px(12)
 
         Sidebar {
+            id: sidebar
             Layout.fillHeight: true
 
             onPageSelected: function(page) {
-                pageLoader.source = pageSources[page]
+                pageStack.currentIndex = app.pageOrder.indexOf(page)
             }
         }
 
         Rectangle {
-            anchors.margins: Theme.px(12)
             Layout.preferredWidth: Theme.px(1)
             Layout.fillHeight: true
-            color: "#C0C0C0"
+            color: Theme.border
+            Behavior on color { ColorAnimation { duration: 150 } }
         }
 
-        Loader {
-            id: pageLoader
-
+        StackLayout {
+            id: pageStack
             Layout.fillWidth: true
             Layout.fillHeight: true
+            currentIndex: 0
 
-            source: "./pages/Dashboard.qml"
+            Dashboard {}
+            Calendar {}
+            Goals {}
+            Settings {}
         }
     }
 }
