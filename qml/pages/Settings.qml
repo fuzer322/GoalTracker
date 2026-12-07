@@ -1,13 +1,12 @@
 import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 Rectangle {
-    color: Theme.accent
+    color: Theme.background
+    radius: Theme.px(8)
 
-    Text {
-        anchors.centerIn: parent
-        text: "Настройки"
-        color: Theme.fontColor
-        font.pixelSize: Theme.px(24)
+    ColumnLayout {
+
     }
 }

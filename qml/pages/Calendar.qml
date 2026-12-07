@@ -1,5 +1,4 @@
 import QtQuick
-import QtQUick.Layouts
 import GoalTracker
 
 Rectangle {

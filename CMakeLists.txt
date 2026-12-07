@@ -16,6 +16,10 @@ set_source_files_properties(
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE
 )
 
+file(GLOB FONT_FILES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/qml/styles/fonts/*.ttf"
+)
+
 qt_add_qml_module(appGoalTracker
     URI GoalTracker
     VERSION 1.0
@@ -28,6 +32,18 @@ qt_add_qml_module(appGoalTracker
     qml/components/Sidebar.qml
     qml/components/NavButton.qml
     RESOURCES README.md
+)
+
+foreach(FONT ${FONT_FILES})
+    get_filename_component(FONT_NAME "${FONT}" NAME)
+    set_source_files_properties(${FONT} PROPERTIES
+        QT_RESOURCE_ALIAS "${FONT_NAME}"
+    )
+endforeach()
+
+qt_add_resources(appGoalTracker "app_fonts"
+    PREFIX "/fonts"
+    FILES ${FONT_FILES}
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
