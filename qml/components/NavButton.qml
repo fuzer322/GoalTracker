@@ -1,52 +1,42 @@
-import QtQuick
 import GoalTracker
 
-Rectangle {
+AbstractButton {
     id: root
 
-    property string icon: ""
-    property string text: "Раздел"
     property bool selected: false
-    property bool hovered: false
-    signal clicked()
 
     implicitHeight: Theme.px(42)
     implicitWidth: Theme.px(168)
-    radius: Theme.px(8)
+    leftPadding: Theme.px(12)
+    rightPadding: Theme.px(12)
 
-    color: selected
-            ? Theme.accent
-            : hovered
-              ? Theme.background
-              : "transparent"
-
-    MouseArea {
-        anchors.fill: parent
-        hoverEnabled: true
-
-        onEntered: root.hovered = true
-        onExited: root.hovered = false
-
-        onClicked: root.clicked()
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursos
     }
 
-    Row {
-        anchors.fill: parent
-        anchors.leftMargin: Theme.px(12)
-        anchors.rightMargin: Theme.px(12)
+    background: Rectangle {
+        radius: Theme.px(8)
+        color: selected
+                ? Theme.accent
+                : root.hovered
+                  ? Qt.tint(Theme.background, Qt.alpha(Theme.fontColor, 0.08))
+                  : Theme.elevated
+        border.width: Theme.px(2)
+        border.color: root.selected ? Theme.accent : Theme.border
+
+        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on border.color { ColorAnimation { duration: 150 } }
+    }
+
+    contentItem: RowLayout {
         spacing: Theme.px(10)
 
-        Text {
-            text: root.icon
-            color: Theme.fontColor
-            font.pixelSize: Theme.px(18)
-            anchors.verticalCenter: parent.verticalCenter
-        }
-        Text {
+        Label {
             text: root.text
-            color: Theme.fontColor
             font.pixelSize: Theme.px(14)
-            anchors.verticalCenter: parent.verticalCenter
+            font.weight: root.selected ? 600 : 500
+            color: root.selected ? Theme.accentText : Theme.fontColor
+            Behavior on color { ColorAnimation { duration: 150 } }
         }
     }
 }

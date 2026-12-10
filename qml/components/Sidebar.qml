@@ -1,50 +1,54 @@
-import QtQuick
-import QtQuick.Layouts
 import GoalTracker
 
 Rectangle {
-    id: sidebar
-
+    id: root
     color: Theme.surface
-    implicitWidth: content.implicitWidth
+    Behavior on color { ColorAnimation { duration: 150 } }
+
+    implicitWidth: content.implicitWidth + Theme.px(24)
+    implicitHeight: content.implicitHeight + Theme.px(24)
+    radius: Theme.px(8)
+    clip: true
 
     property string currentPage: "dashboard"
     signal pageSelected(string page)
+    signal exitRequest()
 
     ColumnLayout {
         id: content
 
-        width: implicitWidth
         anchors.fill: parent
+        anchors.margins: Theme.px(12)
         spacing: Theme.px(2)
+
         ColumnLayout {
             NavButton {
                 text: "Дашборд"
-                selected: sidebar.currentPage == "dashboard"
+                selected: root.currentPage == "dashboard"
 
                 onClicked: {
-                    sidebar.currentPage = "dashboard"
-                    sidebar.pageSelected("dashboard")
+                    root.currentPage = "dashboard"
+                    root.pageSelected("dashboard")
                 }
             }
 
             NavButton {
                 text: "Календарь"
-                selected: sidebar.currentPage == "calendar"
+                selected: root.currentPage == "calendar"
 
                 onClicked: {
-                    sidebar.currentPage = "calendar"
-                    sidebar.pageSelected("calendar")
+                    root.currentPage = "calendar"
+                    root.pageSelected("calendar")
                 }
             }
 
             NavButton {
                 text: "Цели"
-                selected: sidebar.currentPage == "goals"
+                selected: root.currentPage == "goals"
 
                 onClicked: {
-                    sidebar.currentPage = "goals"
-                    sidebar.pageSelected("goals")
+                    root.currentPage = "goals"
+                    root.pageSelected("goals")
                 }
             }
         }
@@ -53,19 +57,18 @@ Rectangle {
         }
         ColumnLayout {
             NavButton {
-                icon: "⚙"
                 text: "Настройки"
-                selected: sidebar.currentPage === "settings"
+                selected: root.currentPage === "settings"
 
                 onClicked: {
-                    sidebar.currentPage = "settings"
-                    sidebar.pageSelected("settings")
+                    root.currentPage = "settings"
+                    root.pageSelected("settings")
                 }
             }
 
             NavButton {
-                icon: "⇥"
                 text: "Выход"
+                onClicked: root.exitRequest()
             }
         }
     }

@@ -14,6 +14,15 @@ ApplicationWindow {
 
     readonly property var pageOrder: ["dashboard", "calendar", "goals", "settings"]
 
+    ExitDialog {
+        id: exitDialog
+    }
+
+    onClosing: function(close) {
+        close.accepted = false
+        exitDialog.open()
+    }
+
     RowLayout {
         id: main
         anchors.fill: parent
@@ -24,9 +33,8 @@ ApplicationWindow {
             id: sidebar
             Layout.fillHeight: true
 
-            onPageSelected: function(page) {
-                pageStack.currentIndex = app.pageOrder.indexOf(page)
-            }
+            onPageSelected: function(page) { pageStack.currentIndex = app.pageOrder.indexOf(page) }
+            onExitRequest: exitDialog.open()
         }
 
         Rectangle {

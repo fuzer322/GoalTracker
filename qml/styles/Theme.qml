@@ -4,7 +4,7 @@ import GoalTracker
 QtObject {
     id: root
 
-    property string currentTheme: "light"
+    property string currentTheme: "dark"
 
     property Settings storage: Settings {
         property alias theme: root.currentTheme

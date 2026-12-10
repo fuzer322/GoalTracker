@@ -1,14 +1,120 @@
-import QtQuick
-import QtQuick.Layouts
 import GoalTracker
 
-Rectangle {
-    color: Theme.accent
-
-    Text {
-        anchors.centerIn: parent
-        text: "Дашборд"
+AppPage {
+    id: root
+    title: "Дашбоард"
+    Label {
+        text: "322"
         color: Theme.fontColor
-        font.pixelSize: Theme.px(24)
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
+    }    Label {
+        text: "322"
+        color: Theme.fontColor
+    }
+    Label {
+        text: "попа"
+        color: Theme.fontColor
     }
 }

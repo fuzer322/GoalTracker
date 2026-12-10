@@ -2,15 +2,30 @@
 #include <QQmlApplicationEngine>
 #include <QFontDatabase>
 #include <QFont>
+#include <QQuickStyle>
+#include <QDirIterator>
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
 
-    int fontId = QFontDatabase::addApplicationFont(":/fonts/Montserrat-Regular.ttf");
-    QFont font("Montserrat");
-    font.setWeight(QFont::Medium);
-    app.setFont(font);
+    app.setOrganizationName("fuzer322");
+    app.setApplicationName("GoalTracker");
+
+    QQuickStyle::setStyle("Basic");
+    QDirIterator it(":/GoalTracker/fonts", {"*.ttf"}, QDir::Files);
+    QString fontFamily;
+
+    while (it.hasNext()) {
+        int id = QFontDatabase::addApplicationFont(it.next());
+        if (id != -1 && fontFamily.isEmpty()) fontFamily = QFontDatabase::applicationFontFamilies(id).at(0);
+    }
+
+    if (!fontFamily.isEmpty()) {
+        QFont font(fontFamily);
+        font.setWeight(QFont::Medium);
+        app.setFont(font);
+    }
 
     QQmlApplicationEngine engine;
     const QUrl url(QStringLiteral("qrc:/GoalTracker/qml/Main.qml"));

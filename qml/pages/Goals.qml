@@ -1,14 +1,14 @@
-import QtQuick
-import QtQuick.Layouts
 import GoalTracker
 
 Rectangle {
-    color: Theme.accent
+    id: root
 
-    Text {
-        anchors.centerIn: parent
-        text: "Цели"
-        color: Theme.fontColor
-        font.pixelSize: Theme.px(24)
+    color: Theme.surface
+    Behavior on color { ColorAnimation { duration: 150 } }
+
+    radius: Theme.px(8)
+
+    ColumnLayout {
+
     }
 }
