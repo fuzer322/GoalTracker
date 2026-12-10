@@ -16,15 +16,26 @@ set_source_files_properties(
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE
 )
 
-file(GLOB FONT_FILES CONFIGURE DEPENDS
+file(GLOB FONT_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/qml/styles/fonts/*.ttf"
     "${CMAKE_CURRENT_SOURCE_DIR}/qml/styles/fonts/*.otf"
+)
+
+file(GLOB SVG_FILES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/qml/styles/svg/*.svg"
 )
 
 foreach(FONT ${FONT_FILES})
     get_filename_component(FONT_NAME "${FONT}" NAME)
     set_source_files_properties(${FONT} PROPERTIES
         QT_RESOURCE_ALIAS "fonts/${FONT_NAME}"
+    )
+endforeach()
+
+foreach(SVG ${SVG_FILES})
+    get_filename_component(SVG_NAME "${SVG}" NAME)
+    set_source_files_properties(${SVG} PROPERTIES
+        QT_RESOURCE_ALIAS "svg/${SVG_NAME}"
     )
 endforeach()
 
@@ -48,9 +59,11 @@ qt_add_qml_module(appGoalTracker
         qml/components/NavButton.qml
         qml/components/ExitDialog.qml
         qml/pages/AppPage.qml
+        qml/components/Divider.qml
     RESOURCES
         README.md
         ${FONT_FILES}
+        ${SVG_FILES}
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

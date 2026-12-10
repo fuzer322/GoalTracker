@@ -9,7 +9,11 @@ ApplicationWindow {
     color: Theme.background
     Behavior on color { ColorAnimation { duration: 150 } }
 
-    minimumWidth: sidebar.implicitWidth + Theme.px(440)
+    onWidthChanged: {
+            sidebar.maxExpandedWidth = Math.max(sidebar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
+    }
+
+    minimumWidth: sidebar.collapsedWidth + Theme.px(440)
     minimumHeight: sidebar.implicitHeight + Theme.px(24)
 
     readonly property var pageOrder: ["dashboard", "calendar", "goals", "settings"]
@@ -27,21 +31,21 @@ ApplicationWindow {
         id: main
         anchors.fill: parent
         anchors.margins: Theme.px(12)
-        spacing: Theme.px(12)
+        spacing: Theme.px(8)
 
         Sidebar {
             id: sidebar
             Layout.fillHeight: true
 
+            maxExpandedWidth: Math.max(minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
+
             onPageSelected: function(page) { pageStack.currentIndex = app.pageOrder.indexOf(page) }
             onExitRequest: exitDialog.open()
         }
 
-        Rectangle {
-            Layout.preferredWidth: Theme.px(1)
-            Layout.fillHeight: true
-            color: Theme.border
-            Behavior on color { ColorAnimation { duration: 150 } }
+        Divider {
+            sidebar: sidebar
+            windowRef: app
         }
 
         StackLayout {
