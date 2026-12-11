@@ -15,7 +15,7 @@ Dialog {
     background: Rectangle {
         color: Theme.surface
         radius: Theme.px(12)
-        border.width: Theme.px(1)
+        border.width: Theme.px(2)
         border.color: Theme.border
     }
 
@@ -28,25 +28,41 @@ Dialog {
             color: Theme.fontColor
             font.weight: 600
         }
+
         Label {
             text: "Вы выходите"
             font.pixelSize: Theme.px(14)
             color: Theme.textSecondary
         }
         RowLayout {
+            Layout.topMargin: Theme.px(4)
             spacing: Theme.px(10)
-            NavButton {
-                implicitWidth: 0
-                text: "Отмена"
+
+            But {
                 Layout.fillWidth: true
                 onClicked: root.close()
+
+                Label {
+                    anchors.centerIn: parent
+                    text: "Отмена"
+                    font.pixelSize: Theme.px(14)
+                    font.weight: 500
+                    color: Theme.fontColor
+                }
             }
-            NavButton {
-                implicitWidth: 0
-                text: "Выйти"
+
+            But {
                 Layout.fillWidth: true
-                selected: true
+                primary: true
                 onClicked: Qt.exit(0)
+
+                Label {
+                    anchors.centerIn: parent
+                    text: "Выйти"
+                    font.pixelSize: Theme.px(14)
+                    font.weight: 600
+                    color: Theme.accentText
+                }
             }
         }
     }

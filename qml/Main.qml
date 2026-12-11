@@ -10,7 +10,7 @@ ApplicationWindow {
     Behavior on color { ColorAnimation { duration: 150 } }
 
     onWidthChanged: {
-            sidebar.maxExpandedWidth = Math.max(sidebar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
+        sidebar.maxExpandedWidth = Math.max(sidebar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
     }
 
     minimumWidth: sidebar.collapsedWidth + Theme.px(440)
@@ -45,7 +45,7 @@ ApplicationWindow {
 
         Divider {
             sidebar: sidebar
-            windowRef: app
+            windowRef: app.contentItem
         }
 
         StackLayout {

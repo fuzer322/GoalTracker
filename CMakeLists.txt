@@ -60,6 +60,7 @@ qt_add_qml_module(appGoalTracker
         qml/components/ExitDialog.qml
         qml/pages/AppPage.qml
         qml/components/Divider.qml
+        qml/components/But.qml
     RESOURCES
         README.md
         ${FONT_FILES}

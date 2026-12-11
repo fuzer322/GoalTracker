@@ -17,7 +17,7 @@ Rectangle {
                                ? collapsedWidth
                                : Math.max(minExpandedWidth, Math.min(expandedWidth, maxExpandedWidth))
     Behavior on targetWidth {
-        enabled: !root.resize
+        enabled: !root.manualResize
         NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
     }
 
@@ -46,7 +46,7 @@ Rectangle {
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/dashboard.svg"
                 text: "Дашборд"
-                selected: root.currentPage == "dashboard"
+                selected: root.currentPage === "dashboard"
                 compact: root.collapsed
                 Layout.fillWidth: true
                 onClicked: { root.currentPage = "dashboard"; root.pageSelected("dashboard") }
@@ -54,7 +54,7 @@ Rectangle {
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/calendar.svg"
                 text: "Календарь"
-                selected: root.currentPage == "calendar"
+                selected: root.currentPage === "calendar"
                 compact: root.collapsed
                 Layout.fillWidth: true
                 onClicked: { root.currentPage = "calendar"; root.pageSelected("calendar") }
@@ -62,7 +62,7 @@ Rectangle {
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/goals.svg"
                 text: "Цели"
-                selected: root.currentPage == "goals"
+                selected: root.currentPage === "goals"
                 compact: root.collapsed
                 Layout.fillWidth: true
                 onClicked: { root.currentPage = "goals"; root.pageSelected("goals") }
@@ -76,7 +76,7 @@ Rectangle {
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/settings.svg"
                 text: "Настройки"
-                selected: root.currentPage == "settings"
+                selected: root.currentPage === "settings"
                 compact: root.collapsed
                 Layout.fillWidth: true
                 onClicked: { root.currentPage = "settings"; root.pageSelected("settings") }

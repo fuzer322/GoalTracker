@@ -3,8 +3,8 @@ import GoalTracker
 Item {
     id: root
 
-    required property var sidebar
-    required property Item windowRef
+    property var sidebar
+    property var windowRef
 
     Layout.preferredWidth: Theme.px(8)
     Layout.fillHeight: true
