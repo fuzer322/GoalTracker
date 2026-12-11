@@ -1,9 +1,7 @@
 import GoalTracker
 
-Rectangle {
+Surface {
     id: root
-    color: Theme.surface
-    Behavior on color { ColorAnimation { duration: 150 } }
 
     property bool collapsed: false
     property bool manualResize: false
@@ -43,6 +41,7 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: Theme.px(6)
+
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/dashboard.svg"
                 text: "Дашборд"
@@ -51,6 +50,7 @@ Rectangle {
                 Layout.fillWidth: true
                 onClicked: { root.currentPage = "dashboard"; root.pageSelected("dashboard") }
             }
+
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/calendar.svg"
                 text: "Календарь"
@@ -59,6 +59,7 @@ Rectangle {
                 Layout.fillWidth: true
                 onClicked: { root.currentPage = "calendar"; root.pageSelected("calendar") }
             }
+
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/goals.svg"
                 text: "Цели"
@@ -73,6 +74,8 @@ Rectangle {
 
         ColumnLayout {
             Layout.fillWidth: true
+            spacing: Theme.px(6)
+
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/settings.svg"
                 text: "Настройки"
@@ -81,6 +84,7 @@ Rectangle {
                 Layout.fillWidth: true
                 onClicked: { root.currentPage = "settings"; root.pageSelected("settings") }
             }
+
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/exit.svg"
                 text: "Выход"

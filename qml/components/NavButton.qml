@@ -10,6 +10,7 @@ But {
     icon.width: Theme.px(20)
     icon.height: Theme.px(20)
     icon.color: root.isHighlighted ? Theme.accentText : Theme.fontColor
+    Behavior on icon.color { ColorAnimation { duration: 150 } }
 
     implicitHeight: Theme.px(42)
     implicitWidth: root.compact ? Theme.px(42) : Theme.px(120)
@@ -25,8 +26,8 @@ But {
         height: root.icon.height
         icon: root.icon
         display: AbstractButton.IconOnly
-        Behavior on color { ColorAnimation { duration: 150 } }
     }
+
     Label {
         text: root.text
         anchors.left: root.hasIcon ? iconItem.right : parent.left
@@ -35,11 +36,9 @@ But {
         anchors.verticalCenter: parent.verticalCenter
 
         font.pixelSize: Theme.px(14)
-        font.weight: root.selected ? 600 : 500
+        font.weight: root.isHighlighted ? 600 : 500
         color: root.isHighlighted ? Theme.accentText : Theme.fontColor
         horizontalAlignment: parent.width > implicitWidth ? Text.AlignHCenter : Text.AlignLeft
         elide: Text.ElideNone
-
-        Behavior on color { ColorAnimation { duration: 150 } }
     }
 }

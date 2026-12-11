@@ -52,7 +52,7 @@ qt_add_qml_module(appGoalTracker
         qml/pages/Dashboard.qml
         qml/pages/Goals.qml
         qml/pages/Calendar.qml
-        qml/pages/Settings.qml
+        qml/pages/ThemesPage.qml
         qml/styles/Theme.qml
         qml/styles/ThemePresets.qml
         qml/components/Sidebar.qml
@@ -64,6 +64,9 @@ qt_add_qml_module(appGoalTracker
         qml/components/SectionCard.qml
         qml/components/ThemeCard.qml
         qml/components/SaveBar.qml
+        qml/components/Surface.qml
+        qml/components/Label.qml
+        qml/pages/Settings.qml
     RESOURCES
         README.md
         ${FONT_FILES}

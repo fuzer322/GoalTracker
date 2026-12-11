@@ -1,18 +1,14 @@
 import GoalTracker
 
-Rectangle {
+Surface {
     id: root
+    clip: true
 
     default property alias content: contentLayout.data
     property alias headerActions: actionsRow.data
     property alias floatingFooter: footerLayer.data
     property string title: ""
     property string subTitle: ""
-
-    radius: Theme.px(8)
-    clip: true
-    color: Theme.surface
-    Behavior on color { ColorAnimation { duration: 150 } }
 
     ColumnLayout {
         anchors.fill: parent
@@ -26,25 +22,21 @@ Rectangle {
             Layout.bottomMargin: Theme.px(14)
             visible: root.title !== ""
 
-            Rectangle {
+            Surface {
                 width: Theme.px(4)
                 Layout.preferredHeight: titleCol.implicitHeight
                 radius: Theme.px(2)
                 color: Theme.accent
-                Behavior on color { ColorAnimation { duration: 150 } }
             }
 
             ColumnLayout {
                 id: titleCol
                 spacing: Theme.px(2)
-                Layout.fillWidth: true
 
                 Label {
                     text: root.title
                     font.pixelSize: Theme.px(20)
                     font.weight: 700
-                    color: Theme.fontColor
-                    Behavior on color { ColorAnimation { duration: 150 } }
                 }
 
                 Label {
@@ -52,12 +44,10 @@ Rectangle {
                     text: root.subTitle
                     font.pixelSize: Theme.px(12)
                     color: Theme.textSecondary
-                    Behavior on color { ColorAnimation { duration: 150 } }
                 }
             }
-            Item {
-                Layout.fillWidth: true;
-            }
+
+            Item { Layout.fillWidth: true }
 
             RowLayout {
                 id: actionsRow
@@ -65,12 +55,12 @@ Rectangle {
             }
         }
 
-        Rectangle {
+        Surface {
             Layout.fillWidth: true
             Layout.preferredHeight: Theme.px(1)
+            radius: 0
             color: Theme.border
             visible: root.title !== ""
-            Behavior on color { ColorAnimation { duration: 150 } }
         }
 
         Flickable {

@@ -1,6 +1,6 @@
 import GoalTracker
 
-Rectangle {
+Surface {
     id: root
 
     property string title: ""
@@ -15,9 +15,6 @@ Rectangle {
     border.width: Theme.px(1)
     border.color: root.clickable && hoverHandler.hovered ? Theme.accent : Theme.border
     implicitHeight: mainCol.implicitHeight + Theme.px(32)
-
-    Behavior on color { ColorAnimation { duration: 150 } }
-    Behavior on border.color { ColorAnimation { duration: 150 } }
 
     HoverHandler {
         id: hoverHandler
@@ -47,8 +44,6 @@ Rectangle {
                 text: root.title
                 font.pixelSize: Theme.px(15)
                 font.weight: 600
-                color: Theme.fontColor
-                Behavior on color { ColorAnimation { duration: 150 } }
             }
 
             Label {
@@ -57,7 +52,6 @@ Rectangle {
                 font.pixelSize: Theme.px(12)
                 color: Theme.textSecondary
                 Layout.fillWidth: true
-                Behavior on color { ColorAnimation { duration: 150 } }
             }
         }
 

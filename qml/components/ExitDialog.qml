@@ -12,12 +12,7 @@ Dialog {
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    background: Rectangle {
-        color: Theme.surface
-        radius: Theme.px(12)
-        border.width: Theme.px(2)
-        border.color: Theme.border
-    }
+    background: Surface { radius: Theme.px(12); border.width: Theme.px(2) }
 
     contentItem: ColumnLayout {
         spacing: Theme.px(12)
@@ -25,7 +20,6 @@ Dialog {
         Label {
             text: "Выход"
             font.pixelSize: Theme.px(16)
-            color: Theme.fontColor
             font.weight: 600
         }
 
@@ -41,28 +35,14 @@ Dialog {
             But {
                 Layout.fillWidth: true
                 onClicked: root.close()
-
-                Label {
-                    anchors.centerIn: parent
-                    text: "Отмена"
-                    font.pixelSize: Theme.px(14)
-                    font.weight: 500
-                    color: Theme.fontColor
-                }
+                text: "Отмена"
             }
 
             But {
                 Layout.fillWidth: true
                 primary: true
                 onClicked: Qt.exit(0)
-
-                Label {
-                    anchors.centerIn: parent
-                    text: "Выйти"
-                    font.pixelSize: Theme.px(14)
-                    font.weight: 600
-                    color: Theme.accentText
-                }
+                text: "Выйти"
             }
         }
     }

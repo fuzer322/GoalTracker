@@ -9,13 +9,12 @@ Item {
     Layout.preferredWidth: Theme.px(8)
     Layout.fillHeight: true
 
-    Rectangle {
+    Surface {
         width: Theme.px(1)
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         color: dividerArea.containsMouse || dividerArea.pressed ? Theme.accent : Theme.border
-        Behavior on color { ColorAnimation { duration: 150 } }
     }
 
     MouseArea {

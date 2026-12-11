@@ -1,14 +1,10 @@
 import GoalTracker
 
-Rectangle {
+AppPage {
     id: root
-
-    color: Theme.surface
-    Behavior on color { ColorAnimation { duration: 150 } }
-
-    radius: Theme.px(8)
-
-    ColumnLayout {
-
+    title: "Цели"
+    subTitle: "Поставленные цели и задачи по их достижению"
+    headerActions: NavButton {
+        text: "Тест"
     }
 }
