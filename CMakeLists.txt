@@ -61,6 +61,9 @@ qt_add_qml_module(appGoalTracker
         qml/pages/AppPage.qml
         qml/components/Divider.qml
         qml/components/But.qml
+        qml/components/SectionCard.qml
+        qml/components/ThemeCard.qml
+        qml/components/SaveBar.qml
     RESOURCES
         README.md
         ${FONT_FILES}

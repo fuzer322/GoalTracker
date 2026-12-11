@@ -25,6 +25,7 @@ But {
         height: root.icon.height
         icon: root.icon
         display: AbstractButton.IconOnly
+        Behavior on color { ColorAnimation { duration: 150 } }
     }
     Label {
         text: root.text

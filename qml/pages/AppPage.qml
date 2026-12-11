@@ -5,6 +5,7 @@ Rectangle {
 
     default property alias content: contentLayout.data
     property alias headerActions: actionsRow.data
+    property alias floatingFooter: footerLayer.data
     property string title: ""
     property string subTitle: ""
 
@@ -81,12 +82,21 @@ Rectangle {
             clip: true
 
             contentWidth: width
-            contentHeight: contentLayout.implicitHeight + Theme.px(40)
+            readonly property real activeFooterHeight: (footerLayer.children.length > 0 && footerLayer.children[0].visible)
+                                                       ? (footerLayer.children[0].height + Theme.px(20))
+                                                       : 0
+            contentHeight: contentLayout.implicitHeight + Theme.px(40) + activeFooterHeight
             boundsBehavior: Flickable.StopAtBounds
 
             ScrollBar.vertical: ScrollBar {
                 id: vBar
+                readonly property bool needScroll: flickable.contentHeight > flickable.height
+
                 policy: ScrollBar.AsNeeded
+                enabled: needScroll
+                opacity: needScroll ? 1.0 : 0
+                Behavior on opacity { NumberAnimation { duration: 150 } }
+
                 implicitWidth: Theme.px(8)
                 padding: Theme.px(2)
 
@@ -115,6 +125,13 @@ Rectangle {
                 spacing: Theme.px(16)
             }
         }
-
+    }
+    Item {
+        id: footerLayer
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: Theme.px(16)
+        height: childrenRect.height
     }
 }
