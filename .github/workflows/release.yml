@@ -33,7 +33,7 @@ jobs:
 
       - name: Configure and Build Static EXE
         run: |
-          /ucrt64/bin/qt-cmake-static -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++"
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/ucrt64/qt6-static -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++"
           cmake --build build --parallel
           cp build/appGoalTracker.exe GoalTracker.exe
           strip GoalTracker.exe
