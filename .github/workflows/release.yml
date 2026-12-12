@@ -1,4 +1,4 @@
-name: Release Single EXE
+name: Release Static Single EXE
 
 on:
   push:
@@ -10,48 +10,38 @@ permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  build-static:
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Add MSVC to PATH
-        uses: ilammy/msvc-dev-cmd@v1
-
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+      - name: Setup MSYS2 with static Qt6
+        uses: msys2/setup-msys2@v2
         with:
-          version: "6.8.2"
-          host: "windows"
-          target: "desktop"
-          arch: "win64_msvc2022_64"
+          msystem: MINGW64
+          update: false
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-qt6-static
 
-      - name: Configure CMake
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build
-        run: cmake --build build --parallel
-
-      - name: Deploy and Pack Single EXE
-        shell: cmd
+      - name: Configure and Build Static EXE
         run: |
-          mkdir dist
-          copy build\appGoalTracker.exe dist\appGoalTracker.exe
-          windeployqt.exe --release --compiler-runtime --no-translations --qmldir qml dist\appGoalTracker.exe
-          if exist build\GoalTracker xcopy /E /I /Y build\GoalTracker dist\GoalTracker
-          7z a -mx=9 app.7z .\dist\*
-          echo ;!@Install@!UTF-8!> config.txt
-          echo RunProgram="appGoalTracker.exe">> config.txt
-          echo GUIMode="2">> config.txt
-          echo ;!@InstallEnd@!>> config.txt
-          copy /b "C:\Program Files\7-Zip\7z.sfx" + config.txt + app.7z GoalTracker.exe
-          if "%GITHUB_REF_TYPE%"=="tag" (echo RELEASE_TAG=%GITHUB_REF_NAME%>> %GITHUB_ENV%) else (echo RELEASE_TAG=v0.1-latest>> %GITHUB_ENV%)
+          /mingw64/qt6-static/bin/qt-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++"
+          cmake --build build --parallel
+          cp build/appGoalTracker.exe GoalTracker.exe
+          strip GoalTracker.exe
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then echo "RELEASE_TAG=$GITHUB_REF_NAME" >> "$GITHUB_ENV"; else echo "RELEASE_TAG=v0.1-latest" >> "$GITHUB_ENV"; fi
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          name: "GoalTracker Windows Release"
+          name: "GoalTracker Windows Static Release"
           files: GoalTracker.exe

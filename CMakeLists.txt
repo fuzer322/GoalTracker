@@ -87,6 +87,8 @@ set_target_properties(appGoalTracker PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
+qt_import_qml_plugins(appGoalTracker)
+
 target_link_libraries(appGoalTracker
     PRIVATE
         Qt6::Quick
