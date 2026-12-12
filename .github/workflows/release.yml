@@ -46,14 +46,11 @@ jobs:
           echo RunProgram="appGoalTracker.exe">> config.txt
           echo GUIMode="2">> config.txt
           echo ;!@InstallEnd@!>> config.txt
-          curl -L -s -o 7zsd.sfx https://github.com
-          copy /b 7zsd.sfx + config.txt + app.7z GoalTracker.exe
+          copy /b "C:\Program Files\7-Zip\7z.sfx" + config.txt + app.7z GoalTracker.exe
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name != \x27\x27 && startsWith(github.ref, \x27refs/tags/\x27) && github.ref_name || \x27v0.1-latest\x27 }}
+          tag_name: ${{ github.ref_type == "tag" && github.ref_name || "v0.1-latest" }}
           name: "GoalTracker Windows Release"
           files: GoalTracker.exe
-          draft: false
-          prerelease: false
