@@ -47,10 +47,11 @@ jobs:
           echo GUIMode="2">> config.txt
           echo ;!@InstallEnd@!>> config.txt
           copy /b "C:\Program Files\7-Zip\7z.sfx" + config.txt + app.7z GoalTracker.exe
+          if "%GITHUB_REF_TYPE%"=="tag" (echo RELEASE_TAG=%GITHUB_REF_NAME%>> %GITHUB_ENV%) else (echo RELEASE_TAG=v0.1-latest>> %GITHUB_ENV%)
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-                    tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1-latest' }}
+          tag_name: ${{ env.RELEASE_TAG }}
           name: "GoalTracker Windows Release"
           files: GoalTracker.exe
