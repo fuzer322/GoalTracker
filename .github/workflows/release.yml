@@ -1,0 +1,59 @@
+name: Release Single EXE
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add MSVC to PATH
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.2"
+          host: "windows"
+          target: "desktop"
+          arch: "win64_msvc2022_64"
+
+      - name: Configure CMake
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Deploy and Pack Single EXE
+        shell: cmd
+        run: |
+          mkdir dist
+          copy build\appGoalTracker.exe dist\appGoalTracker.exe
+          windeployqt.exe --release --compiler-runtime --no-translations --qmldir qml dist\appGoalTracker.exe
+          if exist build\GoalTracker xcopy /E /I /Y build\GoalTracker dist\GoalTracker
+          7z a -mx=9 app.7z .\dist\*
+          echo ;!@Install@!UTF-8!> config.txt
+          echo RunProgram="appGoalTracker.exe">> config.txt
+          echo GUIMode="2">> config.txt
+          echo ;!@InstallEnd@!>> config.txt
+          curl -L -s -o 7zsd.sfx https://github.com
+          copy /b 7zsd.sfx + config.txt + app.7z GoalTracker.exe
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name != \x27\x27 && startsWith(github.ref, \x27refs/tags/\x27) && github.ref_name || \x27v0.1-latest\x27 }}
+          name: "GoalTracker Windows Release"
+          files: GoalTracker.exe
+          draft: false
+          prerelease: false
