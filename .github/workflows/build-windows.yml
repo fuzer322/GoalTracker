@@ -13,15 +13,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: "6.8.*"
+          version: "6.8.3"
           host: "windows"
           target: "desktop"
           arch: "win64_mingw"
           modules: "qtsvg qtshadertools"
-          tools: "tools_mingw,tools_ninja"
+          install-deps: "true"
           setup-python: "false"
 
       - name: Configure CMake
