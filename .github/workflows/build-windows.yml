@@ -16,12 +16,13 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: "6.8.3"
+          version: "6.8.*"
           host: "windows"
           target: "desktop"
           arch: "win64_mingw"
           modules: "qtsvg qtshadertools"
-          install-deps: "true"
+          tools: "tools_mingw,tools_ninja"
+          setup-python: "false"
 
       - name: Configure CMake
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -30,6 +31,7 @@ jobs:
         run: cmake --build build --parallel
 
       - name: Deploy Qt dependencies
+        shell: cmd
         run: |
           mkdir dist
           copy build\appGoalTracker.exe dist\GoalTracker.exe
