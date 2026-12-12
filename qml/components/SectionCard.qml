@@ -51,7 +51,9 @@ Surface {
                 text: root.subTitle
                 font.pixelSize: Theme.px(12)
                 color: Theme.textSecondary
+                wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: mainCol.width
             }
         }
 

@@ -14,6 +14,7 @@ AbstractButton {
     leftPadding: Theme.px(12)
     rightPadding: Theme.px(12)
     opacity: root.enabled ? 1.0 : 0.45
+    Behavior on opacity { NumberAnimation { duration: 150 } }
 
     HoverHandler {
         cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor

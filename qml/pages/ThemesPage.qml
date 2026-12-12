@@ -2,30 +2,25 @@ import GoalTracker
 
 AppPage {
     id: root
-    title: "Темы"
-    subTitle: "Выбор цветовой схемы оформления"
+    title: "Цветовая тема"
+    subTitle: "Выбор готовой палитры или создание своей"
 
-    floatingFooter: SaveBar {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        shown: true
+    signal backRequested()
+
+    headerActions: But {
+        text: "← Назад"
+        onClicked: root.backRequested()
     }
 
     readonly property var builtInThemeKeys: ["light", "dark", "sakura", "cyberpunk", "catppuccin", "nord", "sage", "espresso"]
     readonly property var builtInThemeTitles: ({
-        "light": "Светлая",
-        "dark": "Тёмная",
-        "sakura": "Сакура",
-        "cyberpunk": "Киберпанк",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "sage": "Шалфей",
-        "espresso": "Эспрессо"
+        "light": "Светлая", "dark": "Тёмная", "sakura": "Сакура", "cyberpunk": "Киберпанк",
+        "catppuccin": "Catppuccin", "nord": "Nord", "sage": "Шалфей", "espresso": "Эспрессо"
     })
 
     SectionCard {
         Layout.fillWidth: true
-        title: "Темы"
+        title: "Доступные темы"
 
         GridLayout {
             Layout.fillWidth: true

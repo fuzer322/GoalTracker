@@ -10,11 +10,11 @@ ApplicationWindow {
     Behavior on color { ColorAnimation { duration: 150 } }
 
     onWidthChanged: {
-        sidebar.maxExpandedWidth = Math.max(sidebar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
+        sideBar.maxExpandedWidth = Math.max(sideBar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
     }
 
-    minimumWidth: sidebar.collapsedWidth + Theme.px(440)
-    minimumHeight: sidebar.implicitHeight + Theme.px(24)
+    minimumWidth: sideBar.width + Theme.px(460)
+    minimumHeight: sideBar.implicitHeight + Theme.px(24)
 
     readonly property var pageOrder: ["dashboard", "calendar", "goals", "settings"]
 
@@ -34,7 +34,7 @@ ApplicationWindow {
         spacing: Theme.px(8)
 
         Sidebar {
-            id: sidebar
+            id: sideBar
             Layout.fillHeight: true
 
             maxExpandedWidth: Math.max(minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
@@ -44,7 +44,7 @@ ApplicationWindow {
         }
 
         Divider {
-            sidebar: sidebar
+            sidebar: sideBar
             windowRef: app.contentItem
         }
 
@@ -57,7 +57,59 @@ ApplicationWindow {
             Dashboard {}
             Calendar {}
             Goals {}
-            Settings {}
+
+            Item {
+                id: settingsStack
+                property int currentIndex: 0
+                property bool animateSwipe: false
+                clip: true
+
+                Connections {
+                    target: pageStack
+                    function onCurrentIndexChanged() {
+                        if (pageStack.currentIndex === 3) {
+                            settingsStack.animateSwipe = false
+                            settingsStack.currentIndex = 0
+                        }
+                    }
+                }
+
+                Settings {
+                    width: parent.width
+                    height: parent.height
+                    x: settingsStack.currentIndex === 0 ? 0 : -width * 0.25
+                    opacity: settingsStack.currentIndex === 0 ? 1.0 : 0.4
+                    onOpenThemesRequested: {
+                        settingsStack.animateSwipe = true
+                        settingsStack.currentIndex = 1
+                    }
+
+                    Behavior on x {
+                        enabled: settingsStack.animateSwipe
+                        NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+                    }
+                    Behavior on opacity {
+                        enabled: settingsStack.animateSwipe
+                        NumberAnimation { duration: 240 }
+                    }
+                }
+
+                ThemesPage {
+                    width: parent.width
+                    height: parent.height
+                    x: settingsStack.currentIndex === 1 ? 0 : width
+                    visible: x < width
+                    onBackRequested: {
+                        settingsStack.animateSwipe = true
+                        settingsStack.currentIndex = 0
+                    }
+
+                    Behavior on x {
+                        enabled: settingsStack.animateSwipe
+                        NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+                    }
+                }
+            }
         }
     }
 }

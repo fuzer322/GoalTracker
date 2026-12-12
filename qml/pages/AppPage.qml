@@ -31,12 +31,15 @@ Surface {
 
             ColumnLayout {
                 id: titleCol
+                Layout.fillWidth: true
                 spacing: Theme.px(2)
 
                 Label {
                     text: root.title
                     font.pixelSize: Theme.px(20)
                     font.weight: 700
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
                 }
 
                 Label {
@@ -44,10 +47,10 @@ Surface {
                     text: root.subTitle
                     font.pixelSize: Theme.px(12)
                     color: Theme.textSecondary
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
                 }
             }
-
-            Item { Layout.fillWidth: true }
 
             RowLayout {
                 id: actionsRow

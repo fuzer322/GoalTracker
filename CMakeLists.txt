@@ -5,7 +5,7 @@ project(GoalTracker VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.12 COMPONENTS Quick QuickControls2 REQUIRED)
+find_package(Qt6 6.5 COMPONENTS Quick QuickControls2 Svg REQUIRED)
 
 qt_add_executable(appGoalTracker
     main.cpp
@@ -67,6 +67,9 @@ qt_add_qml_module(appGoalTracker
         qml/components/Surface.qml
         qml/components/Label.qml
         qml/pages/Settings.qml
+        qml/components/Slider.qml
+        qml/components/ComboBox.qml
+        qml/components/Switch.qml
     RESOURCES
         README.md
         ${FONT_FILES}
@@ -88,6 +91,7 @@ target_link_libraries(appGoalTracker
     PRIVATE
         Qt6::Quick
         Qt6::QuickControls2
+        Qt6::Svg
 )
 
 include(GNUInstallDirs)
