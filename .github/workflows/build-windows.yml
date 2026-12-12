@@ -13,21 +13,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.14"
+      - name: Add MSVC to PATH
+        uses: ilammy/msvc-dev-cmd@v1
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: "6.8.3"
+          version: "6.8.2"
           host: "windows"
           target: "desktop"
-          arch: "win64_mingw"
-          modules: "qtsvg qtshadertools"
-          install-deps: "true"
-          setup-python: "false"
+          arch: "win64_msvc2022_64"
 
       - name: Configure CMake
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
