@@ -5,7 +5,7 @@ project(GoalTracker VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 COMPONENTS Quick QuickControls2 Svg REQUIRED)
+find_package(Qt6 6.12 COMPONENTS Quick QuickControls2 Svg REQUIRED)
 
 qt_add_executable(appGoalTracker
     main.cpp
@@ -91,7 +91,6 @@ target_link_libraries(appGoalTracker
     PRIVATE
         Qt6::Quick
         Qt6::QuickControls2
-        Qt6::Svg
 )
 
 include(GNUInstallDirs)
