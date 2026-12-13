@@ -27,8 +27,8 @@ Surface {
     radius: Theme.px(8)
     clip: true
 
-    property string currentPage: "dashboard"
-    signal pageSelected(string page)
+    property int currentIndex: 0
+    signal pageSelected(int index)
     signal exitRequest()
 
     ColumnLayout {
@@ -45,28 +45,28 @@ Surface {
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/dashboard.svg"
                 text: "Дашборд"
-                selected: root.currentPage === "dashboard"
+                selected: root.currentIndex === 0
                 compact: root.collapsed
                 Layout.fillWidth: true
-                onClicked: { root.currentPage = "dashboard"; root.pageSelected("dashboard") }
+                onClicked: root.pageSelected(0)
             }
 
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/calendar.svg"
                 text: "Календарь"
-                selected: root.currentPage === "calendar"
+                selected: root.currentIndex === 1
                 compact: root.collapsed
                 Layout.fillWidth: true
-                onClicked: { root.currentPage = "calendar"; root.pageSelected("calendar") }
+                onClicked: root.pageSelected(1)
             }
 
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/goals.svg"
                 text: "Цели"
-                selected: root.currentPage === "goals"
+                selected: root.currentIndex === 2
                 compact: root.collapsed
                 Layout.fillWidth: true
-                onClicked: { root.currentPage = "goals"; root.pageSelected("goals") }
+                onClicked: root.pageSelected(2)
             }
         }
 
@@ -79,10 +79,10 @@ Surface {
             NavButton {
                 icon.source: "qrc:/GoalTracker/svg/settings.svg"
                 text: "Настройки"
-                selected: root.currentPage === "settings"
+                selected: root.currentIndex === 3
                 compact: root.collapsed
                 Layout.fillWidth: true
-                onClicked: { root.currentPage = "settings"; root.pageSelected("settings") }
+                onClicked: root.pageSelected(3)
             }
 
             NavButton {

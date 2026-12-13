@@ -4,10 +4,12 @@ import GoalTracker
 QtObject {
     id: root
 
-    property string currentTheme: "dark"
+    property string currentTheme: SettingsManager.themeName
 
-    property Settings storage: Settings {
-        property alias theme: root.currentTheme
+    onCurrentThemeChanged: {
+        if (SettingsManager.themeName !== currentTheme) {
+            SettingsManager.themeName = currentTheme
+        }
     }
 
     property ThemePresets presets: ThemePresets {}
@@ -32,7 +34,7 @@ QtObject {
     readonly property color completed: colors.completed || "#10b981"
     readonly property color deadline: colors.deadline || "#f59e0b"
 
-    readonly property real scale: 1.0
+    readonly property real scale: SettingsManager.windowScale
     function px(sz) {
         return sz * scale
     }

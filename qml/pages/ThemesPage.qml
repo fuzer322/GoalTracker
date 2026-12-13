@@ -13,10 +13,6 @@ AppPage {
     }
 
     readonly property var builtInThemeKeys: ["light", "dark", "sakura", "cyberpunk", "catppuccin", "nord", "sage", "espresso"]
-    readonly property var builtInThemeTitles: ({
-        "light": "Светлая", "dark": "Тёмная", "sakura": "Сакура", "cyberpunk": "Киберпанк",
-        "catppuccin": "Catppuccin", "nord": "Nord", "sage": "Шалфей", "espresso": "Эспрессо"
-    })
 
     SectionCard {
         Layout.fillWidth: true
@@ -34,7 +30,7 @@ AppPage {
                 delegate: ThemeCard {
                     readonly property var themeData: Theme.presets.list[modelData]
                     Layout.fillWidth: true
-                    themeName: root.builtInThemeTitles[modelData] || modelData
+                    themeName: modelData
                     previewBg: themeData.background
                     previewSurface: themeData.surface
                     previewAccent: themeData.accent

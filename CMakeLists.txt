@@ -5,7 +5,10 @@ project(GoalTracker VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.12 COMPONENTS Quick QuickControls2 Svg REQUIRED)
+find_package(Qt6 6.12 COMPONENTS Quick QuickControls2 Core Svg Sql Widgets REQUIRED)
+
+qt_policy(SET QTP0001 NEW)
+qt_policy(SET QTP0004 NEW)
 
 qt_add_executable(appGoalTracker
     main.cpp
@@ -42,11 +45,15 @@ endforeach()
 qt_add_qml_module(appGoalTracker
     URI GoalTracker
     VERSION 1.0
+    RESOURCE_PREFIX /
     IMPORTS
         QtQuick
         QtQuick.Controls
         QtQuick.Layouts
         QtCore
+    SOURCES
+        src/SettingsManager.h
+        src/SettingsManager.cpp
     QML_FILES
         qml/Main.qml
         qml/pages/Dashboard.qml
@@ -91,7 +98,12 @@ target_link_libraries(appGoalTracker
     PRIVATE
         Qt6::Quick
         Qt6::QuickControls2
+        Qt6::Core
+        Qt6::Sql
+        Qt6::Widgets
 )
+
+target_include_directories(appGoalTracker PRIVATE src)
 
 include(GNUInstallDirs)
 install(TARGETS appGoalTracker

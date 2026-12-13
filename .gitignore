@@ -82,3 +82,11 @@ CMakeLists.txt.user*
 .uic/
 /build*/
 /.qtcreator/
+
+build/
+.vscode/
+.continue/
+.clinerules/
+TZ.md
+KR.csv
+*.user

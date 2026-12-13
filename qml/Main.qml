@@ -16,7 +16,7 @@ ApplicationWindow {
     minimumWidth: sideBar.width + Theme.px(460)
     minimumHeight: sideBar.implicitHeight + Theme.px(24)
 
-    readonly property var pageOrder: ["dashboard", "calendar", "goals", "settings"]
+    readonly property var pageOrder: [0, 1, 2, 3]
 
     ExitDialog {
         id: exitDialog
@@ -33,13 +33,20 @@ ApplicationWindow {
         anchors.margins: Theme.px(12)
         spacing: Theme.px(8)
 
-        Sidebar {
+    Sidebar {
             id: sideBar
             Layout.fillHeight: true
+            currentIndex: pageStack.currentIndex
 
             maxExpandedWidth: Math.max(minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
 
-            onPageSelected: function(page) { pageStack.currentIndex = app.pageOrder.indexOf(page) }
+            onPageSelected: function(targetIdx) {
+                sideBar.currentIndex = targetIdx
+                if (targetIdx === 3) {
+                    settingsStack.currentIndex = 0
+                }
+                pageStack.currentIndex = targetIdx
+            }
             onExitRequest: exitDialog.open()
         }
 
@@ -52,61 +59,64 @@ ApplicationWindow {
             id: pageStack
             Layout.fillWidth: true
             Layout.fillHeight: true
-            currentIndex: 0
+            currentIndex: SettingsManager.startPage
 
-            Dashboard {}
-            Calendar {}
-            Goals {}
+            Component.onCompleted: {
+                sideBar.currentIndex = SettingsManager.startPage
+                pageStack.currentIndex = SettingsManager.startPage
+            }
+
+            Connections {
+                target: pageStack
+                function onCurrentIndexChanged() {
+                    sideBar.currentIndex = pageStack.currentIndex
+                }
+            }
+
+            Dashboard {
+                opacity: pageStack.currentIndex === 0 ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            }
+            Calendar {
+                opacity: pageStack.currentIndex === 1 ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            }
+            Goals {
+                opacity: pageStack.currentIndex === 2 ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            }
 
             Item {
                 id: settingsStack
                 property int currentIndex: 0
-                property bool animateSwipe: false
                 clip: true
 
                 Connections {
                     target: pageStack
                     function onCurrentIndexChanged() {
-                        if (pageStack.currentIndex === 3) {
-                            settingsStack.animateSwipe = false
+                        if (pageStack.currentIndex !== 3) {
                             settingsStack.currentIndex = 0
                         }
                     }
                 }
 
                 Settings {
-                    width: parent.width
-                    height: parent.height
-                    x: settingsStack.currentIndex === 0 ? 0 : -width * 0.25
-                    opacity: settingsStack.currentIndex === 0 ? 1.0 : 0.4
+                    anchors.fill: parent
+                    opacity: settingsStack.currentIndex === 0 ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                     onOpenThemesRequested: {
-                        settingsStack.animateSwipe = true
                         settingsStack.currentIndex = 1
-                    }
-
-                    Behavior on x {
-                        enabled: settingsStack.animateSwipe
-                        NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
-                    }
-                    Behavior on opacity {
-                        enabled: settingsStack.animateSwipe
-                        NumberAnimation { duration: 240 }
                     }
                 }
 
                 ThemesPage {
-                    width: parent.width
-                    height: parent.height
-                    x: settingsStack.currentIndex === 1 ? 0 : width
-                    visible: x < width
+                    anchors.fill: parent
+                    opacity: settingsStack.currentIndex === 1 ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                     onBackRequested: {
-                        settingsStack.animateSwipe = true
                         settingsStack.currentIndex = 0
-                    }
-
-                    Behavior on x {
-                        enabled: settingsStack.animateSwipe
-                        NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
                     }
                 }
             }

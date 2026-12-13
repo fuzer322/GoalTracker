@@ -45,23 +45,11 @@ ColumnLayout {
 
         Behavior on border.color { ColorAnimation { duration: 150 } }
 
-        // Кнопка "+"
-        Label {
-            visible: root.isAddCard
-            anchors.centerIn: parent
-            text: "+"
-            font.pixelSize: Theme.px(28)
-            font.weight: 500
-            color: cardHover.hovered ? Theme.accent : Theme.textSecondary
-        }
-
-        // Лёгкая миниатюра на якорях (без вложенных Layout)
         Item {
             visible: !root.isAddCard
             anchors.fill: parent
             anchors.margins: Theme.px(7)
 
-            // Левый сайдбар
             Rectangle {
                 id: miniSidebar
                 anchors.left: parent.left
@@ -97,7 +85,6 @@ ColumnLayout {
                 }
             }
 
-            // Разделитель
             Rectangle {
                 id: miniDivider
                 anchors.left: miniSidebar.right
@@ -108,7 +95,6 @@ ColumnLayout {
                 color: root.pBorder
             }
 
-            // Правая страница
             Rectangle {
                 anchors.left: miniDivider.right
                 anchors.leftMargin: Theme.px(4)
@@ -120,7 +106,6 @@ ColumnLayout {
                 border.width: 1
                 border.color: root.pBorder
 
-                // Индикатор и заголовок
                 Rectangle {
                     id: miniAccentBar
                     anchors.top: parent.top
@@ -143,7 +128,6 @@ ColumnLayout {
                     color: Qt.alpha(root.pText, 0.25)
                 }
 
-                // Линия под заголовком
                 Rectangle {
                     id: miniHeaderLine
                     anchors.top: miniAccentBar.bottom
@@ -155,7 +139,6 @@ ColumnLayout {
                     color: root.pBorder
                 }
 
-                // Нижние две карточки-заглушки
                 Rectangle {
                     id: miniBottomLeft
                     anchors.bottom: parent.bottom
@@ -181,7 +164,6 @@ ColumnLayout {
                     border.color: root.pBorder
                 }
 
-                // Верхняя контентная карточка
                 Rectangle {
                     anchors.top: miniHeaderLine.bottom
                     anchors.bottom: miniBottomLeft.top
@@ -197,7 +179,6 @@ ColumnLayout {
             }
         }
 
-        // Кнопки управления для кастомных тем на TapHandler
         Row {
             visible: !root.isAddCard && root.isCustom && (cardHover.hovered || editHover.hovered || delHover.hovered)
             anchors.bottom: parent.bottom
