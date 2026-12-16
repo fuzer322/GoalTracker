@@ -52,20 +52,25 @@ qt_add_qml_module(appGoalTracker
         QtQuick.Layouts
         QtCore
     SOURCES
+        src/GoalModel.h
+        src/GoalModel.cpp
+        src/DatabaseManager.h
+        src/DatabaseManager.cpp
         src/SettingsManager.h
         src/SettingsManager.cpp
     QML_FILES
         qml/Main.qml
+        qml/pages/AppPage.qml
         qml/pages/Dashboard.qml
         qml/pages/Goals.qml
         qml/pages/Calendar.qml
+        qml/pages/Settings.qml
         qml/pages/ThemesPage.qml
         qml/styles/Theme.qml
         qml/styles/ThemePresets.qml
         qml/components/Sidebar.qml
         qml/components/NavButton.qml
         qml/components/ExitDialog.qml
-        qml/pages/AppPage.qml
         qml/components/Divider.qml
         qml/components/But.qml
         qml/components/SectionCard.qml
@@ -73,7 +78,6 @@ qt_add_qml_module(appGoalTracker
         qml/components/SaveBar.qml
         qml/components/Surface.qml
         qml/components/Label.qml
-        qml/pages/Settings.qml
         qml/components/Slider.qml
         qml/components/ComboBox.qml
         qml/components/Switch.qml

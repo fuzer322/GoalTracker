@@ -16,8 +16,6 @@ ApplicationWindow {
     minimumWidth: sideBar.width + Theme.px(460)
     minimumHeight: sideBar.implicitHeight + Theme.px(24)
 
-    readonly property var pageOrder: [0, 1, 2, 3]
-
     ExitDialog {
         id: exitDialog
     }
