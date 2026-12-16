@@ -1,0 +1,40 @@
+#pragma once
+
+#include <QAbstractListModel>
+#include <QVariantList>
+#include <QtQml>
+
+class GoalModel : public QAbstractListModel {
+    Q_OBJECT
+    QML_ELEMENT
+
+   public:
+    enum GoalRoles {
+        IdRole = Qt::UserRole + 1,
+        TitleRole,
+        DescRole,
+        DeadlineRole,
+        StatusRole,
+        IsArchivedRole,
+        ProgressRole,
+        TasksRole
+    };
+    Q_ENUM(GoalRoles)
+
+    explicit GoalModel(QObject* parent = nullptr);
+
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    Q_INVOKABLE void refreshGoals();
+    Q_INVOKABLE int addNewGoal(const QString& title, const QString& desc, const QString& deadline);
+    Q_INVOKABLE bool removeGoal(int goalId);
+    Q_INVOKABLE bool editGoal(int goalId, const QString& title, const QString& descr, const QString& deadline,
+                              const QString& status);
+    Q_INVOKABLE bool toggleArchive(int goalId, bool archived);
+    Q_INVOKABLE int duplicateGoal(int goalId);
+
+   private:
+    QVariantList m_goals;
+};

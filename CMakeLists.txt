@@ -52,12 +52,14 @@ qt_add_qml_module(appGoalTracker
         QtQuick.Layouts
         QtCore
     SOURCES
-        src/GoalModel.h
-        src/GoalModel.cpp
-        src/DatabaseManager.h
-        src/DatabaseManager.cpp
         src/SettingsManager.h
         src/SettingsManager.cpp
+        src/DatabaseManager.h
+        src/DatabaseManager.cpp
+        src/GoalModel.h
+        src/GoalModel.cpp
+        src/TaskModel.h
+        src/TaskModel.cpp
     QML_FILES
         qml/Main.qml
         qml/pages/AppPage.qml

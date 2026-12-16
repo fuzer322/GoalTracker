@@ -31,7 +31,7 @@ void DatabaseManager::createTables() {
         "CREATE TABLE IF NOT EXISTS goals ("
         "id INTEGER PRIMARY KEY AUTOINCREMENT, "
         "title TEXT NOT NULL, "
-        "description TEXT, "
+        "desc TEXT, "
         "deadline TEXT, "
         "status TEXT DEFAULT 'Создана', "
         "is_archived INTEGER DEFAULT 0)");
@@ -41,37 +41,37 @@ void DatabaseManager::createTables() {
         "id INTEGER PRIMARY KEY AUTOINCREMENT, "
         "goal_id INTEGER, "
         "title TEXT NOT NULL, "
-        "description TEXT, "
+        "desc TEXT, "
         "deadline TEXT, "
         "is_completed INTEGER DEFAULT 0, "
         "notified INTEGER DEFAULT 0, "
         "FOREIGN KEY(goal_id) REFERENCES goals(id) ON DELETE CASCADE)");
 }
 
-int DatabaseManager::addGoal(const QString& title, const QString& description, const QString& deadline) {
+int DatabaseManager::addGoal(const QString& title, const QString& desc, const QString& deadline) {
     QSqlQuery query;
     query.prepare(
         "INSERT INTO goals ("
-        "title, description, deadline, status, is_archived) "
+        "title, desc, deadline, status, is_archived) "
         "VALUES (?, ?, ?, 'Создана', 0)");
 
     query.addBindValue(title);
-    query.addBindValue(description);
+    query.addBindValue(desc);
     query.addBindValue(deadline);
 
     if (query.exec()) return query.lastInsertId().toInt();
     return -1;
 }
 
-bool DatabaseManager::updateGoal(int goalId, const QString& title, const QString& description, const QString& deadline,
+bool DatabaseManager::updateGoal(int goalId, const QString& title, const QString& desc, const QString& deadline,
                                  const QString& status) {
     QSqlQuery query;
     query.prepare(
         "UPDATE goals "
-        "SET title = ?, description = ?, deadline = ?, status = ? "
+        "SET title = ?, desc = ?, deadline = ?, status = ? "
         "WHERE id = ?");
     query.addBindValue(title);
-    query.addBindValue(description);
+    query.addBindValue(desc);
     query.addBindValue(deadline);
     query.addBindValue(status);
     query.addBindValue(goalId);
@@ -101,14 +101,14 @@ bool DatabaseManager::setGoalArchived(int goalId, bool archived) {
 int DatabaseManager::copyGoal(int goalId) {
     QSqlQuery query;
     query.prepare(
-        "SELECT title, description, deadline "
+        "SELECT title, desc, deadline "
         "FROM goals "
         "WHERE id = ?");
 
     if (!query.exec() || !query.next()) return -1;
 
     QString title = query.value("title").toString() + " (Копия)";
-    QString desc = query.value("description").toString();
+    QString desc = query.value("desc").toString();
     QString deadline = query.value("deadline").toString();
 
     int newGoalId = addGoal(title, desc, deadline);
@@ -118,7 +118,7 @@ int DatabaseManager::copyGoal(int goalId) {
     for (const QVariant& taskV : tasks) {
         QVariantMap task = taskV.toMap();
         title = task["title"].toString();
-        desc = task["description"].toString();
+        desc = task["desc"].toString();
         deadline = task["deadline"].toString();
         addTask(newGoalId, title, desc, deadline);
     }
@@ -128,14 +128,14 @@ int DatabaseManager::copyGoal(int goalId) {
 QVariantList DatabaseManager::getAllGoals() const {
     QVariantList list;
     QSqlQuery query(
-        "SELECT id, title, description, deadline, status, is_archived "
+        "SELECT id, title, desc, deadline, status, is_archived "
         "FROM goals");
 
     while (query.next()) {
         QVariantMap map;
         map["id"] = query.value("id");
         map["title"] = query.value("title");
-        map["description"] = query.value("description");
+        map["desc"] = query.value("desc");
         map["deadline"] = query.value("deadline");
         map["status"] = query.value("status");
         map["isArchived"] = query.value("is_archived");
@@ -146,31 +146,30 @@ QVariantList DatabaseManager::getAllGoals() const {
     return list;
 }
 
-int DatabaseManager::addTask(int goalId, const QString& title, const QString& description, const QString& deadline) {
+int DatabaseManager::addTask(int goalId, const QString& title, const QString& desc, const QString& deadline) {
     QSqlQuery query;
     query.prepare(
         "INSERT INTO tasks ("
-        "goal_id, title, description, deadline, is_completed, notified) "
+        "goal_id, title, desc, deadline, is_completed, notified) "
         "VALUES (?, ?, ?, ?, 0, 0)");
 
     query.addBindValue(goalId);
     query.addBindValue(title);
-    query.addBindValue(description);
+    query.addBindValue(desc);
     query.addBindValue(deadline);
 
     if (query.exec()) return query.lastInsertId().toInt();
     return -1;
 }
 
-bool DatabaseManager::updateTask(int taskId, const QString& title, const QString& description,
-                                 const QString& deadline) {
+bool DatabaseManager::updateTask(int taskId, const QString& title, const QString& desc, const QString& deadline) {
     QSqlQuery query;
     query.prepare(
         "UPDATE tasks "
-        "SET title = ?, description = ?, deadline = ? "
+        "SET title = ?, desc = ?, deadline = ? "
         "WHERE id = ?");
     query.addBindValue(title);
-    query.addBindValue(description);
+    query.addBindValue(desc);
     query.addBindValue(deadline);
     query.addBindValue(taskId);
     return query.exec();
@@ -200,7 +199,7 @@ QVariantList DatabaseManager::getTasksForGoal(int goalId) const {
     QVariantList list;
     QSqlQuery query;
     query.prepare(
-        "SELECT id, goal_id, title, description, deadline, is_completed, notified "
+        "SELECT id, goal_id, title, desc, deadline, is_completed, notified "
         "FROM tasks "
         "WHERE goal_id = ? "
         "ORDER BY deadline ASC");
@@ -211,7 +210,7 @@ QVariantList DatabaseManager::getTasksForGoal(int goalId) const {
         map["id"] = query.value("id");
         map["goalId"] = query.value("goal_id");
         map["title"] = query.value("title");
-        map["description"] = query.value("description");
+        map["desc"] = query.value("desc");
         map["deadline"] = query.value("deadline");
         map["isCompleted"] = query.value("is_completed");
         map["notified"] = query.value("notified");
