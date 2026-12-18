@@ -55,7 +55,7 @@ QVariant TaskModel::data(const QModelIndex& index, int role) const {
         case TitleRole:
             return task["title"];
         case DescRole:
-            return task["description"];
+            return task["desc"];
         case DeadlineRole:
             return task["deadline"];
         case IsCompletedRole:

@@ -1,5 +1,6 @@
 #include "DatabaseManager.h"
 
+#include <QDate>
 #include <QDir>
 #include <QStandardPaths>
 
@@ -32,6 +33,7 @@ void DatabaseManager::createTables() {
         "id INTEGER PRIMARY KEY AUTOINCREMENT, "
         "title TEXT NOT NULL, "
         "desc TEXT, "
+        "start_date TEXT, "
         "deadline TEXT, "
         "status TEXT DEFAULT 'Создана', "
         "is_archived INTEGER DEFAULT 0)");
@@ -48,15 +50,19 @@ void DatabaseManager::createTables() {
         "FOREIGN KEY(goal_id) REFERENCES goals(id) ON DELETE CASCADE)");
 }
 
-int DatabaseManager::addGoal(const QString& title, const QString& desc, const QString& deadline) {
+int DatabaseManager::addGoal(const QString& title, const QString& desc, const QString& deadline,
+                             const QString& startDate) {
+    QString actualStart = startDate.isEmpty() ? QDate::currentDate().toString("yyyy.MM.dd") : startDate;
+
     QSqlQuery query;
     query.prepare(
         "INSERT INTO goals ("
-        "title, desc, deadline, status, is_archived) "
-        "VALUES (?, ?, ?, 'Создана', 0)");
+        "title, desc, start_date, deadline, status, is_archived) "
+        "VALUES (?, ?, ?, ?, 'Создана', 0)");
 
     query.addBindValue(title);
     query.addBindValue(desc);
+    query.addBindValue(actualStart);
     query.addBindValue(deadline);
 
     if (query.exec()) return query.lastInsertId().toInt();
@@ -64,14 +70,15 @@ int DatabaseManager::addGoal(const QString& title, const QString& desc, const QS
 }
 
 bool DatabaseManager::updateGoal(int goalId, const QString& title, const QString& desc, const QString& deadline,
-                                 const QString& status) {
+                                 const QString& status, const QString& startDate) {
     QSqlQuery query;
     query.prepare(
         "UPDATE goals "
-        "SET title = ?, desc = ?, deadline = ?, status = ? "
+        "SET title = ?, desc = ?, start_date = ?, deadline = ?, status = ? "
         "WHERE id = ?");
     query.addBindValue(title);
     query.addBindValue(desc);
+    query.addBindValue(startDate);
     query.addBindValue(deadline);
     query.addBindValue(status);
     query.addBindValue(goalId);
@@ -104,6 +111,7 @@ int DatabaseManager::copyGoal(int goalId) {
         "SELECT title, desc, deadline "
         "FROM goals "
         "WHERE id = ?");
+    query.addBindValue(goalId);
 
     if (!query.exec() || !query.next()) return -1;
 
@@ -128,7 +136,7 @@ int DatabaseManager::copyGoal(int goalId) {
 QVariantList DatabaseManager::getAllGoals() const {
     QVariantList list;
     QSqlQuery query(
-        "SELECT id, title, desc, deadline, status, is_archived "
+        "SELECT id, title, desc, start_date, deadline, status, is_archived "
         "FROM goals");
 
     while (query.next()) {
@@ -136,6 +144,7 @@ QVariantList DatabaseManager::getAllGoals() const {
         map["id"] = query.value("id");
         map["title"] = query.value("title");
         map["desc"] = query.value("desc");
+        map["startDate"] = query.value("start_date");
         map["deadline"] = query.value("deadline");
         map["status"] = query.value("status");
         map["isArchived"] = query.value("is_archived");

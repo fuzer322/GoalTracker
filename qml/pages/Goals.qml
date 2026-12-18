@@ -63,13 +63,19 @@ Item {
 
                         delegate: SectionCard {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: Theme.px(120)
+                            Layout.fillHeight: true
                             title: model.title
                             subTitle: model.desc
                             clickable: true
 
                             ProgressBar {
+                                goalStartDate: model.startDate
                                 goalDeadline: model.deadline
+                                tasks: model.tasks
+                                Layout.fillWidth: true
+                            }
+
+                            TaskPreview {
                                 tasks: model.tasks
                                 Layout.fillWidth: true
                             }

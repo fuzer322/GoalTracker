@@ -15,6 +15,7 @@ class GoalModel : public QAbstractListModel {
         IdRole = Qt::UserRole + 1,
         TitleRole,
         DescRole,
+        StartDateRole,
         DeadlineRole,
         StatusRole,
         IsArchivedRole,
@@ -30,10 +31,11 @@ class GoalModel : public QAbstractListModel {
     QHash<int, QByteArray> roleNames() const override;
 
     Q_INVOKABLE void refreshGoals();
-    Q_INVOKABLE int addNewGoal(const QString& title, const QString& desc, const QString& deadline);
+    Q_INVOKABLE int addNewGoal(const QString& title, const QString& desc, const QString& deadline,
+                               const QString& startDate = QString());
     Q_INVOKABLE bool removeGoal(int goalId);
     Q_INVOKABLE bool editGoal(int goalId, const QString& title, const QString& descr, const QString& deadline,
-                              const QString& status);
+                              const QString& status, const QString& startDate);
     Q_INVOKABLE bool toggleArchive(int goalId, bool archived);
     Q_INVOKABLE int duplicateGoal(int goalId);
 

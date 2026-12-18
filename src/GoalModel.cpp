@@ -13,6 +13,7 @@ QHash<int, QByteArray> GoalModel::roleNames() const {
     roles[IdRole] = "id";
     roles[TitleRole] = "title";
     roles[DescRole] = "desc";
+    roles[StartDateRole] = "startDate";
     roles[DeadlineRole] = "deadline";
     roles[StatusRole] = "status";
     roles[IsArchivedRole] = "isArchived";
@@ -42,6 +43,8 @@ QVariant GoalModel::data(const QModelIndex& index, int role) const {
             return goal["title"];
         case DescRole:
             return goal["desc"];
+        case StartDateRole:
+            return goal["startDate"];
         case DeadlineRole:
             return goal["deadline"];
         case StatusRole:
@@ -57,7 +60,8 @@ QVariant GoalModel::data(const QModelIndex& index, int role) const {
     }
 }
 
-int GoalModel::addNewGoal(const QString& title, const QString& desc, const QString& deadline) {
+int GoalModel::addNewGoal(const QString& title, const QString& desc, const QString& deadline,
+                          const QString& startDate) {
     int newId = DatabaseManager::instance()->addGoal(title, desc, deadline);
     if (newId != -1) refreshGoals();
     return newId;
@@ -70,8 +74,8 @@ bool GoalModel::removeGoal(int goalId) {
 }
 
 bool GoalModel::editGoal(int goalId, const QString& title, const QString& desc, const QString& deadline,
-                         const QString& status) {
-    bool success = DatabaseManager::instance()->updateGoal(goalId, title, desc, deadline, status);
+                         const QString& status, const QString& startDate) {
+    bool success = DatabaseManager::instance()->updateGoal(goalId, title, desc, deadline, status, startDate);
     if (success) refreshGoals();
     return success;
 }

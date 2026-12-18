@@ -1,119 +1,218 @@
-import QtQuick
 import GoalTracker
 
-Item {
+ColumnLayout {
     id: root
 
+    property string goalStartDate: ""
     property string goalDeadline: ""
     property var tasks: []
 
     implicitWidth: Theme.px(200)
-    implicitHeight: Theme.px(28)
+    spacing: Theme.px(6)
 
     property color completedColor: Theme.completed
     property color warningColor: Theme.deadline
-    property color dangerColor: "#ef4444"
+    property color dangerColor: Theme.danger
     property color neutralColor: Theme.border
 
+
     property var now: new Date()
-    property var leftDate: root.now
-    property var rightDate: root.now
-    property real nowNorm: 0
-    property color fillColor: root.completedColor
+    property var startDate: root.now
+    property var endDate: root.now
+
+    property real taskProgress: 0.0
+    property real timeProgress: 0.0
+    property int totalTasks: 0
+    property int completedTasks: 0
+    property string leftStatusText: ""
+    property string rightStatusText: ""
+    property color statusColor: root.completedColor
 
     function parseDate(str) {
-        if (!str) return root.now;
-        var parts = str.split(/[.\s]/);
-        return new Date(parts[0], parts[1] - 1, parts[2], parts[3] ? parseInt(parts[3]) : 0);
+        if (!str) return null
+        var parts = str.split(/[.\s:]/)
+        if (parts.length < 3) return null
+        return new Date(
+            parseInt(parts[0]),
+            parseInt(parts[1]) - 1,
+            parseInt(parts[2]),
+            parts[3] ? parseInt(parts[3]) : 23,
+            parts[4] ? parseInt(parts[4]) : 59
+        )
+    }
+
+    function formatShortDate(d) {
+        if (!d) return ""
+        var months = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
+        return d.getDate() + " " + months[d.getMonth()]
     }
 
     function recalculate() {
-        var left = root.now;
-        var nextTask = null;
-        var lastTask = null;
-        var list = root.tasks || [];
+        var list = root.tasks || []
+        var goalStart = parseDate(root.goalStartDate)
+        var goalEnd = parseDate(root.goalDeadline) || root.now
+        var earliest = goalStart || goalEnd
+
+        var completedCount = 0
+        var overdueTask = null
+        var soonTask = null
 
         for (var i = 0; i < list.length; i++) {
-            var d = parseDate(list[i].deadline);
-            if (!list[i].isCompleted) {
-                if (!nextTask || d < parseDate(nextTask.deadline)) {
-                    nextTask = list[i];
+            var task = list[i]
+            var d = parseDate(task.deadline)
+
+            if (d && d < earliest) {
+                earliest = d
+            }
+
+            if (task.isCompleted) {
+                completedCount++
+            } else if (d) {
+                var daysLeft = Math.ceil((d - root.now) / (1000 * 60 * 60 * 24))
+                if (daysLeft < 0) {
+                    if (!overdueTask || d < parseDate(overdueTask.deadline)) {
+                        overdueTask = task
+                    }
+                } else if (daysLeft <= 3) {
+                    if (!soonTask || d < parseDate(soonTask.deadline)) {
+                        soonTask = task
+                    }
                 }
-                if (d < left) left = d;
-            }
-            if (!lastTask || d > parseDate(lastTask.deadline)) {
-                lastTask = list[i];
             }
         }
 
-        root.leftDate = left;
-        root.rightDate = root.goalDeadline ? parseDate(root.goalDeadline) : root.now;
-
-        var span = root.rightDate - root.leftDate;
-        root.nowNorm = span > 0 ? Math.max(0, Math.min(100, (root.now - root.leftDate) / span * 100)) : 0;
-
-        var color = root.completedColor;
-        if (nextTask) {
-            var daysToNext = (parseDate(nextTask.deadline) - root.now) / (1000 * 60 * 60 * 24);
-            if (daysToNext < 3) {
-                color = root.warningColor;
-            }
+        if (earliest >= goalEnd) {
+            earliest = root.now < goalEnd ? root.now : new Date(goalEnd.getTime() - 86400000)
         }
-        if (lastTask && root.now > parseDate(lastTask.deadline)) {
-            color = root.dangerColor;
+
+        root.startDate = earliest
+        root.endDate = goalEnd
+        root.totalTasks = list.length
+        root.completedTasks = completedCount
+        root.taskProgress = list.length > 0 ? (completedCount / list.length) : 0.0
+
+        var totalSpan = root.endDate - root.startDate
+        root.timeProgress = totalSpan > 0
+                ? Math.max(0.0, Math.min(1.0, (root.now - root.startDate) / totalSpan))
+                : 0.0
+
+        // Левая подпись (прогресс задач)
+        if (list.length === 0) {
+            root.leftStatusText = "Нет задач"
+        } else {
+            var pct = Math.round(root.taskProgress * 100)
+            root.leftStatusText = completedCount + " из " + list.length + " (" + pct + "%)"
         }
-        root.fillColor = color;
+
+        // Правая подпись и цвет статуса
+        var daysToGoal = Math.ceil((root.endDate - root.now) / (1000 * 60 * 60 * 24))
+
+        if (list.length > 0 && completedCount === list.length) {
+            root.statusColor = root.completedColor
+            root.rightStatusText = "Выполнено"
+        } else if (daysToGoal < 0) {
+            root.statusColor = root.dangerColor
+            root.rightStatusText = "Просрочено на " + Math.abs(daysToGoal) + " дн."
+        } else if (overdueTask) {
+            root.statusColor = root.dangerColor
+            root.rightStatusText = "Просрочена задача (" + formatShortDate(parseDate(overdueTask.deadline)) + ")"
+        } else if (soonTask) {
+            root.statusColor = root.warningColor
+            root.rightStatusText = "Этап до " + formatShortDate(parseDate(soonTask.deadline))
+        } else if (list.length > 0 && (root.timeProgress > root.taskProgress + 0.15)) {
+            root.statusColor = root.warningColor
+            root.rightStatusText = "Отставание • до " + formatShortDate(root.endDate)
+        } else {
+            root.statusColor = root.completedColor
+            root.rightStatusText = daysToGoal === 0
+                                   ? "Дедлайн сегодня"
+                                   : "До " + formatShortDate(root.endDate) + " (" + daysToGoal + " дн.)"
+        }
     }
 
     Component.onCompleted: recalculate()
     onTasksChanged: recalculate()
+    onGoalStartDateChanged: recalculate()
     onGoalDeadlineChanged: recalculate()
 
-    Rectangle {
-        id: track
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width
-        height: Theme.px(6)
-        radius: height / 2
-        color: root.neutralColor
+    // Верхняя строка: слева счётчик задач, справа понятный статус по срокам
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.px(8)
 
-        Rectangle {
-            width: parent.width * (root.nowNorm / 100)
-            height: parent.height
-            radius: height / 2
-            color: root.fillColor
+        Label {
+            text: root.leftStatusText
+            font.pixelSize: Theme.px(11)
+            font.weight: Font.DemiBold
+            color: Theme.textSecondary
+        }
+
+        Item { Layout.fillWidth: true }
+
+        Label {
+            text: root.rightStatusText
+            font.pixelSize: Theme.px(11)
+            font.weight: Font.DemiBold
+            color: Theme.textSafe(root.statusColor)
+            elide: Text.ElideRight
         }
     }
 
+    // Сама полоса прогресса с засечками этапов и тонкой меткой «Сегодня»
     Item {
-        anchors.fill: parent
+        Layout.fillWidth: true
+        implicitHeight: Theme.px(14)
+
+        Rectangle {
+            id: track
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: Theme.px(6)
+            radius: height / 2
+            color: root.neutralColor
+
+            // Заливка = выполненные задачи
+            Rectangle {
+                width: parent.width * root.taskProgress
+                height: parent.height
+                radius: height / 2
+                color: root.statusColor
+                Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            }
+        }
+
+        // Засечки дедлайнов задач
         Repeater {
             model: root.tasks
             Rectangle {
-                width: Theme.px(3)
+                readonly property var taskDate: root.parseDate(modelData.deadline)
+                readonly property real span: root.endDate - root.startDate
+                readonly property real norm: (taskDate && span > 0)
+                                             ? Math.max(0.0, Math.min(1.0, (taskDate - root.startDate) / span))
+                                             : 0.0
+
+                visible: taskDate !== null
+                width: Theme.px(2)
                 height: Theme.px(10)
-                color: modelData.isCompleted ? root.completedColor : Theme.accent
                 radius: width / 2
                 anchors.verticalCenter: parent.verticalCenter
-                x: {
-                    var d = root.parseDate(modelData.deadline);
-                    var span = root.rightDate - root.leftDate;
-                    if (span <= 0) return 0;
-                    var norm = Math.max(0, Math.min(1, (d - root.leftDate) / span));
-                    return norm * parent.width - width / 2;
-                }
+                x: Math.max(0, Math.min(parent.width - width, norm * parent.width - width / 2))
+                color: modelData.isCompleted ? root.completedColor : Theme.textSecondary
+                opacity: modelData.isCompleted ? 0.9 : 0.55
             }
         }
-    }
 
-    Surface {
-        anchors.verticalCenter: parent.verticalCenter
-        x: (root.nowNorm / 100) * (parent.width - width)
-        width: Theme.px(14)
-        height: Theme.px(14)
-        radius: width / 2
-        color: root.fillColor
-        border.width: Theme.px(2)
-        border.color: Theme.surface
+        // Тонкая вертикальная метка «Сегодня»
+        // Тонкая вертикальная метка «Сегодня» с мягким контрастом и отбивкой от заливки
+        Rectangle {
+            width: Theme.px(4)
+            height: Theme.px(14)
+            radius: width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            x: Math.max(0, Math.min(parent.width - width, root.timeProgress * parent.width - width / 2))
+            color: Qt.alpha(Theme.fontColor, 0.55)
+            border.width: Theme.px(1)
+            border.color: Theme.surface
+        }
     }
 }

@@ -83,6 +83,7 @@ qt_add_qml_module(appGoalTracker
         qml/components/Label.qml
         qml/components/Slider.qml
         qml/components/ProgressBar.qml
+        qml/components/TaskPreview.qml
         qml/components/ComboBox.qml
         qml/components/Switch.qml
     RESOURCES
