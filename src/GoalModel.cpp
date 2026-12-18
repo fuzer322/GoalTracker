@@ -25,6 +25,7 @@ void GoalModel::refreshGoals() {
     beginResetModel();
     m_goals = DatabaseManager::instance()->getAllGoals();
     endResetModel();
+    emit countChanged();
 }
 
 QVariant GoalModel::data(const QModelIndex& index, int role) const {

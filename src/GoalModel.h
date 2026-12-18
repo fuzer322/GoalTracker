@@ -8,6 +8,8 @@ class GoalModel : public QAbstractListModel {
     Q_OBJECT
     QML_ELEMENT
 
+    Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
+
    public:
     enum GoalRoles {
         IdRole = Qt::UserRole + 1,
@@ -34,6 +36,9 @@ class GoalModel : public QAbstractListModel {
                               const QString& status);
     Q_INVOKABLE bool toggleArchive(int goalId, bool archived);
     Q_INVOKABLE int duplicateGoal(int goalId);
+
+   signals:
+    void countChanged();
 
    private:
     QVariantList m_goals;

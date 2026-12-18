@@ -5,11 +5,15 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 
+#include "DatabaseManager.h"
+
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
 
     app.setOrganizationName("fuzer322");
     app.setApplicationName("GoalTracker");
+
+    DatabaseManager::instance()->initDatabase();
 
     QQuickStyle::setStyle("Basic");
     QDirIterator it(":/GoalTracker/fonts", {"*.ttf"}, QDir::Files);
