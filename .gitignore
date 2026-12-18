@@ -85,8 +85,7 @@ CMakeLists.txt.user*
 
 build/
 .vscode/
-.continue/
-.clinerules/
+.kilo/
 TZ.md
 KR.csv
 *.user

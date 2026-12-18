@@ -13,7 +13,7 @@ ApplicationWindow {
         sideBar.maxExpandedWidth = Math.max(sideBar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
     }
 
-    minimumWidth: sideBar.width + Theme.px(460)
+    minimumWidth: sideBar.width + Theme.px(700)
     minimumHeight: sideBar.implicitHeight + Theme.px(24)
 
     ExitDialog {

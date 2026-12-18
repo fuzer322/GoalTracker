@@ -139,7 +139,19 @@ QVariantList DatabaseManager::getAllGoals() const {
         map["deadline"] = query.value("deadline");
         map["status"] = query.value("status");
         map["isArchived"] = query.value("is_archived");
-        map["tasks"] = getTasksForGoal(map["id"].toInt());
+        QVariantList tasksList = getTasksForGoal(map["id"].toInt());
+        map["tasks"] = tasksList;
+
+        int totalTasks = tasksList.size();
+        int completedTasks = 0;
+        for (const QVariant& taskV : tasksList) {
+            QVariantMap task = taskV.toMap();
+            if (task["isCompleted"].toBool()) {
+                completedTasks++;
+            }
+        }
+        map["progress"] = totalTasks > 0 ? qRound((completedTasks * 100.0) / totalTasks) : 0;
+
         list.append(map);
     }
 
@@ -204,6 +216,7 @@ QVariantList DatabaseManager::getTasksForGoal(int goalId) const {
         "WHERE goal_id = ? "
         "ORDER BY deadline ASC");
     query.addBindValue(goalId);
+    if (!query.exec()) return list;
 
     while (query.next()) {
         QVariantMap map;

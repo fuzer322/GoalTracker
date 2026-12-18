@@ -74,6 +74,7 @@ qt_add_qml_module(appGoalTracker
         qml/components/NavButton.qml
         qml/components/ExitDialog.qml
         qml/components/Divider.qml
+        qml/components/GoalsDivider.qml
         qml/components/But.qml
         qml/components/SectionCard.qml
         qml/components/ThemeCard.qml
@@ -81,6 +82,7 @@ qt_add_qml_module(appGoalTracker
         qml/components/Surface.qml
         qml/components/Label.qml
         qml/components/Slider.qml
+        qml/components/ProgressBar.qml
         qml/components/ComboBox.qml
         qml/components/Switch.qml
     RESOURCES

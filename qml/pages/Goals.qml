@@ -1,83 +1,114 @@
 import GoalTracker
 
-AppPage {
+Item {
     id: root
-    title: "Цели"
-    subTitle: "Управление целями, прогрессом и задачами"
-
-    headerActions: RowLayout {
-        spacing: Theme.px(8)
-        But {
-            text: "+ Создать цель"
-            primary: true
-            onClicked: {
-                goalModel.addNewGoal("Тестовая цель", "Проверка бэкенда", "2026.12.31 18")
-            }
-        }
-    }
+    
+    property int selectedGoalId: -1
 
     GoalModel {
         id: goalModel
     }
 
-    ColumnLayout {
-        Layout.fillWidth: true
-        spacing: Theme.px(12)
-
-        Label {
-            text: "Список целей (" + goalModel.count + ")"
-            font.pixelSize: Theme.px(16)
-            font.weight: Font.Bold
+    onWidthChanged: {
+        if (width > 0 && right && left) {
+            let maxAllowed = width - left.Layout.minimumWidth - Theme.px(8) - Theme.px(16)
+            if (right.Layout.preferredWidth > maxAllowed) {
+                right.Layout.preferredWidth = Math.max(right.Layout.minimumWidth, Math.round(maxAllowed))
+            }
         }
+    }
 
-        // Адаптивная сетка карточек целей
-        GridLayout {
+    RowLayout {
+        anchors.fill: parent
+        spacing: Theme.px(8)
+
+        AppPage {
+            id: left
             Layout.fillWidth: true
-            // Если ширина страницы > 600px, делаем 2 колонки, иначе 1
-            columns: root.width > Theme.px(600) ? 2 : 1
-            rowSpacing: Theme.px(12)
-            columnSpacing: Theme.px(12)
+            Layout.fillHeight: true
+            Layout.minimumWidth: Theme.px(320)
+            title: "Цели"
+            subTitle: "Управление целями, прогрессом и задачами"
 
-            Repeater {
-                model: goalModel
-
-                delegate: SectionCard {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: Theme.px(140) // Базовый размер прямоугольника под твою доработку
-                    title: model.title
-                    subTitle: model.desc + " • Дедлайн: " + model.deadline
-                    clickable: true
-
+            headerActions: RowLayout {
+                spacing: Theme.px(8)
+                But {
+                    text: "+ Создать цель"
+                    primary: true
                     onClicked: {
-                        // Клик по цели для открытия правой панели
+                        goalModel.addNewGoal("Новая цель", "Описание", "2026.12.31")
                     }
+                }
+            }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: Theme.px(6)
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theme.px(12)
 
-                        Item { Layout.fillHeight: true } // Прижимаем шкалу к низу карточки
+                Label {
+                    text: "Список целей (" + goalModel.count + ")"
+                    font.pixelSize: Theme.px(16)
+                    font.weight: Font.Bold
+                }
 
-                        Rectangle {
+                GridLayout {
+                    id: goalsGrid
+                    Layout.fillWidth: true
+                    columns: parent.width > Theme.px(500) ? 2 : 1
+                    rowSpacing: Theme.px(12)
+                    columnSpacing: Theme.px(12)
+
+                    Repeater {
+                        model: goalModel
+
+                        delegate: SectionCard {
                             Layout.fillWidth: true
-                            height: Theme.px(8)
-                            radius: height / 2
-                            color: Theme.border
+                            Layout.preferredHeight: Theme.px(120)
+                            title: model.title
+                            subTitle: model.desc
+                            clickable: true
 
-                            Rectangle {
-                                width: parent.width * (model.progress / 100.0)
-                                height: parent.height
-                                radius: parent.radius
-                                color: model.progress < 20 ? "#e07a5f" : (model.progress > 80 ? "#81b29a" : Theme.accent)
+                            ProgressBar {
+                                goalDeadline: model.deadline
+                                tasks: model.tasks
+                                Layout.fillWidth: true
+                            }
+
+                            onClicked: {
+                                root.selectedGoalId = model.id
                             }
                         }
-
-                        Label {
-                            text: "Прогресс: " + model.progress + "% | Статус: " + model.status
-                            font.pixelSize: Theme.px(11)
-                            color: Theme.textSecondary
-                        }
                     }
+                }
+            }
+        }
+
+        GoalsDivider {
+            panel: right
+            leftPanel: left
+            windowRef: root
+        }
+
+        AppPage {
+            id: right
+            Layout.preferredWidth: Theme.px(380)
+            Layout.minimumWidth: Theme.px(300)
+            Layout.maximumWidth: Theme.px(400)
+            Layout.fillHeight: true
+            title: root.selectedGoalId === -1 ? "Редактор" : "Цель #" + root.selectedGoalId
+            subTitle: root.selectedGoalId === -1 ? "Выберите цель для управления" : "Настройка и список задач"
+            clip: true
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theme.px(16)
+
+                Label {
+                    text: root.selectedGoalId === -1 
+                          ? "Нажмите на любую цель слева,\nчтобы открыть её редактор и задачи." 
+                          : "Здесь будет содержимое выбранной цели."
+                    color: Theme.textSecondary
+                    wrapMode: Text.WordWrap
                 }
             }
         }
