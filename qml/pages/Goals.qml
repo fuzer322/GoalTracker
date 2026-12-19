@@ -4,10 +4,7 @@ Item {
     id: root
     
     property int selectedGoalId: -1
-
-    GoalModel {
-        id: goalModel
-    }
+    property var goalModel
 
     onWidthChanged: {
         if (width > 0 && right && left) {

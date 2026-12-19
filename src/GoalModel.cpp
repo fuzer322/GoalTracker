@@ -62,7 +62,7 @@ QVariant GoalModel::data(const QModelIndex& index, int role) const {
 
 int GoalModel::addNewGoal(const QString& title, const QString& desc, const QString& deadline,
                           const QString& startDate) {
-    int newId = DatabaseManager::instance()->addGoal(title, desc, deadline);
+    int newId = DatabaseManager::instance()->addGoal(title, desc, deadline, startDate);
     if (newId != -1) refreshGoals();
     return newId;
 }

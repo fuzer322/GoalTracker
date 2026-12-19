@@ -35,6 +35,7 @@ class TaskModel : public QAbstractListModel {
     Q_INVOKABLE int addNewTask(const QString& title, const QString& desc, const QString& deadline);
     Q_INVOKABLE bool editTask(int taskId, const QString& title, const QString& desc, const QString& deadline);
     Q_INVOKABLE bool removeTask(int taskId);
+    Q_INVOKABLE int duplicateTask(int taskId);
     Q_INVOKABLE bool toggleTaskCompleted(int taskId, bool completed);
 
    signals:

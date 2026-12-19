@@ -15,7 +15,6 @@ ColumnLayout {
     property color dangerColor: Theme.danger
     property color neutralColor: Theme.border
 
-
     property var now: new Date()
     property var startDate: root.now
     property var endDate: root.now
@@ -96,7 +95,6 @@ ColumnLayout {
                 ? Math.max(0.0, Math.min(1.0, (root.now - root.startDate) / totalSpan))
                 : 0.0
 
-        // Левая подпись (прогресс задач)
         if (list.length === 0) {
             root.leftStatusText = "Нет задач"
         } else {
@@ -104,7 +102,6 @@ ColumnLayout {
             root.leftStatusText = completedCount + " из " + list.length + " (" + pct + "%)"
         }
 
-        // Правая подпись и цвет статуса
         var daysToGoal = Math.ceil((root.endDate - root.now) / (1000 * 60 * 60 * 24))
 
         if (list.length > 0 && completedCount === list.length) {
@@ -135,7 +132,6 @@ ColumnLayout {
     onGoalStartDateChanged: recalculate()
     onGoalDeadlineChanged: recalculate()
 
-    // Верхняя строка: слева счётчик задач, справа понятный статус по срокам
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.px(8)
@@ -145,9 +141,10 @@ ColumnLayout {
             font.pixelSize: Theme.px(11)
             font.weight: Font.DemiBold
             color: Theme.textSecondary
+            elide: Text.ElideRight
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
         }
-
-        Item { Layout.fillWidth: true }
 
         Label {
             text: root.rightStatusText
@@ -155,10 +152,12 @@ ColumnLayout {
             font.weight: Font.DemiBold
             color: Theme.textSafe(root.statusColor)
             elide: Text.ElideRight
+            horizontalAlignment: Text.AlignRight
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1.5
         }
     }
 
-    // Сама полоса прогресса с засечками этапов и тонкой меткой «Сегодня»
     Item {
         Layout.fillWidth: true
         implicitHeight: Theme.px(14)
@@ -171,7 +170,6 @@ ColumnLayout {
             radius: height / 2
             color: root.neutralColor
 
-            // Заливка = выполненные задачи
             Rectangle {
                 width: parent.width * root.taskProgress
                 height: parent.height
@@ -181,7 +179,6 @@ ColumnLayout {
             }
         }
 
-        // Засечки дедлайнов задач
         Repeater {
             model: root.tasks
             Rectangle {
@@ -202,8 +199,6 @@ ColumnLayout {
             }
         }
 
-        // Тонкая вертикальная метка «Сегодня»
-        // Тонкая вертикальная метка «Сегодня» с мягким контрастом и отбивкой от заливки
         Rectangle {
             width: Theme.px(4)
             height: Theme.px(14)

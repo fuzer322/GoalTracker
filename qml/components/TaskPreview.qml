@@ -4,6 +4,7 @@ ColumnLayout {
     id: root
 
     property var tasks: []
+    property bool compact: true
 
     spacing: Theme.px(4)
 
@@ -33,79 +34,135 @@ ColumnLayout {
         }
     }
 
-    Label {
-        visible: root.summary.lastDone !== null
+    ColumnLayout {
+        visible: root.compact && (root.tasks || []).length > 0
         Layout.fillWidth: true
-        text: root.summary.lastDone
-              ? "✓ " + root.summary.lastDone.num + ". " + root.summary.lastDone.title
-              : ""
-        font.pixelSize: Theme.px(12)
-        font.strikeout: true
-        color: Theme.textSecondary
-        elide: Text.ElideRight
-    }
-
-    RowLayout {
-        visible: root.summary.current !== null
-        Layout.fillWidth: true
-        spacing: Theme.px(6)
+        spacing: Theme.px(4)
 
         Label {
-            text: root.summary.current
-                  ? root.summary.current.num + ". " + root.summary.current.title
+            visible: root.summary.lastDone !== null
+            Layout.fillWidth: true
+            text: root.summary.lastDone
+                  ? "✓ " + root.summary.lastDone.num + ". " + root.summary.lastDone.title
                   : ""
             font.pixelSize: Theme.px(12)
-            font.weight: Font.Bold
-            color: Theme.fontColor
+            font.strikeout: true
+            color: Theme.textSecondary
             elide: Text.ElideRight
+        }
+
+        RowLayout {
+            visible: root.summary.current !== null
             Layout.fillWidth: true
-            Layout.maximumWidth: implicitWidth
+            spacing: Theme.px(6)
+
+            Label {
+                text: root.summary.current
+                      ? root.summary.current.num + ". " + root.summary.current.title
+                      : ""
+                font.pixelSize: Theme.px(12)
+                font.weight: Font.Bold
+                color: Theme.fontColor
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+            }
+
+            Label {
+                visible: root.summary.current && root.summary.current.desc !== ""
+                text: root.summary.current ? "— " + root.summary.current.desc : ""
+                font.pixelSize: Theme.px(12)
+                color: Theme.textSecondary
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+                Layout.minimumWidth: Theme.px(40)
+            }
+        }
+
+        RowLayout {
+            visible: root.summary.next !== null
+            Layout.fillWidth: true
+            spacing: Theme.px(6)
+
+            Label {
+                text: root.summary.next
+                      ? root.summary.next.num + ". " + root.summary.next.title
+                      : ""
+                font.pixelSize: Theme.px(12)
+                color: Theme.fontColor
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+            }
+
+            Label {
+                visible: root.summary.next && root.summary.next.desc !== ""
+                text: root.summary.next ? "— " + root.summary.next.desc : ""
+                font.pixelSize: Theme.px(12)
+                color: Theme.textSecondary
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+                Layout.minimumWidth: Theme.px(40)
+            }
         }
 
         Label {
-            visible: root.summary.current && root.summary.current.desc !== ""
-            text: root.summary.current ? "— " + root.summary.current.desc : ""
-            font.pixelSize: Theme.px(12)
-            color: Theme.textSecondary
-            elide: Text.ElideRight
+            visible: root.summary.remainingCount > 0
             Layout.fillWidth: true
-            Layout.minimumWidth: Theme.px(40)
+            text: "Ещё осталось задач: " + root.summary.remainingCount
+            font.pixelSize: Theme.px(11)
+            color: Theme.textSecondary
         }
     }
 
-    RowLayout {
-        visible: root.summary.next !== null
+    ColumnLayout {
+        visible: !root.compact && (root.tasks || []).length > 0
         Layout.fillWidth: true
-        spacing: Theme.px(6)
+        spacing: Theme.px(8)
 
-        Label {
-            text: root.summary.next
-                  ? root.summary.next.num + ". " + root.summary.next.title
-                  : ""
-            font.pixelSize: Theme.px(12)
-            color: Theme.fontColor
-            elide: Text.ElideRight
-            Layout.maximumWidth: root.summary.next && root.summary.next.desc !== ""
-                                ? root.width * 0.6
-                                : root.width
+        Repeater {
+            model: root.tasks
+
+            delegate: RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.px(8)
+
+                readonly property bool isDone: Boolean(modelData.isCompleted)
+                readonly property bool isCurrent: !isDone && (index === root.firstActiveIndex)
+
+                Label {
+                    text: (isDone ? "✓ " : "") + (index + 1) + ". " + modelData.title
+                    font.pixelSize: Theme.px(13)
+                    font.weight: isCurrent ? Font.Bold : Font.Normal
+                    font.strikeout: isDone
+                    color: isDone ? Theme.textSecondary : Theme.fontColor
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: implicitWidth
+                }
+
+                Label {
+                    visible: (modelData.desc || "") !== ""
+                    text: "— " + modelData.desc
+                    font.pixelSize: Theme.px(12)
+                    font.strikeout: isDone
+                    color: Theme.textSecondary
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: Theme.px(40)
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Label {
+                    visible: (modelData.deadline || "") !== ""
+                    text: Theme.formatRuDateTime(modelData.deadline)
+                    font.pixelSize: Theme.px(12)
+                    font.weight: isCurrent ? Font.DemiBold : Font.Normal
+                    color: isDone ? Theme.textSecondary : (isCurrent ? Theme.accent : Theme.textSecondary)
+                }
+            }
         }
-
-        Label {
-            visible: root.summary.next && root.summary.next.desc !== ""
-            text: root.summary.next ? "— " + root.summary.next.desc : ""
-            font.pixelSize: Theme.px(12)
-            color: Theme.textSecondary
-            elide: Text.ElideRight
-            Layout.fillWidth: true
-        }
-    }
-
-    Label {
-        visible: root.summary.remainingCount > 0
-        Layout.fillWidth: true
-        text: "Ещё осталось задач: " + root.summary.remainingCount
-        font.pixelSize: Theme.px(11)
-        color: Theme.textSecondary
     }
 
     Label {

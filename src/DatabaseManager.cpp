@@ -27,6 +27,7 @@ bool DatabaseManager::initDatabase() {
 
 void DatabaseManager::createTables() {
     QSqlQuery query;
+    query.exec("PRAGMA foreign_keys = ON;");
 
     query.exec(
         "CREATE TABLE IF NOT EXISTS goals ("
@@ -203,6 +204,24 @@ bool DatabaseManager::deleteTask(int taskId) {
         "WHERE id = ?");
     query.addBindValue(taskId);
     return query.exec();
+}
+
+int DatabaseManager::copyTask(int taskId) {
+    QSqlQuery query;
+    query.prepare(
+        "SELECT goal_id, title, desc, deadline "
+        "FROM tasks "
+        "WHERE id = ?");
+    query.addBindValue(taskId);
+
+    if (!query.exec() || !query.next()) return -1;
+
+    int goalId = query.value("goal_id").toInt();
+    QString title = query.value("title").toString() + " (Копия)";
+    QString desc = query.value("desc").toString();
+    QString deadline = query.value("deadline").toString();
+
+    return addTask(goalId, title, desc, deadline);
 }
 
 bool DatabaseManager::setTaskCompleted(int taskId, bool completed) {

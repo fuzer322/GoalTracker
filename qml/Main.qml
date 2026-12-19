@@ -16,6 +16,10 @@ ApplicationWindow {
     minimumWidth: sideBar.width + Theme.px(700)
     minimumHeight: sideBar.implicitHeight + Theme.px(24)
 
+    GoalModel {
+        id: sharedGoalModel
+    }
+
     ExitDialog {
         id: exitDialog
     }
@@ -31,7 +35,7 @@ ApplicationWindow {
         anchors.margins: Theme.px(12)
         spacing: Theme.px(8)
 
-    Sidebar {
+        Sidebar {
             id: sideBar
             Layout.fillHeight: true
             currentIndex: pageStack.currentIndex
@@ -72,14 +76,23 @@ ApplicationWindow {
             }
 
             Dashboard {
+                goalModel: sharedGoalModel
                 opacity: pageStack.currentIndex === 0 ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                onOpenGoalRequested: function(goalId) {
+                    goalsPage.selectedGoalId = goalId
+                    pageStack.currentIndex = 2
+                }
             }
+
             Calendar {
                 opacity: pageStack.currentIndex === 1 ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
             }
+
             Goals {
+                id: goalsPage
+                goalModel: sharedGoalModel
                 opacity: pageStack.currentIndex === 2 ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
             }

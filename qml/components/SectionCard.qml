@@ -10,6 +10,7 @@ Surface {
 
     default property alias content: contentCol.data
 
+    clip: true
     radius: Theme.px(10)
     color: Theme.elevated
     border.width: Theme.px(1)
@@ -44,6 +45,9 @@ Surface {
                 text: root.title
                 font.pixelSize: Theme.px(15)
                 font.weight: 600
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+                Layout.maximumWidth: mainCol.width
             }
 
             Label {

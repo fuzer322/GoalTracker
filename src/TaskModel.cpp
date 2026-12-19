@@ -86,6 +86,12 @@ bool TaskModel::removeTask(int taskId) {
     return success;
 }
 
+int TaskModel::duplicateTask(int taskId) {
+    int newId = DatabaseManager::instance()->copyTask(taskId);
+    if (newId != -1) refreshTasks();
+    return newId;
+}
+
 bool TaskModel::toggleTaskCompleted(int taskId, bool completed) {
     bool success = DatabaseManager::instance()->setTaskCompleted(taskId, completed);
     if (success) refreshTasks();

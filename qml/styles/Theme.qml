@@ -51,4 +51,27 @@ QtObject {
     function px(sz) {
         return sz * scale
     }
+
+    function formatRuDateTime(str) {
+        if (!str) return ""
+        var parts = str.trim().split(/[.\s:]/)
+        if (parts.length < 3) return str
+
+        var day, month, year
+        if (parts[0].length === 4) {
+            // Пришло из БД: yyyy.MM.dd [HH:mm]
+            year = parts[0]
+            month = parts[1].padStart(2, "0")
+            day = parts[2].padStart(2, "0")
+        } else {
+            // Пришло уже в русском формате: dd.MM.yyyy [HH:mm]
+            day = parts[0].padStart(2, "0")
+            month = parts[1].padStart(2, "0")
+            year = parts[2]
+        }
+
+        var hh = parts[3] ? parts[3].padStart(2, "0") : "23"
+        var mm = parts[4] ? parts[4].padStart(2, "0") : "59"
+        return day + "." + month + "." + year + " " + hh + ":" + mm
+    }
 }
