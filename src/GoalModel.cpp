@@ -2,7 +2,14 @@
 
 #include "DatabaseManager.h"
 
-GoalModel::GoalModel(QObject* parent) : QAbstractListModel(parent) { refreshGoals(); }
+GoalModel::GoalModel(QObject* parent) : QAbstractListModel(parent) {
+    DatabaseManager* db = DatabaseManager::instance();
+    connect(db, &DatabaseManager::goalsChanged, this, &GoalModel::refreshGoals);
+    connect(db, &DatabaseManager::tasksChanged, this, &GoalModel::refreshGoals);
+
+    refreshGoals();
+}
+
 int GoalModel::rowCount(const QModelIndex& parent) const {
     if (parent.isValid()) return 0;
     return m_goals.size();
@@ -62,32 +69,18 @@ QVariant GoalModel::data(const QModelIndex& index, int role) const {
 
 int GoalModel::addNewGoal(const QString& title, const QString& desc, const QString& deadline,
                           const QString& startDate) {
-    int newId = DatabaseManager::instance()->addGoal(title, desc, deadline, startDate);
-    if (newId != -1) refreshGoals();
-    return newId;
+    return DatabaseManager::instance()->addGoal(title, desc, deadline, startDate);
 }
 
-bool GoalModel::removeGoal(int goalId) {
-    bool success = DatabaseManager::instance()->deleteGoal(goalId);
-    if (success) refreshGoals();
-    return success;
-}
+bool GoalModel::removeGoal(int goalId) { return DatabaseManager::instance()->deleteGoal(goalId); }
 
 bool GoalModel::editGoal(int goalId, const QString& title, const QString& desc, const QString& deadline,
                          const QString& status, const QString& startDate) {
-    bool success = DatabaseManager::instance()->updateGoal(goalId, title, desc, deadline, status, startDate);
-    if (success) refreshGoals();
-    return success;
+    return DatabaseManager::instance()->updateGoal(goalId, title, desc, deadline, status, startDate);
 }
 
 bool GoalModel::toggleArchive(int goalId, bool archived) {
-    bool success = DatabaseManager::instance()->setGoalArchived(goalId, archived);
-    if (success) refreshGoals();
-    return success;
+    return DatabaseManager::instance()->setGoalArchived(goalId, archived);
 }
 
-int GoalModel::duplicateGoal(int goalId) {
-    int newId = DatabaseManager::instance()->copyGoal(goalId);
-    if (newId != -1) refreshGoals();
-    return newId;
-}
+int GoalModel::duplicateGoal(int goalId) { return DatabaseManager::instance()->copyGoal(goalId); }

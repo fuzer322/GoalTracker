@@ -5,6 +5,7 @@
 #include <QStandardPaths>
 
 DatabaseManager::DatabaseManager(QObject* parent) : QObject(parent) {}
+
 DatabaseManager::~DatabaseManager() {
     if (m_db.isOpen()) m_db.close();
 }
@@ -17,17 +18,22 @@ QString DatabaseManager::getDatabasePath() const {
 }
 
 bool DatabaseManager::initDatabase() {
+    if (m_db.isOpen()) return true;
+
     m_db = QSqlDatabase::addDatabase("QSQLITE");
     m_db.setDatabaseName(getDatabasePath());
 
     if (!m_db.open()) return false;
+
+    QSqlQuery pragmaQuery(m_db);
+    pragmaQuery.exec("PRAGMA foreign_keys = ON;");
+
     createTables();
     return true;
 }
 
 void DatabaseManager::createTables() {
-    QSqlQuery query;
-    query.exec("PRAGMA foreign_keys = ON;");
+    QSqlQuery query(m_db);
 
     query.exec(
         "CREATE TABLE IF NOT EXISTS goals ("
@@ -51,14 +57,71 @@ void DatabaseManager::createTables() {
         "FOREIGN KEY(goal_id) REFERENCES goals(id) ON DELETE CASCADE)");
 }
 
+int DatabaseManager::getGoalIdByTaskId(int taskId) const {
+    QSqlQuery query(m_db);
+    query.prepare("SELECT goal_id FROM tasks WHERE id = ?");
+    query.addBindValue(taskId);
+    if (query.exec() && query.next()) {
+        return query.value(0).toInt();
+    }
+    return -1;
+}
+
+void DatabaseManager::recalculateGoalStatus(int goalId, bool triggeredByTaskAdd) {
+    QSqlQuery goalQuery(m_db);
+    goalQuery.prepare("SELECT title, status FROM goals WHERE id = ?");
+    goalQuery.addBindValue(goalId);
+    if (!goalQuery.exec() || !goalQuery.next()) return;
+
+    QString goalTitle = goalQuery.value("title").toString();
+    QString currentStatus = goalQuery.value("status").toString();
+
+    if (currentStatus == "Отменена") return;
+
+    QSqlQuery countQuery(m_db);
+    countQuery.prepare("SELECT COUNT(*), COALESCE(SUM(is_completed), 0) FROM tasks WHERE goal_id = ?");
+    countQuery.addBindValue(goalId);
+    if (!countQuery.exec() || !countQuery.next()) return;
+
+    int totalTasks = countQuery.value(0).toInt();
+    int completedTasks = countQuery.value(1).toInt();
+
+    QString newStatus = currentStatus;
+
+    if (triggeredByTaskAdd && currentStatus == "Создана" && totalTasks > 0) {
+        newStatus = "Активна";
+    } else if (totalTasks > 0 && completedTasks == totalTasks) {
+        if (currentStatus == "Активна") {
+            newStatus = "Завершена";
+        }
+    } else if (totalTasks > 0 && completedTasks < totalTasks) {
+        if (currentStatus == "Завершена") {
+            newStatus = "Активна";
+        }
+    }
+
+    if (newStatus != currentStatus) {
+        QSqlQuery updateQuery(m_db);
+        updateQuery.prepare("UPDATE goals SET status = ? WHERE id = ?");
+        updateQuery.addBindValue(newStatus);
+        updateQuery.addBindValue(goalId);
+
+        if (updateQuery.exec()) {
+            emit goalsChanged();
+            if (newStatus == "Завершена") {
+                emit goalCompleted(goalId, goalTitle);
+            }
+        }
+    }
+}
+
 int DatabaseManager::addGoal(const QString& title, const QString& desc, const QString& deadline,
                              const QString& startDate) {
     QString actualStart = startDate.isEmpty() ? QDate::currentDate().toString("yyyy.MM.dd") : startDate;
 
-    QSqlQuery query;
+    QSqlQuery query(m_db);
     query.prepare(
-        "INSERT INTO goals ("
-        "title, desc, start_date, deadline, status, is_archived) "
+        "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) "
         "VALUES (?, ?, ?, ?, 'Создана', 0)");
 
     query.addBindValue(title);
@@ -66,13 +129,17 @@ int DatabaseManager::addGoal(const QString& title, const QString& desc, const QS
     query.addBindValue(actualStart);
     query.addBindValue(deadline);
 
-    if (query.exec()) return query.lastInsertId().toInt();
+    if (query.exec()) {
+        int newId = query.lastInsertId().toInt();
+        emit goalsChanged();
+        return newId;
+    }
     return -1;
 }
 
 bool DatabaseManager::updateGoal(int goalId, const QString& title, const QString& desc, const QString& deadline,
                                  const QString& status, const QString& startDate) {
-    QSqlQuery query;
+    QSqlQuery query(m_db);
     query.prepare(
         "UPDATE goals "
         "SET title = ?, desc = ?, start_date = ?, deadline = ?, status = ? "
@@ -83,35 +150,43 @@ bool DatabaseManager::updateGoal(int goalId, const QString& title, const QString
     query.addBindValue(deadline);
     query.addBindValue(status);
     query.addBindValue(goalId);
-    return query.exec();
+
+    if (query.exec()) {
+        emit goalsChanged();
+        return true;
+    }
+    return false;
 }
 
 bool DatabaseManager::deleteGoal(int goalId) {
-    QSqlQuery query;
-    query.prepare(
-        "DELETE FROM goals "
-        "WHERE id = ?");
+    QSqlQuery query(m_db);
+    query.prepare("DELETE FROM goals WHERE id = ?");
     query.addBindValue(goalId);
-    return query.exec();
+
+    if (query.exec()) {
+        emit goalsChanged();
+        emit tasksChanged(goalId);
+        return true;
+    }
+    return false;
 }
 
 bool DatabaseManager::setGoalArchived(int goalId, bool archived) {
-    QSqlQuery query;
-    query.prepare(
-        "UPDATE goals "
-        "SET is_archived = ? "
-        "WHERE id = ?");
-    query.addBindValue(archived);
+    QSqlQuery query(m_db);
+    query.prepare("UPDATE goals SET is_archived = ? WHERE id = ?");
+    query.addBindValue(archived ? 1 : 0);
     query.addBindValue(goalId);
-    return query.exec();
+
+    if (query.exec()) {
+        emit goalsChanged();
+        return true;
+    }
+    return false;
 }
 
 int DatabaseManager::copyGoal(int goalId) {
-    QSqlQuery query;
-    query.prepare(
-        "SELECT title, desc, deadline "
-        "FROM goals "
-        "WHERE id = ?");
+    QSqlQuery query(m_db);
+    query.prepare("SELECT title, desc, deadline FROM goals WHERE id = ?");
     query.addBindValue(goalId);
 
     if (!query.exec() || !query.next()) return -1;
@@ -126,10 +201,7 @@ int DatabaseManager::copyGoal(int goalId) {
     QVariantList tasks = getTasksForGoal(goalId);
     for (const QVariant& taskV : tasks) {
         QVariantMap task = taskV.toMap();
-        title = task["title"].toString();
-        desc = task["desc"].toString();
-        deadline = task["deadline"].toString();
-        addTask(newGoalId, title, desc, deadline);
+        addTask(newGoalId, task["title"].toString(), task["desc"].toString(), task["deadline"].toString());
     }
     return newGoalId;
 }
@@ -138,7 +210,8 @@ QVariantList DatabaseManager::getAllGoals() const {
     QVariantList list;
     QSqlQuery query(
         "SELECT id, title, desc, start_date, deadline, status, is_archived "
-        "FROM goals");
+        "FROM goals",
+        m_db);
 
     while (query.next()) {
         QVariantMap map;
@@ -148,15 +221,15 @@ QVariantList DatabaseManager::getAllGoals() const {
         map["startDate"] = query.value("start_date");
         map["deadline"] = query.value("deadline");
         map["status"] = query.value("status");
-        map["isArchived"] = query.value("is_archived");
+        map["isArchived"] = query.value("is_archived").toBool();
+
         QVariantList tasksList = getTasksForGoal(map["id"].toInt());
         map["tasks"] = tasksList;
 
         int totalTasks = tasksList.size();
         int completedTasks = 0;
         for (const QVariant& taskV : tasksList) {
-            QVariantMap task = taskV.toMap();
-            if (task["isCompleted"].toBool()) {
+            if (taskV.toMap()["isCompleted"].toBool()) {
                 completedTasks++;
             }
         }
@@ -169,10 +242,9 @@ QVariantList DatabaseManager::getAllGoals() const {
 }
 
 int DatabaseManager::addTask(int goalId, const QString& title, const QString& desc, const QString& deadline) {
-    QSqlQuery query;
+    QSqlQuery query(m_db);
     query.prepare(
-        "INSERT INTO tasks ("
-        "goal_id, title, desc, deadline, is_completed, notified) "
+        "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) "
         "VALUES (?, ?, ?, ?, 0, 0)");
 
     query.addBindValue(goalId);
@@ -180,12 +252,20 @@ int DatabaseManager::addTask(int goalId, const QString& title, const QString& de
     query.addBindValue(desc);
     query.addBindValue(deadline);
 
-    if (query.exec()) return query.lastInsertId().toInt();
+    if (query.exec()) {
+        int newId = query.lastInsertId().toInt();
+        recalculateGoalStatus(goalId, true);
+        emit tasksChanged(goalId);
+        return newId;
+    }
     return -1;
 }
 
 bool DatabaseManager::updateTask(int taskId, const QString& title, const QString& desc, const QString& deadline) {
-    QSqlQuery query;
+    int goalId = getGoalIdByTaskId(taskId);
+    if (goalId == -1) return false;
+
+    QSqlQuery query(m_db);
     query.prepare(
         "UPDATE tasks "
         "SET title = ?, desc = ?, deadline = ? "
@@ -194,24 +274,33 @@ bool DatabaseManager::updateTask(int taskId, const QString& title, const QString
     query.addBindValue(desc);
     query.addBindValue(deadline);
     query.addBindValue(taskId);
-    return query.exec();
+
+    if (query.exec()) {
+        emit tasksChanged(goalId);
+        return true;
+    }
+    return false;
 }
 
 bool DatabaseManager::deleteTask(int taskId) {
-    QSqlQuery query;
-    query.prepare(
-        "DELETE FROM tasks "
-        "WHERE id = ?");
+    int goalId = getGoalIdByTaskId(taskId);
+    if (goalId == -1) return false;
+
+    QSqlQuery query(m_db);
+    query.prepare("DELETE FROM tasks WHERE id = ?");
     query.addBindValue(taskId);
-    return query.exec();
+
+    if (query.exec()) {
+        recalculateGoalStatus(goalId, false);
+        emit tasksChanged(goalId);
+        return true;
+    }
+    return false;
 }
 
 int DatabaseManager::copyTask(int taskId) {
-    QSqlQuery query;
-    query.prepare(
-        "SELECT goal_id, title, desc, deadline "
-        "FROM tasks "
-        "WHERE id = ?");
+    QSqlQuery query(m_db);
+    query.prepare("SELECT goal_id, title, desc, deadline FROM tasks WHERE id = ?");
     query.addBindValue(taskId);
 
     if (!query.exec() || !query.next()) return -1;
@@ -225,27 +314,33 @@ int DatabaseManager::copyTask(int taskId) {
 }
 
 bool DatabaseManager::setTaskCompleted(int taskId, bool completed) {
-    QSqlQuery query;
-    query.prepare(
-        "UPDATE tasks "
-        "SET is_completed = ? "
-        "WHERE id = ?");
-    query.addBindValue(completed);
-    query.addBindValue(taskId);
-    return query.exec();
-}
+    int goalId = getGoalIdByTaskId(taskId);
+    if (goalId == -1) return false;
 
+    QSqlQuery query(m_db);
+    query.prepare("UPDATE tasks SET is_completed = ? WHERE id = ?");
+    query.addBindValue(completed ? 1 : 0);
+    query.addBindValue(taskId);
+
+    if (query.exec()) {
+        recalculateGoalStatus(goalId, false);
+        emit tasksChanged(goalId);
+        return true;
+    }
+    return false;
+}
 QVariantList DatabaseManager::getTasksForGoal(int goalId) const {
     QVariantList list;
-    QSqlQuery query;
+    QSqlQuery query(m_db);
+
     query.prepare(
         "SELECT id, goal_id, title, desc, deadline, is_completed, notified "
         "FROM tasks "
         "WHERE goal_id = ? "
         "ORDER BY deadline ASC");
     query.addBindValue(goalId);
-    if (!query.exec()) return list;
 
+    if (!query.exec()) return list;
     while (query.next()) {
         QVariantMap map;
         map["id"] = query.value("id");
@@ -253,10 +348,9 @@ QVariantList DatabaseManager::getTasksForGoal(int goalId) const {
         map["title"] = query.value("title");
         map["desc"] = query.value("desc");
         map["deadline"] = query.value("deadline");
-        map["isCompleted"] = query.value("is_completed");
-        map["notified"] = query.value("notified");
+        map["isCompleted"] = query.value("is_completed").toBool();
+        map["notified"] = query.value("notified").toBool();
         list.append(map);
     }
-
     return list;
 }

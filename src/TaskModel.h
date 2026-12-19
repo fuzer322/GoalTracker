@@ -9,6 +9,7 @@ class TaskModel : public QAbstractListModel {
     QML_ELEMENT
 
     Q_PROPERTY(int goalId READ goalId WRITE setGoalId NOTIFY goalIdChanged)
+    Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
    public:
     enum TaskRoles {
@@ -40,6 +41,7 @@ class TaskModel : public QAbstractListModel {
 
    signals:
     void goalIdChanged();
+    void countChanged();
 
    private:
     int m_goalId = -1;

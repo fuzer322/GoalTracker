@@ -22,6 +22,14 @@ class DatabaseManager : public QObject {
         return &manager;
     }
 
+    static DatabaseManager* create(QQmlEngine* qmlEngine, QJSEngine* jsEngine) {
+        Q_UNUSED(qmlEngine)
+        Q_UNUSED(jsEngine)
+        DatabaseManager* inst = instance();
+        QQmlEngine::setObjectOwnership(inst, QQmlEngine::CppOwnership);
+        return inst;
+    }
+
     Q_INVOKABLE bool initDatabase();
 
     Q_INVOKABLE int addGoal(const QString& title, const QString& desc, const QString& deadline,
@@ -41,9 +49,15 @@ class DatabaseManager : public QObject {
     Q_INVOKABLE QVariantList getAllGoals() const;
     Q_INVOKABLE QVariantList getTasksForGoal(int goalId) const;
 
+   signals:
+    void goalsChanged();
+    void tasksChanged(int goalId);
+    void goalCompleted(int goalId, const QString& goalTitle);
+
    private:
     QSqlDatabase m_db;
     QString getDatabasePath() const;
     void createTables();
-    bool isDatabaseEmpty() const;
+    int getGoalIdByTaskId(int taskId) const;
+    void recalculateGoalStatus(int goalId, bool triggeredByTaskAdd = false);
 };

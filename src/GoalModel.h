@@ -34,7 +34,7 @@ class GoalModel : public QAbstractListModel {
     Q_INVOKABLE int addNewGoal(const QString& title, const QString& desc, const QString& deadline,
                                const QString& startDate = QString());
     Q_INVOKABLE bool removeGoal(int goalId);
-    Q_INVOKABLE bool editGoal(int goalId, const QString& title, const QString& descr, const QString& deadline,
+    Q_INVOKABLE bool editGoal(int goalId, const QString& title, const QString& desc, const QString& deadline,
                               const QString& status, const QString& startDate);
     Q_INVOKABLE bool toggleArchive(int goalId, bool archived);
     Q_INVOKABLE int duplicateGoal(int goalId);

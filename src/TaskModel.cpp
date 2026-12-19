@@ -2,7 +2,13 @@
 
 #include "DatabaseManager.h"
 
-TaskModel::TaskModel(QObject* parent) : QAbstractListModel(parent) {}
+TaskModel::TaskModel(QObject* parent) : QAbstractListModel(parent) {
+    connect(DatabaseManager::instance(), &DatabaseManager::tasksChanged, this, [this](int changedGoalId) {
+        if (changedGoalId == m_goalId) {
+            refreshTasks();
+        }
+    });
+}
 
 int TaskModel::rowCount(const QModelIndex& parent) const {
     if (parent.isValid()) return 0;
@@ -33,11 +39,13 @@ void TaskModel::setGoalId(int id) {
 
 void TaskModel::refreshTasks() {
     beginResetModel();
-    if (m_goalId != -1)
+    if (m_goalId != -1) {
         m_tasks = DatabaseManager::instance()->getTasksForGoal(m_goalId);
-    else
+    } else {
         m_tasks.clear();
+    }
     endResetModel();
+    emit countChanged();
 }
 
 QVariant TaskModel::data(const QModelIndex& index, int role) const {
@@ -69,31 +77,17 @@ QVariant TaskModel::data(const QModelIndex& index, int role) const {
 
 int TaskModel::addNewTask(const QString& title, const QString& desc, const QString& deadline) {
     if (m_goalId == -1) return -1;
-    int newId = DatabaseManager::instance()->addTask(m_goalId, title, desc, deadline);
-    if (newId != -1) refreshTasks();
-    return newId;
+    return DatabaseManager::instance()->addTask(m_goalId, title, desc, deadline);
 }
 
 bool TaskModel::editTask(int taskId, const QString& title, const QString& desc, const QString& deadline) {
-    bool success = DatabaseManager::instance()->updateTask(taskId, title, desc, deadline);
-    if (success) refreshTasks();
-    return success;
+    return DatabaseManager::instance()->updateTask(taskId, title, desc, deadline);
 }
 
-bool TaskModel::removeTask(int taskId) {
-    bool success = DatabaseManager::instance()->deleteTask(taskId);
-    if (success) refreshTasks();
-    return success;
-}
+bool TaskModel::removeTask(int taskId) { return DatabaseManager::instance()->deleteTask(taskId); }
 
-int TaskModel::duplicateTask(int taskId) {
-    int newId = DatabaseManager::instance()->copyTask(taskId);
-    if (newId != -1) refreshTasks();
-    return newId;
-}
+int TaskModel::duplicateTask(int taskId) { return DatabaseManager::instance()->copyTask(taskId); }
 
 bool TaskModel::toggleTaskCompleted(int taskId, bool completed) {
-    bool success = DatabaseManager::instance()->setTaskCompleted(taskId, completed);
-    if (success) refreshTasks();
-    return success;
+    return DatabaseManager::instance()->setTaskCompleted(taskId, completed);
 }
