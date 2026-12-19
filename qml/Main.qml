@@ -7,10 +7,14 @@ ApplicationWindow {
     visible: true
     title: "GoalTracker"
     color: Theme.background
-    Behavior on color { ColorAnimation { duration: 150 } }
+    Behavior on color {
+        ColorAnimation {
+            duration: 150
+        }
+    }
 
     onWidthChanged: {
-        sideBar.maxExpandedWidth = Math.max(sideBar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
+        sideBar.maxExpandedWidth = Math.max(sideBar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35));
     }
 
     minimumWidth: sideBar.width + Theme.px(700)
@@ -24,9 +28,9 @@ ApplicationWindow {
         id: exitDialog
     }
 
-    onClosing: function(close) {
-        close.accepted = false
-        exitDialog.open()
+    onClosing: function (close) {
+        close.accepted = false;
+        exitDialog.open();
     }
 
     RowLayout {
@@ -42,14 +46,14 @@ ApplicationWindow {
 
             maxExpandedWidth: Math.max(minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
 
-            onPageSelected: function(targetIdx) {
-                sideBar.currentIndex = targetIdx
+            onPageSelected: function (targetIdx) {
+                sideBar.currentIndex = targetIdx;
                 if (targetIdx === 2) {
-                    goalsPage.closeEditor()
+                    goalsPage.closeEditor();
                 } else if (targetIdx === 3) {
-                    settingsStack.currentIndex = 0
+                    settingsStack.currentIndex = 0;
                 }
-                pageStack.currentIndex = targetIdx
+                pageStack.currentIndex = targetIdx;
             }
             onExitRequest: exitDialog.open()
         }
@@ -66,16 +70,16 @@ ApplicationWindow {
             currentIndex: SettingsManager.startPage
 
             Component.onCompleted: {
-                sideBar.currentIndex = SettingsManager.startPage
-                pageStack.currentIndex = SettingsManager.startPage
+                sideBar.currentIndex = SettingsManager.startPage;
+                pageStack.currentIndex = SettingsManager.startPage;
             }
 
             Connections {
                 target: pageStack
                 function onCurrentIndexChanged() {
-                    sideBar.currentIndex = pageStack.currentIndex
+                    sideBar.currentIndex = pageStack.currentIndex;
                     if (pageStack.currentIndex !== 2) {
-                        goalsPage.closeEditor()
+                        goalsPage.closeEditor();
                     }
                 }
             }
@@ -83,35 +87,57 @@ ApplicationWindow {
             Dashboard {
                 goalModel: sharedGoalModel
                 opacity: pageStack.currentIndex === 0 ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                onOpenGoalRequested: function(goalId) {
-                    pageStack.currentIndex = 2
-                    goalsPage.openEditor(goalId)
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                onOpenGoalRequested: function (goalId) {
+                    pageStack.currentIndex = 2;
+                    goalsPage.openEditor(goalId);
                 }
             }
 
             Calendar {
                 opacity: pageStack.currentIndex === 1 ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
 
             Goals {
                 id: goalsPage
                 goalModel: sharedGoalModel
                 opacity: pageStack.currentIndex === 2 ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
 
             Item {
                 id: settingsStack
                 property int currentIndex: 0
                 clip: true
+                opacity: pageStack.currentIndex === 3 ? 1 : 0
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
 
                 Connections {
                     target: pageStack
                     function onCurrentIndexChanged() {
                         if (pageStack.currentIndex !== 3) {
-                            settingsStack.currentIndex = 0
+                            settingsStack.currentIndex = 0;
                         }
                     }
                 }
@@ -120,9 +146,14 @@ ApplicationWindow {
                     anchors.fill: parent
                     opacity: settingsStack.currentIndex === 0 ? 1 : 0
                     visible: opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 200
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                     onOpenThemesRequested: {
-                        settingsStack.currentIndex = 1
+                        settingsStack.currentIndex = 1;
                     }
                 }
 
@@ -130,9 +161,14 @@ ApplicationWindow {
                     anchors.fill: parent
                     opacity: settingsStack.currentIndex === 1 ? 1 : 0
                     visible: opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 200
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                     onBackRequested: {
-                        settingsStack.currentIndex = 0
+                        settingsStack.currentIndex = 0;
                     }
                 }
             }

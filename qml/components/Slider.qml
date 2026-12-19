@@ -39,6 +39,10 @@ QQC.Slider {
         border.color: Theme.surface
 
         scale: root.hovered || root.pressed ? 1.12 : 1.0
-        Behavior on scale { NumberAnimation { duration: 120 } }
+        Behavior on scale {
+            NumberAnimation {
+                duration: 120
+            }
+        }
     }
 }

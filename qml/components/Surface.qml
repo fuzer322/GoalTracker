@@ -6,6 +6,14 @@ Rectangle {
     border.width: 0
     border.color: Theme.border
 
-    Behavior on color { ColorAnimation { duration: 150 } }
-    Behavior on border.color { ColorAnimation { duration: 150 } }
+    Behavior on color {
+        ColorAnimation {
+            duration: 150
+        }
+    }
+    Behavior on border.color {
+        ColorAnimation {
+            duration: 150
+        }
+    }
 }

@@ -10,7 +10,11 @@ But {
     icon.width: Theme.px(20)
     icon.height: Theme.px(20)
     icon.color: root.isHighlighted ? Theme.accentText : Theme.fontColor
-    Behavior on icon.color { ColorAnimation { duration: 150 } }
+    Behavior on icon.color {
+        ColorAnimation {
+            duration: 150
+        }
+    }
 
     implicitHeight: Theme.px(42)
     implicitWidth: root.compact ? Theme.px(42) : Theme.px(120)

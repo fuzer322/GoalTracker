@@ -20,59 +20,55 @@ Item {
     property var groupedSections: []
 
     function openEditor(goalId) {
-        root.selectedGoalId = goalId
-        root.editorOpen = true
+        root.selectedGoalId = goalId;
+        root.editorOpen = true;
     }
 
     function closeEditor() {
-        root.editorOpen = false
-        root.selectedGoalId = -1
+        root.editorOpen = false;
+        root.selectedGoalId = -1;
     }
 
     function parseDate(str) {
-        if (!str) return null
-        var parts = str.split(/[.\s:]/)
-        if (parts.length < 3) return null
-        return new Date(
-            parseInt(parts[0]),
-            parseInt(parts[1]) - 1,
-            parseInt(parts[2]),
-            parts[3] ? parseInt(parts[3]) : 23,
-            parts[4] ? parseInt(parts[4]) : 59
-        )
+        if (!str)
+            return null;
+        var parts = str.split(/[.\s:]/);
+        if (parts.length < 3)
+            return null;
+        return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), parts[3] ? parseInt(parts[3]) : 23, parts[4] ? parseInt(parts[4]) : 59);
     }
 
     function sortGoalList(list) {
-        var dir = root.sortAscending ? 1 : -1
-        return list.slice().sort(function(a, b) {
+        var dir = root.sortAscending ? 1 : -1;
+        return list.slice().sort(function (a, b) {
             if (root.sortMode === 0) {
-                var da = parseDate(a.deadline)
-                var db = parseDate(b.deadline)
-                var ta = da ? da.getTime() : 0
-                var tb = db ? db.getTime() : 0
-                return (ta - tb) * dir
+                var da = parseDate(a.deadline);
+                var db = parseDate(b.deadline);
+                var ta = da ? da.getTime() : 0;
+                var tb = db ? db.getTime() : 0;
+                return (ta - tb) * dir;
             } else if (root.sortMode === 1) {
-                return (a.progress - b.progress) * dir
+                return (a.progress - b.progress) * dir;
             } else {
-                return a.title.localeCompare(b.title) * dir
+                return a.title.localeCompare(b.title) * dir;
             }
-        })
+        });
     }
 
     function rebuildGroups() {
-        if (!root.goalModel) return
+        if (!root.goalModel)
+            return;
+        var createdList = [];
+        var activeList = [];
+        var completedList = [];
+        var cancelledList = [];
+        var archivedList = [];
 
-        var createdList = []
-        var activeList = []
-        var completedList = []
-        var cancelledList = []
-        var archivedList = []
-
-        var count = root.goalModel.rowCount()
+        var count = root.goalModel.rowCount();
         for (var i = 0; i < count; i++) {
-            var idx = root.goalModel.index(i, 0)
-            var isArchived = Boolean(root.goalModel.data(idx, GoalModel.IsArchivedRole))
-            var status = root.goalModel.data(idx, GoalModel.StatusRole)
+            var idx = root.goalModel.index(i, 0);
+            var isArchived = Boolean(root.goalModel.data(idx, GoalModel.IsArchivedRole));
+            var status = root.goalModel.data(idx, GoalModel.StatusRole);
 
             var g = {
                 id: root.goalModel.data(idx, GoalModel.IdRole),
@@ -84,40 +80,60 @@ Item {
                 isArchived: isArchived,
                 progress: root.goalModel.data(idx, GoalModel.ProgressRole),
                 tasks: root.goalModel.data(idx, GoalModel.TasksRole) || []
-            }
+            };
 
             if (isArchived) {
-                archivedList.push(g)
+                archivedList.push(g);
             } else if (status === "Активна") {
-                activeList.push(g)
+                activeList.push(g);
             } else if (status === "Завершена") {
-                completedList.push(g)
+                completedList.push(g);
             } else if (status === "Отменена") {
-                cancelledList.push(g)
+                cancelledList.push(g);
             } else {
-                createdList.push(g)
+                createdList.push(g);
             }
         }
 
-        var sections = []
+        var sections = [];
 
         if (root.showActive) {
-            sections.push({ key: "active", label: "Активные", items: sortGoalList(activeList) })
+            sections.push({
+                key: "active",
+                label: "Активные",
+                items: sortGoalList(activeList)
+            });
         }
         if (root.showCreated) {
-            sections.push({ key: "created", label: "Созданные", items: sortGoalList(createdList) })
+            sections.push({
+                key: "created",
+                label: "Созданные",
+                items: sortGoalList(createdList)
+            });
         }
         if (root.showCompleted) {
-            sections.push({ key: "completed", label: "Завершённые", items: sortGoalList(completedList) })
+            sections.push({
+                key: "completed",
+                label: "Завершённые",
+                items: sortGoalList(completedList)
+            });
         }
         if (root.showCancelled) {
-            sections.push({ key: "cancelled", label: "Отменённые", items: sortGoalList(cancelledList) })
+            sections.push({
+                key: "cancelled",
+                label: "Отменённые",
+                items: sortGoalList(cancelledList)
+            });
         }
         if (root.showArchived) {
-            sections.push({ key: "archived", label: "Архивированные", items: sortGoalList(archivedList) })
+            sections.push({
+                key: "archived",
+                label: "Архивированные",
+                items: sortGoalList(archivedList)
+            });
         }
 
-        root.groupedSections = sections
+        root.groupedSections = sections;
     }
 
     Component.onCompleted: rebuildGroups()
@@ -132,8 +148,12 @@ Item {
 
     Connections {
         target: root.goalModel
-        function onModelReset() { root.rebuildGroups() }
-        function onDataChanged() { root.rebuildGroups() }
+        function onModelReset() {
+            root.rebuildGroups();
+        }
+        function onDataChanged() {
+            root.rebuildGroups();
+        }
     }
 
     AppPage {
@@ -141,7 +161,12 @@ Item {
         anchors.fill: parent
         opacity: !root.editorOpen ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
+            }
+        }
 
         title: "Цели"
         subTitle: "Управление целями, статусами и этапами достижения"
@@ -151,9 +176,9 @@ Item {
             primary: true
             onClicked: {
                 if (root.goalModel) {
-                    let newId = root.goalModel.addNewGoal("Новая цель", "", "")
+                    let newId = root.goalModel.addNewGoal("Новая цель", "", "");
                     if (newId !== -1) {
-                        root.openEditor(newId)
+                        root.openEditor(newId);
                     }
                 }
             }
@@ -213,8 +238,8 @@ Item {
                     implicitWidth: Theme.px(165)
                     model: ["По сроку", "По прогрессу", "По названию"]
                     currentIndex: root.sortMode
-                    onActivated: function(idx) {
-                        root.sortMode = idx
+                    onActivated: function (idx) {
+                        root.sortMode = idx;
                     }
                 }
 
@@ -315,8 +340,13 @@ Item {
         opacity: root.editorOpen ? 1 : 0
         visible: opacity > 0
 
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-        
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
+            }
+        }
+
         title: root.selectedGoalId !== -1 ? "Редактирование цели #" + root.selectedGoalId : "Редактор цели"
         subTitle: "Настройка параметров цели и управление задачами"
         headerActions: But {
@@ -326,7 +356,7 @@ Item {
 
         SectionCard {
             Layout.fillWidth: true
-            
+
             Label {
                 text: "Здесь разместится форма GoalEditor (название, описание, срок, статус, архивирование, копирование, удаление и список задач)."
                 font.pixelSize: Theme.px(13)

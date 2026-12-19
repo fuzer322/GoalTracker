@@ -7,12 +7,17 @@ Dialog {
     width: Theme.px(340)
     padding: Theme.px(20)
     modal: true
-    Overlay.modal: Rectangle { color: Qt.alpha("#000000", 0.45) }
+    Overlay.modal: Rectangle {
+        color: Qt.alpha("#000000", 0.45)
+    }
 
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    background: Surface { radius: Theme.px(12); border.width: Theme.px(2) }
+    background: Surface {
+        radius: Theme.px(12)
+        border.width: Theme.px(2)
+    }
 
     contentItem: ColumnLayout {
         spacing: Theme.px(12)

@@ -9,7 +9,11 @@ QQC.AbstractButton {
     implicitHeight: Theme.px(28)
 
     opacity: root.enabled ? 1.0 : 0.45
-    Behavior on opacity { NumberAnimation { duration: 150 } }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: 150
+        }
+    }
 
     HoverHandler {
         cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -30,7 +34,12 @@ QQC.AbstractButton {
             color: Theme.elevated
             border.width: Theme.px(1)
 
-            Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on x {
+                NumberAnimation {
+                    duration: 180
+                    easing.type: Easing.OutCubic
+                }
+            }
         }
     }
 }

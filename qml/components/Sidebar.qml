@@ -11,12 +11,13 @@ Surface {
     property real maxExpandedWidth: Theme.px(280)
     readonly property real collapsedWidth: Theme.px(66)
 
-    property real targetWidth: root.collapsed
-                               ? collapsedWidth
-                               : Math.max(minExpandedWidth, Math.min(expandedWidth, maxExpandedWidth))
+    property real targetWidth: root.collapsed ? collapsedWidth : Math.max(minExpandedWidth, Math.min(expandedWidth, maxExpandedWidth))
     Behavior on targetWidth {
         enabled: !root.manualResize
-        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        NumberAnimation {
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
     }
 
     implicitWidth: root.targetWidth
@@ -29,7 +30,7 @@ Surface {
 
     property int currentIndex: 0
     signal pageSelected(int index)
-    signal exitRequest()
+    signal exitRequest
 
     ColumnLayout {
         id: content
@@ -70,7 +71,9 @@ Surface {
             }
         }
 
-        Item { Layout.fillHeight: true }
+        Item {
+            Layout.fillHeight: true
+        }
 
         ColumnLayout {
             Layout.fillWidth: true

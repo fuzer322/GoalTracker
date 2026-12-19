@@ -27,31 +27,31 @@ Item {
         property real pressStartWidth: 0
         readonly property real snapThreshold: Theme.px(125)
 
-        onPressed: function(mouse) {
-            pressGlobalX = mapToItem(root.windowRef, mouse.x, 0).x
-            pressStartWidth = root.sidebar.width
+        onPressed: function (mouse) {
+            pressGlobalX = mapToItem(root.windowRef, mouse.x, 0).x;
+            pressStartWidth = root.sidebar.width;
         }
 
-        onPositionChanged: function(mouse) {
-            if (!pressed) return
-
-            let currentGlobalX = mapToItem(root.windowRef, mouse.x, 0).x
-            let virtualWidth = pressStartWidth + (currentGlobalX - pressGlobalX)
+        onPositionChanged: function (mouse) {
+            if (!pressed)
+                return;
+            let currentGlobalX = mapToItem(root.windowRef, mouse.x, 0).x;
+            let virtualWidth = pressStartWidth + (currentGlobalX - pressGlobalX);
 
             if (virtualWidth < snapThreshold) {
                 if (!root.sidebar.collapsed) {
-                    root.sidebar.manualResize = false
-                    root.sidebar.collapsed = true
+                    root.sidebar.manualResize = false;
+                    root.sidebar.collapsed = true;
                 }
             } else {
-                let clamped = Math.max(root.sidebar.minExpandedWidth, Math.min(root.sidebar.maxExpandedWidth, virtualWidth))
+                let clamped = Math.max(root.sidebar.minExpandedWidth, Math.min(root.sidebar.maxExpandedWidth, virtualWidth));
                 if (root.sidebar.collapsed) {
-                    root.sidebar.manualResize = false
-                    root.sidebar.expandedWidth = clamped
-                    root.sidebar.collapsed = false
+                    root.sidebar.manualResize = false;
+                    root.sidebar.expandedWidth = clamped;
+                    root.sidebar.collapsed = false;
                 } else {
-                    root.sidebar.manualResize = true
-                    root.sidebar.expandedWidth = clamped
+                    root.sidebar.manualResize = true;
+                    root.sidebar.expandedWidth = clamped;
                 }
             }
         }
@@ -59,8 +59,8 @@ Item {
         onReleased: root.sidebar.manualResize = false
 
         onDoubleClicked: {
-            root.sidebar.manualResize = false
-            root.sidebar.collapsed = !root.sidebar.collapsed
+            root.sidebar.manualResize = false;
+            root.sidebar.collapsed = !root.sidebar.collapsed;
         }
     }
 }

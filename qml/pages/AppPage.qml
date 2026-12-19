@@ -75,9 +75,7 @@ Surface {
             clip: true
 
             contentWidth: width
-            readonly property real activeFooterHeight: (footerLayer.children.length > 0 && footerLayer.children[0].visible)
-                                                       ? (footerLayer.children[0].height + Theme.px(20))
-                                                       : 0
+            readonly property real activeFooterHeight: (footerLayer.children.length > 0 && footerLayer.children[0].visible) ? (footerLayer.children[0].height + Theme.px(20)) : 0
             contentHeight: contentLayout.implicitHeight + Theme.px(40) + activeFooterHeight
             boundsBehavior: Flickable.StopAtBounds
 
@@ -88,22 +86,30 @@ Surface {
                 policy: ScrollBar.AsNeeded
                 enabled: needScroll
                 opacity: needScroll ? 1.0 : 0
-                Behavior on opacity { NumberAnimation { duration: 150 } }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 150
+                    }
+                }
 
                 implicitWidth: Theme.px(8)
                 padding: Theme.px(2)
 
                 contentItem: Rectangle {
                     radius: width / 2
-                    color: vBar.pressed
-                           ? Theme.accent
-                           : vBar.hovered
-                             ? Theme.textSecondary
-                             : Theme.border
+                    color: vBar.pressed ? Theme.accent : vBar.hovered ? Theme.textSecondary : Theme.border
                     opacity: vBar.pressed || vBar.hovered || flickable.moving ? 1.0 : 0.45
 
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 150
+                        }
+                    }
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 150
+                        }
+                    }
                 }
 
                 background: Item {}

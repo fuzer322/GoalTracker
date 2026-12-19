@@ -5,7 +5,7 @@ AppPage {
     title: "Цветовая тема"
     subTitle: "Выбор готовой палитры или создание своей"
 
-    signal backRequested()
+    signal backRequested
 
     headerActions: But {
         text: "← Назад"

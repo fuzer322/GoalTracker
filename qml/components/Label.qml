@@ -4,5 +4,9 @@ import GoalTracker
 
 QQC.Label {
     color: Theme.fontColor
-    Behavior on color { ColorAnimation { duration: 150 } }
+    Behavior on color {
+        ColorAnimation {
+            duration: 150
+        }
+    }
 }

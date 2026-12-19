@@ -7,30 +7,31 @@ ColumnLayout {
     property bool compact: true
 
     readonly property int firstActiveIndex: {
-        var list = root.tasks || []
+        var list = root.tasks || [];
         for (var i = 0; i < list.length; i++) {
-            if (!list[i].isCompleted) return i
+            if (!list[i].isCompleted)
+                return i;
         }
-        return -1
+        return -1;
     }
 
     spacing: Theme.px(4)
 
     readonly property var summary: {
-        var list = root.tasks || []
-        var lastDone = null
-        var activeList = []
+        var list = root.tasks || [];
+        var lastDone = null;
+        var activeList = [];
 
         for (var i = 0; i < list.length; i++) {
             var itemWithNum = {
                 num: i + 1,
                 title: list[i].title,
                 desc: list[i].desc || ""
-            }
+            };
             if (list[i].isCompleted) {
-                lastDone = itemWithNum
+                lastDone = itemWithNum;
             } else {
-                activeList.push(itemWithNum)
+                activeList.push(itemWithNum);
             }
         }
 
@@ -39,7 +40,7 @@ ColumnLayout {
             current: activeList.length > 0 ? activeList[0] : null,
             next: activeList.length > 1 ? activeList[1] : null,
             remainingCount: Math.max(0, activeList.length - 2)
-        }
+        };
     }
 
     ColumnLayout {
@@ -50,9 +51,7 @@ ColumnLayout {
         Label {
             visible: root.summary.lastDone !== null
             Layout.fillWidth: true
-            text: root.summary.lastDone
-                  ? "✓ " + root.summary.lastDone.num + ". " + root.summary.lastDone.title
-                  : ""
+            text: root.summary.lastDone ? "✓ " + root.summary.lastDone.num + ". " + root.summary.lastDone.title : ""
             font.pixelSize: Theme.px(12)
             font.strikeout: true
             color: Theme.textSecondary
@@ -65,9 +64,7 @@ ColumnLayout {
             spacing: Theme.px(6)
 
             Label {
-                text: root.summary.current
-                      ? root.summary.current.num + ". " + root.summary.current.title
-                      : ""
+                text: root.summary.current ? root.summary.current.num + ". " + root.summary.current.title : ""
                 font.pixelSize: Theme.px(12)
                 font.weight: Font.Bold
                 color: Theme.fontColor
@@ -93,9 +90,7 @@ ColumnLayout {
             spacing: Theme.px(6)
 
             Label {
-                text: root.summary.next
-                      ? root.summary.next.num + ". " + root.summary.next.title
-                      : ""
+                text: root.summary.next ? root.summary.next.num + ". " + root.summary.next.title : ""
                 font.pixelSize: Theme.px(12)
                 color: Theme.fontColor
                 elide: Text.ElideRight
@@ -160,7 +155,9 @@ ColumnLayout {
                     Layout.minimumWidth: Theme.px(40)
                 }
 
-                Item { Layout.fillWidth: true }
+                Item {
+                    Layout.fillWidth: true
+                }
 
                 Label {
                     visible: (modelData.deadline || "") !== ""

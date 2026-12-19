@@ -75,14 +75,37 @@ QQC.ComboBox {
         }
 
         enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 150; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "y"; from: root.height - Theme.px(4); to: root.height + Theme.px(4); duration: 160; easing.type: Easing.OutCubic }
+            NumberAnimation {
+                property: "opacity"
+                from: 0.0
+                to: 1.0
+                duration: 150
+                easing.type: Easing.OutCubic
+            }
+            NumberAnimation {
+                property: "y"
+                from: root.height - Theme.px(4)
+                to: root.height + Theme.px(4)
+                duration: 160
+                easing.type: Easing.OutCubic
+            }
         }
 
         exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 120; easing.type: Easing.InCubic }
-            NumberAnimation { property: "y"; from: root.height + Theme.px(4); to: root.height - Theme.px(2); duration: 120; easing.type: Easing.InCubic }
+            NumberAnimation {
+                property: "opacity"
+                from: 1.0
+                to: 0.0
+                duration: 120
+                easing.type: Easing.InCubic
+            }
+            NumberAnimation {
+                property: "y"
+                from: root.height + Theme.px(4)
+                to: root.height - Theme.px(2)
+                duration: 120
+                easing.type: Easing.InCubic
+            }
         }
-
     }
 }

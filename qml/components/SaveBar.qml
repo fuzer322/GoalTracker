@@ -8,8 +8,8 @@ Rectangle {
     property string cancelText: "Отмена"
     property string saveText: "Сохранить"
 
-    signal canceled()
-    signal saved()
+    signal canceled
+    signal saved
 
     height: Theme.px(56)
     radius: Theme.px(12)
@@ -30,7 +30,11 @@ Rectangle {
         }
     }
 
-    Behavior on opacity { NumberAnimation { duration: 180 } }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: 180
+        }
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -45,7 +49,11 @@ Rectangle {
             color: Theme.fontColor
             Layout.fillWidth: true
             elide: Text.ElideRight
-            Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: 150
+                }
+            }
         }
 
         But {

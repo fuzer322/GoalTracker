@@ -12,12 +12,11 @@ ColumnLayout {
     property bool isCustom: false
     property bool isAddCard: false
 
-    signal clicked()
-    signal editClicked()
-    signal deleteClicked()
+    signal clicked
+    signal editClicked
+    signal deleteClicked
 
-    readonly property color pText: (0.299 * previewSurface.r + 0.587 * previewSurface.g + 0.114 * previewSurface.b > 0.55)
-                                   ? "#1f1f1e" : "#f1f5f9"
+    readonly property color pText: (0.299 * previewSurface.r + 0.587 * previewSurface.g + 0.114 * previewSurface.b > 0.55) ? "#1f1f1e" : "#f1f5f9"
     readonly property color pElevated: Qt.lighter(previewSurface, previewSurface.hslLightness > 0.5 ? 1.03 : 1.25)
     readonly property color pBorder: Qt.alpha(pText, 0.15)
 
@@ -43,7 +42,11 @@ ColumnLayout {
         border.width: Theme.px(2)
         border.color: root.selected ? Theme.accent : (cardHover.hovered ? Theme.textSecondary : Theme.border)
 
-        Behavior on border.color { ColorAnimation { duration: 150 } }
+        Behavior on border.color {
+            ColorAnimation {
+                duration: 150
+            }
+        }
 
         Item {
             visible: !root.isAddCard
@@ -68,9 +71,28 @@ ColumnLayout {
                     anchors.margins: Theme.px(3.5)
                     spacing: Theme.px(2.5)
 
-                    Rectangle { width: parent.width; height: Theme.px(7); radius: Theme.px(2); color: root.previewAccent }
-                    Rectangle { width: parent.width; height: Theme.px(7); radius: Theme.px(2); color: root.pElevated; border.width: 1; border.color: root.pBorder }
-                    Rectangle { width: parent.width; height: Theme.px(7); radius: Theme.px(2); color: root.pElevated; border.width: 1; border.color: root.pBorder }
+                    Rectangle {
+                        width: parent.width
+                        height: Theme.px(7)
+                        radius: Theme.px(2)
+                        color: root.previewAccent
+                    }
+                    Rectangle {
+                        width: parent.width
+                        height: Theme.px(7)
+                        radius: Theme.px(2)
+                        color: root.pElevated
+                        border.width: 1
+                        border.color: root.pBorder
+                    }
+                    Rectangle {
+                        width: parent.width
+                        height: Theme.px(7)
+                        radius: Theme.px(2)
+                        color: root.pElevated
+                        border.width: 1
+                        border.color: root.pBorder
+                    }
                 }
 
                 Column {
@@ -80,8 +102,22 @@ ColumnLayout {
                     anchors.margins: Theme.px(3.5)
                     spacing: Theme.px(2.5)
 
-                    Rectangle { width: parent.width; height: Theme.px(7); radius: Theme.px(2); color: root.pElevated; border.width: 1; border.color: root.pBorder }
-                    Rectangle { width: parent.width; height: Theme.px(7); radius: Theme.px(2); color: root.pElevated; border.width: 1; border.color: root.pBorder }
+                    Rectangle {
+                        width: parent.width
+                        height: Theme.px(7)
+                        radius: Theme.px(2)
+                        color: root.pElevated
+                        border.width: 1
+                        border.color: root.pBorder
+                    }
+                    Rectangle {
+                        width: parent.width
+                        height: Theme.px(7)
+                        radius: Theme.px(2)
+                        color: root.pElevated
+                        border.width: 1
+                        border.color: root.pBorder
+                    }
                 }
             }
 
@@ -193,8 +229,13 @@ ColumnLayout {
                 border.width: 1
                 border.color: editHover.hovered ? Theme.accent : Theme.border
 
-                HoverHandler { id: editHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: root.editClicked() }
+                HoverHandler {
+                    id: editHover
+                    cursorShape: Qt.PointingHandCursor
+                }
+                TapHandler {
+                    onTapped: root.editClicked()
+                }
 
                 Label {
                     anchors.centerIn: parent
@@ -210,8 +251,13 @@ ColumnLayout {
                 border.width: 1
                 border.color: delHover.hovered ? "#ef4444" : Theme.border
 
-                HoverHandler { id: delHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: root.deleteClicked() }
+                HoverHandler {
+                    id: delHover
+                    cursorShape: Qt.PointingHandCursor
+                }
+                TapHandler {
+                    onTapped: root.deleteClicked()
+                }
 
                 Label {
                     anchors.centerIn: parent
