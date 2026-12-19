@@ -6,6 +6,7 @@ Surface {
     property string title: ""
     property string subTitle: ""
     property bool clickable: false
+
     signal clicked
 
     default property alias content: contentCol.data

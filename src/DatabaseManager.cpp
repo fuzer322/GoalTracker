@@ -316,7 +316,6 @@ int DatabaseManager::copyTask(int taskId) {
     }
     if (!leftDt.isValid()) return -1;
 
-    // Ищем правую границу: ближайшую следующую задачу или дедлайн цели
     QDateTime rightDt;
     QSqlQuery nextTaskQuery(m_db);
     nextTaskQuery.prepare(
@@ -343,7 +342,6 @@ int DatabaseManager::copyTask(int taskId) {
 
     if (!rightDt.isValid()) return -1;
 
-    // Строго невключительно с шагом 1 час
     qint64 hourSec = 3600;
     qint64 leftSec = leftDt.toSecsSinceEpoch();
     qint64 rightSec = rightDt.toSecsSinceEpoch();
@@ -352,10 +350,9 @@ int DatabaseManager::copyTask(int taskId) {
     qint64 maxSec = ((rightSec - 1) / hourSec) * hourSec;
 
     if (minSec > maxSec) {
-        return -1;  // Нет свободного окна минимум в 1 час
+        return -1;
     }
 
-    // Ставим копию на +1 час (или ровно в середину доступного окна)
     qint64 midSec = ((minSec + maxSec) / 2 / hourSec) * hourSec;
     qint64 targetSec = qBound(minSec, midSec, maxSec);
     QString newDeadline = QDateTime::fromSecsSinceEpoch(targetSec).toString("yyyy.MM.dd HH:mm");
@@ -404,62 +401,4 @@ QVariantList DatabaseManager::getTasksForGoal(int goalId) const {
         list.append(map);
     }
     return list;
-}
-
-bool DatabaseManager::restoreGoalState(int goalId, const QString& title, const QString& desc, const QString& deadline,
-                                       const QString& status, const QString& startDate, const QVariantList& tasks) {
-    if (!m_db.transaction()) return false;
-
-    QSqlQuery updateGoalQ(m_db);
-    updateGoalQ.prepare(
-        "UPDATE goals "
-        "SET title = ?, desc = ?, start_date = ?, deadline = ?, status = ? "
-        "WHERE id = ?");
-    updateGoalQ.addBindValue(title);
-    updateGoalQ.addBindValue(desc);
-    updateGoalQ.addBindValue(startDate);
-    updateGoalQ.addBindValue(deadline);
-    updateGoalQ.addBindValue(status);
-    updateGoalQ.addBindValue(goalId);
-
-    if (!updateGoalQ.exec()) {
-        m_db.rollback();
-        return false;
-    }
-
-    QSqlQuery clearTasksQ(m_db);
-    clearTasksQ.prepare("DELETE FROM tasks WHERE goal_id = ?");
-    clearTasksQ.addBindValue(goalId);
-    if (!clearTasksQ.exec()) {
-        m_db.rollback();
-        return false;
-    }
-
-    for (const QVariant& taskV : tasks) {
-        QVariantMap t = taskV.toMap();
-        QSqlQuery insQ(m_db);
-        insQ.prepare(
-            "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) "
-            "VALUES (?, ?, ?, ?, ?, ?)");
-        insQ.addBindValue(goalId);
-        insQ.addBindValue(t["title"].toString());
-        insQ.addBindValue(t["desc"].toString());
-        insQ.addBindValue(t["deadline"].toString());
-        insQ.addBindValue(t["isCompleted"].toBool() ? 1 : 0);
-        insQ.addBindValue(t["notified"].toBool() ? 1 : 0);
-
-        if (!insQ.exec()) {
-            m_db.rollback();
-            return false;
-        }
-    }
-
-    if (!m_db.commit()) {
-        m_db.rollback();
-        return false;
-    }
-
-    emit goalsChanged();
-    emit tasksChanged(goalId);
-    return true;
 }

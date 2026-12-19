@@ -8,6 +8,7 @@ ApplicationWindow {
     height: Theme.px(550)
     visible: true
     title: "GoalTracker"
+
     color: Theme.background
     Behavior on color {
         ColorAnimation {
@@ -38,6 +39,7 @@ ApplicationWindow {
         close.accepted = false;
         exitDialog.open();
     }
+
     Item {
         id: sceneRoot
         anchors.fill: parent
@@ -98,6 +100,7 @@ ApplicationWindow {
 
                 Dashboard {
                     goalModel: sharedGoalModel
+
                     opacity: pageStack.currentIndex === 0 ? 1 : 0
                     Behavior on opacity {
                         NumberAnimation {
@@ -105,6 +108,7 @@ ApplicationWindow {
                             easing.type: Easing.OutCubic
                         }
                     }
+
                     onOpenGoalRequested: function (goalId) {
                         pageStack.currentIndex = 2;
                         goalsPage.openEditor(goalId);
@@ -124,6 +128,7 @@ ApplicationWindow {
                 Goals {
                     id: goalsPage
                     goalModel: sharedGoalModel
+
                     opacity: pageStack.currentIndex === 2 ? 1 : 0
                     Behavior on opacity {
                         NumberAnimation {
@@ -137,6 +142,7 @@ ApplicationWindow {
                     id: settingsStack
                     property int currentIndex: 0
                     clip: true
+
                     opacity: pageStack.currentIndex === 3 ? 1 : 0
                     Behavior on opacity {
                         NumberAnimation {
@@ -156,6 +162,7 @@ ApplicationWindow {
 
                     Settings {
                         anchors.fill: parent
+
                         opacity: settingsStack.currentIndex === 0 ? 1 : 0
                         visible: opacity > 0
                         Behavior on opacity {
@@ -164,6 +171,7 @@ ApplicationWindow {
                                 easing.type: Easing.OutCubic
                             }
                         }
+
                         onOpenThemesRequested: {
                             settingsStack.currentIndex = 1;
                         }
@@ -171,6 +179,7 @@ ApplicationWindow {
 
                     ThemesPage {
                         anchors.fill: parent
+
                         opacity: settingsStack.currentIndex === 1 ? 1 : 0
                         visible: opacity > 0
                         Behavior on opacity {
@@ -179,6 +188,7 @@ ApplicationWindow {
                                 easing.type: Easing.OutCubic
                             }
                         }
+
                         onBackRequested: {
                             settingsStack.currentIndex = 0;
                         }

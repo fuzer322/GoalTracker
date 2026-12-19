@@ -9,7 +9,6 @@ QQC.TextField {
     implicitHeight: Theme.px(42)
     leftPadding: Theme.px(12)
     rightPadding: Theme.px(12)
-
     font.pixelSize: Theme.px(13)
     color: Theme.fontColor
     placeholderTextColor: Theme.textSecondary

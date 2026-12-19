@@ -6,7 +6,6 @@ AbstractButton {
     property bool selected: false
     property bool primary: false
     default property alias content: contentBox.data
-
     readonly property bool isHighlighted: root.selected || root.primary
 
     implicitHeight: Theme.px(40)
@@ -26,7 +25,6 @@ AbstractButton {
 
     background: Surface {
         color: root.isHighlighted ? (root.pressed ? Qt.darker(Theme.accent, 1.1) : Theme.accent) : root.pressed ? Qt.tint(Theme.background, Qt.alpha(Theme.fontColor, 0.14)) : root.hovered ? Qt.tint(Theme.background, Qt.alpha(Theme.fontColor, 0.08)) : Theme.elevated
-
         border.width: Theme.px(2)
         border.color: root.isHighlighted ? Theme.accent : Theme.border
     }

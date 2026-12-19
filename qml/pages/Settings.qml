@@ -82,6 +82,7 @@ AppPage {
 
             Row {
                 spacing: Theme.px(4)
+
                 Repeater {
                     model: [Theme.background, Theme.surface, Theme.accent]
                     delegate: Surface {
@@ -99,6 +100,7 @@ AppPage {
                 font.pixelSize: Theme.px(13)
                 color: Theme.textSecondary
             }
+
             Label {
                 text: "›"
                 font.pixelSize: Theme.px(20)
@@ -130,6 +132,7 @@ AppPage {
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
                 }
+
                 ComboBox {
                     implicitWidth: Theme.px(145)
                     model: ["Дашборд", "Календарь", "Цели"]
@@ -158,6 +161,7 @@ AppPage {
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
                 }
+
                 Switch {
                     checked: SettingsManager.notifications
                     onClicked: SettingsManager.notifications = !SettingsManager.notifications
@@ -207,11 +211,13 @@ AppPage {
                 snapMode: Slider.SnapAlways
                 value: SettingsManager.windowScale * 100
                 onMoved: {}
+
                 onValueChanged: {
                     if (!scaleSlider.pressed) {
                         SettingsManager.windowScale = value / 100.0;
                     }
                 }
+
                 onPressedChanged: {
                     if (!scaleSlider.pressed) {
                         SettingsManager.windowScale = scaleSlider.value / 100.0;
@@ -224,6 +230,7 @@ AppPage {
                 implicitHeight: Theme.px(32)
                 radius: Theme.px(6)
                 border.width: Theme.px(1)
+
                 Label {
                     id: scaleLabel
                     anchors.centerIn: parent
@@ -243,6 +250,7 @@ AppPage {
                 color: Theme.textSecondary
                 Layout.fillWidth: true
             }
+
             But {
                 enabled: Math.abs(SettingsManager.windowScale - 1.0) > 0.001
                 implicitHeight: Theme.px(32)

@@ -1,8 +1,6 @@
-import QtQuick
-import QtQuick.Controls as QQC
 import GoalTracker
 
-QQC.AbstractButton {
+AbstractButton {
     id: root
 
     implicitWidth: Theme.px(56)

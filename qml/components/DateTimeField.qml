@@ -1,4 +1,3 @@
-import QtQuick
 import GoalTracker
 
 TextField {
@@ -6,7 +5,6 @@ TextField {
 
     property bool allowEmpty: false
     property bool hasError: false
-
     readonly property string maskTemplate: "ДД.ММ.ГГГГ ЧЧ:ММ"
 
     readonly property var parsedDate: {
@@ -43,7 +41,6 @@ TextField {
         border.color: (!root.isValid || root.hasError) ? Theme.danger : (root.activeFocus ? Theme.accent : (root.hovered ? Theme.textSecondary : Theme.border))
     }
 
-    // Неисчезающий фоновый хвост маски справа от введённого текста
     Label {
         anchors.fill: parent
         leftPadding: root.leftPadding
@@ -52,6 +49,7 @@ TextField {
         font: root.font
         textFormat: Text.RichText
         visible: root.text.length < root.maskTemplate.length
+
         text: {
             var typed = root.text;
             var rest = root.maskTemplate.slice(typed.length);

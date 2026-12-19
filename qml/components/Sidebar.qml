@@ -7,14 +7,14 @@ Surface {
     property bool manualResize: false
     property bool navigationLocked: false
     property real expandedWidth: Theme.px(192)
-
     readonly property real minExpandedWidth: Theme.px(160)
     property real maxExpandedWidth: Theme.px(280)
     readonly property real collapsedWidth: Theme.px(66)
-
     property real targetWidth: root.collapsed ? collapsedWidth : Math.max(minExpandedWidth, Math.min(expandedWidth, maxExpandedWidth))
+
     Behavior on targetWidth {
         enabled: !root.manualResize
+
         NumberAnimation {
             duration: 180
             easing.type: Easing.OutCubic
@@ -24,7 +24,6 @@ Surface {
     implicitWidth: root.targetWidth
     Layout.preferredWidth: root.targetWidth
     Layout.minimumWidth: root.targetWidth
-
     implicitHeight: content.implicitHeight + Theme.px(24)
     radius: Theme.px(8)
     clip: true

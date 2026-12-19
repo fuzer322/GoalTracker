@@ -1,4 +1,3 @@
-import QtQuick
 import GoalTracker
 
 Dialog {
@@ -15,6 +14,7 @@ Dialog {
     width: Theme.px(360)
     padding: Theme.px(20)
     modal: true
+
     Overlay.modal: Rectangle {
         color: Qt.alpha("#000000", 0.35)
         Behavior on color {
@@ -23,6 +23,7 @@ Dialog {
             }
         }
     }
+
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
@@ -37,6 +38,7 @@ Dialog {
             duration: 160
             easing.type: Easing.OutCubic
         }
+
         NumberAnimation {
             property: "scale"
             from: 0.94
@@ -54,6 +56,7 @@ Dialog {
             duration: 130
             easing.type: Easing.InCubic
         }
+
         NumberAnimation {
             property: "scale"
             from: 1.0

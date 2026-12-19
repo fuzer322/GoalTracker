@@ -11,6 +11,7 @@ Rectangle {
             duration: 150
         }
     }
+
     Behavior on border.color {
         ColorAnimation {
             duration: 150

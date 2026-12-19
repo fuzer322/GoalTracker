@@ -1,4 +1,3 @@
-import QtQuick
 import QtQuick.Controls as QQC
 import GoalTracker
 
@@ -26,13 +25,11 @@ QQC.ScrollView {
         width: root.availableWidth
         wrapMode: TextEdit.Wrap
         padding: Theme.px(12)
-
         font.pixelSize: Theme.px(13)
         color: Theme.fontColor
         placeholderTextColor: Theme.textSecondary
         selectionColor: Theme.accent
         selectedTextColor: Theme.accentText
-
         background: Item {}
     }
 }

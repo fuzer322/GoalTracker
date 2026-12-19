@@ -85,6 +85,7 @@ Surface {
 
                 policy: ScrollBar.AsNeeded
                 enabled: needScroll
+
                 opacity: needScroll ? 1.0 : 0
                 Behavior on opacity {
                     NumberAnimation {
@@ -105,6 +106,7 @@ Surface {
                             duration: 150
                         }
                     }
+
                     Behavior on opacity {
                         NumberAnimation {
                             duration: 150
@@ -125,6 +127,7 @@ Surface {
             }
         }
     }
+
     Item {
         id: footerLayer
         anchors.left: parent.left

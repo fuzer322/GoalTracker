@@ -149,9 +149,11 @@ Item {
 
     Connections {
         target: root.goalModel
+
         function onModelReset() {
             root.rebuildGroups();
         }
+
         function onDataChanged() {
             root.rebuildGroups();
         }
@@ -162,6 +164,7 @@ Item {
         anchors.fill: parent
         opacity: !root.editorOpen ? 1 : 0
         visible: opacity > 0
+
         Behavior on opacity {
             NumberAnimation {
                 duration: 200
@@ -175,6 +178,7 @@ Item {
         headerActions: But {
             text: "+ Создать цель"
             primary: true
+
             onClicked: {
                 if (root.goalModel) {
                     var nextYear = new Date().getFullYear() + 1;
@@ -328,9 +332,11 @@ Item {
                 }
             }
         }
+
         SectionCard {
             visible: root.groupedSections.length === 0
             Layout.fillWidth: true
+
             Label {
                 text: "Выберите хотя бы один статус в фильтре выше, чтобы отобразить цели."
                 font.pixelSize: Theme.px(13)
@@ -340,11 +346,13 @@ Item {
             }
         }
     }
+
     GoalEditor {
         id: goalEditor
         anchors.fill: parent
         goalModel: root.goalModel
         goalId: root.selectedGoalId
+
         opacity: root.editorOpen ? 1 : 0
         visible: opacity > 0
         Behavior on opacity {
@@ -353,6 +361,7 @@ Item {
                 easing.type: Easing.OutCubic
             }
         }
+
         onBackRequested: root.closeEditor()
     }
 }

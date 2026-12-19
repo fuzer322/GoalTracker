@@ -77,6 +77,7 @@ ColumnLayout {
                         radius: Theme.px(2)
                         color: root.previewAccent
                     }
+
                     Rectangle {
                         width: parent.width
                         height: Theme.px(7)
@@ -85,6 +86,7 @@ ColumnLayout {
                         border.width: 1
                         border.color: root.pBorder
                     }
+
                     Rectangle {
                         width: parent.width
                         height: Theme.px(7)
@@ -110,6 +112,7 @@ ColumnLayout {
                         border.width: 1
                         border.color: root.pBorder
                     }
+
                     Rectangle {
                         width: parent.width
                         height: Theme.px(7)
@@ -233,6 +236,7 @@ ColumnLayout {
                     id: editHover
                     cursorShape: Qt.PointingHandCursor
                 }
+
                 TapHandler {
                     onTapped: root.editClicked()
                 }
@@ -255,6 +259,7 @@ ColumnLayout {
                     id: delHover
                     cursorShape: Qt.PointingHandCursor
                 }
+
                 TapHandler {
                     onTapped: root.deleteClicked()
                 }

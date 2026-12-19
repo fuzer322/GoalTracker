@@ -12,11 +12,9 @@ AppPage {
     property var currentGoal: null
     property bool editMode: false
 
-    // Черновик полей цели
     property string draftTitle: ""
     property string draftDesc: ""
 
-    // Состояние редактирования / создания одной задачи
     property int editingTaskId: -1
     property bool creatingTask: false
     property int insertAfterIndex: -1
@@ -258,6 +256,7 @@ AppPage {
         root.taskDraftTitle = task.title || "";
         root.taskDraftDesc = task.desc || "";
     }
+
     function saveTaskDraft() {
         if (root.taskDraftTitle.trim().length === 0)
             return;
@@ -269,29 +268,37 @@ AppPage {
         }
         root.cancelTaskEdit();
     }
+
     onGoalIdChanged: {
         root.editMode = false;
         root.cancelTaskEdit();
         root.warningMessage = "";
         root.loadGoalFromModel();
     }
+
     onGoalModelChanged: root.loadGoalFromModel()
+
     Connections {
         target: root.goalModel
+
         function onModelReset() {
             root.loadGoalFromModel();
         }
+
         function onDataChanged() {
             root.loadGoalFromModel();
         }
     }
+
     Connections {
         target: DatabaseManager
+
         function onGoalsChanged() {
             if (root.goalModel)
                 root.goalModel.refreshGoals();
             root.loadGoalFromModel();
         }
+
         function onTasksChanged(changedGoalId) {
             if (changedGoalId === root.goalId) {
                 if (root.goalModel)
@@ -300,7 +307,7 @@ AppPage {
             }
         }
     }
-    // --- Шапка ---
+
     title: root.editMode ? "Редактирование цели" : (root.currentGoal ? root.currentGoal.title : "Цель")
     subTitle: {
         if (!root.currentGoal)
@@ -310,31 +317,37 @@ AppPage {
         var statusStr = root.currentGoal.isArchived ? "В архиве (" + root.currentGoal.status + ")" : root.currentGoal.status;
         return "Статус: " + statusStr + "  •  Срок: " + Theme.formatRuDateTime(root.currentGoal.deadline);
     }
+
     headerActions: RowLayout {
         spacing: Theme.px(8)
+
         But {
             visible: !root.editMode
             text: "← Назад"
             onClicked: root.backRequested()
         }
+
         But {
             id: moreBtn
             visible: !root.editMode
             implicitWidth: Theme.px(42)
             text: "⋯"
             onClicked: actionsMenu.open()
+
             QQC.Popup {
                 id: actionsMenu
                 x: parent.width - width
                 y: parent.height + Theme.px(4)
                 width: Theme.px(210)
                 padding: Theme.px(6)
+
                 background: Surface {
                     radius: Theme.px(10)
                     color: Theme.elevated
                     border.width: Theme.px(1)
                     border.color: Theme.border
                 }
+
                 enter: Transition {
                     NumberAnimation {
                         property: "opacity"
@@ -343,6 +356,7 @@ AppPage {
                         duration: 140
                         easing.type: Easing.OutCubic
                     }
+
                     NumberAnimation {
                         property: "y"
                         from: moreBtn.height - Theme.px(4)
@@ -351,6 +365,7 @@ AppPage {
                         easing.type: Easing.OutCubic
                     }
                 }
+
                 exit: Transition {
                     NumberAnimation {
                         property: "opacity"
@@ -360,8 +375,10 @@ AppPage {
                         easing.type: Easing.InCubic
                     }
                 }
+
                 contentItem: ColumnLayout {
                     spacing: Theme.px(4)
+
                     Repeater {
                         model: {
                             var isCancelled = root.currentGoal && root.currentGoal.status === "Отменена";
@@ -394,9 +411,11 @@ AppPage {
                                 }
                             ];
                         }
+
                         delegate: ColumnLayout {
                             Layout.fillWidth: true
                             spacing: Theme.px(4)
+
                             Surface {
                                 visible: modelData.danger
                                 Layout.fillWidth: true
@@ -404,17 +423,21 @@ AppPage {
                                 radius: 0
                                 color: Theme.border
                             }
+
                             QQC.AbstractButton {
                                 id: menuItemBtn
                                 Layout.fillWidth: true
                                 implicitHeight: Theme.px(34)
+
                                 HoverHandler {
                                     cursorShape: Qt.PointingHandCursor
                                 }
+
                                 background: Surface {
                                     radius: Theme.px(6)
                                     color: menuItemBtn.hovered ? (modelData.danger ? Qt.alpha(Theme.danger, 0.14) : Theme.accentSoft) : "transparent"
                                 }
+
                                 contentItem: Label {
                                     leftPadding: Theme.px(10)
                                     rightPadding: Theme.px(10)
@@ -424,6 +447,7 @@ AppPage {
                                     color: modelData.danger ? Theme.dangerText : Theme.fontColor
                                     verticalAlignment: Text.AlignVCenter
                                 }
+
                                 onClicked: {
                                     actionsMenu.close();
                                     if (!root.currentGoal)
@@ -459,6 +483,7 @@ AppPage {
                 }
             }
         }
+
         But {
             visible: root.editMode
             primary: true
@@ -472,6 +497,7 @@ AppPage {
         dialogTitle: "Удаление цели"
         message: "Вы действительно хотите удалить цель «" + (root.currentGoal ? root.currentGoal.title : "") + "» и все её задачи? Это действие необратимо."
         confirmText: "Удалить"
+
         onConfirmed: {
             if (root.currentGoal) {
                 let idToRemove = root.currentGoal.id;
@@ -480,21 +506,23 @@ AppPage {
             }
         }
     }
+
     WarningBanner {
         Layout.fillWidth: true
         message: root.warningMessage
         onDismissed: root.warningMessage = ""
     }
-    // --- Карточка параметров цели ---
+
     SectionCard {
         visible: root.currentGoal !== null
         Layout.fillWidth: true
         title: root.editMode ? "Основные параметры цели" : "Описание и прогресс"
-        // ПРОСМОТР
+
         ColumnLayout {
             visible: !root.editMode
             Layout.fillWidth: true
             spacing: Theme.px(12)
+
             Label {
                 text: (root.currentGoal && root.currentGoal.desc !== "") ? root.currentGoal.desc : "Описание не добавлено."
                 font.pixelSize: Theme.px(13)
@@ -502,6 +530,7 @@ AppPage {
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }
+
             ProgressBar {
                 goalStartDate: root.currentGoal ? root.currentGoal.startDate : ""
                 goalDeadline: root.currentGoal ? root.currentGoal.deadline : ""
@@ -509,20 +538,23 @@ AppPage {
                 Layout.fillWidth: true
             }
         }
-        // РЕДАКТИРОВАНИЕ
+
         ColumnLayout {
             visible: root.editMode
             Layout.fillWidth: true
             spacing: Theme.px(12)
+
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
+
                 Label {
                     text: "Название цели *"
                     font.pixelSize: Theme.px(12)
                     font.weight: 600
                     color: Theme.textSecondary
                 }
+
                 TextField {
                     Layout.fillWidth: true
                     font.pixelSize: Theme.px(15)
@@ -530,6 +562,7 @@ AppPage {
                     placeholderText: "Например: Выучить английский до уровня B1"
                     text: root.draftTitle
                     onTextEdited: root.draftTitle = text
+
                     background: Surface {
                         radius: Theme.px(8)
                         color: Theme.elevated
@@ -538,21 +571,25 @@ AppPage {
                     }
                 }
             }
+
             GridLayout {
                 Layout.fillWidth: true
                 columns: parent.width > Theme.px(520) ? 2 : 1
                 columnSpacing: Theme.px(12)
                 rowSpacing: Theme.px(12)
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     spacing: Theme.px(4)
+
                     Label {
                         text: "Старт (необяз. = сейчас)"
                         font.pixelSize: Theme.px(12)
                         font.weight: 600
                         color: Theme.textSecondary
                     }
+
                     DateTimeField {
                         id: goalStartField
                         Layout.fillWidth: true
@@ -560,16 +597,19 @@ AppPage {
                         hasError: root.goalValidationError.indexOf("Старт") !== -1 || root.goalValidationError.indexOf("старта") !== -1
                     }
                 }
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     spacing: Theme.px(4)
+
                     Label {
                         text: "Срок выполнения *"
                         font.pixelSize: Theme.px(12)
                         font.weight: 600
                         color: Theme.textSecondary
                     }
+
                     DateTimeField {
                         id: goalDeadlineField
                         Layout.fillWidth: true
@@ -578,6 +618,7 @@ AppPage {
                     }
                 }
             }
+
             Label {
                 visible: root.goalValidationError !== ""
                 text: root.goalValidationError
@@ -586,20 +627,24 @@ AppPage {
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }
+
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
+
                 Label {
                     text: "Описание"
                     font.pixelSize: Theme.px(12)
                     font.weight: 600
                     color: Theme.textSecondary
                 }
+
                 TextArea {
                     Layout.fillWidth: true
                     implicitHeight: Theme.px(96)
                     placeholderText: "Подробное описание цели..."
                     text: root.draftDesc
+
                     onTextChanged: {
                         if (root.editMode && text !== root.draftDesc) {
                             root.draftDesc = text;
@@ -609,18 +654,20 @@ AppPage {
             }
         }
     }
-    // --- Вертикальный таймлайн этапов ---
+
     SectionCard {
         id: timelineSection
         visible: root.currentGoal !== null
         Layout.fillWidth: true
         title: "Дорожная карта этапов (" + root.taskList.length + ")"
         subTitle: root.editMode ? "Нажмите «+» на шкале для вставки этапа строго между границами или кликните по задаче для правки" : "Нажмите на актуальный этап, чтобы отметить выполнение, или на последний выполненный, чтобы отменить"
+
         Item {
             id: timelineContainer
             Layout.fillWidth: true
             implicitHeight: timelineColumn.implicitHeight
             readonly property real axisX: Theme.px(22)
+
             Rectangle {
                 id: axisTrack
                 x: timelineContainer.axisX - width / 2
@@ -629,10 +676,12 @@ AppPage {
                 height: Math.max(0, timelineContainer.height - Theme.px(28))
                 radius: width / 2
                 color: Theme.border
+
                 Rectangle {
                     width: parent.width
                     radius: width / 2
                     color: Theme.completed
+
                     height: {
                         var total = root.taskList.length;
                         if (total === 0 || root.lastCompletedIndex < 0)
@@ -641,6 +690,7 @@ AppPage {
                             return parent.height;
                         return parent.height * ((root.lastCompletedIndex + 1) / (total + 1));
                     }
+
                     Behavior on height {
                         NumberAnimation {
                             duration: 220
@@ -649,18 +699,21 @@ AppPage {
                     }
                 }
             }
+
             ColumnLayout {
                 id: timelineColumn
                 anchors.left: parent.left
                 anchors.right: parent.right
                 spacing: Theme.px(10)
-                // Верхний якорь: Старт цели
+
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(12)
+
                     Item {
                         Layout.preferredWidth: Theme.px(44)
                         implicitHeight: Theme.px(26)
+
                         Rectangle {
                             anchors.centerIn: parent
                             width: Theme.px(12)
@@ -671,6 +724,7 @@ AppPage {
                             border.color: Theme.surface
                         }
                     }
+
                     Label {
                         text: "Старт: " + (root.editMode ? (goalStartField.text.trim() === "" ? "Сейчас" : goalStartField.text) : (root.currentGoal ? Theme.formatRuDateTime(root.currentGoal.startDate) : ""))
                         font.pixelSize: Theme.px(12)
@@ -679,6 +733,7 @@ AppPage {
                         Layout.fillWidth: true
                     }
                 }
+
                 Loader {
                     active: root.editMode && root.lastCompletedIndex === -1
                     visible: active
@@ -686,15 +741,17 @@ AppPage {
                     sourceComponent: plusSlotComponent
                     onLoaded: item.afterIdx = -1
                 }
+
                 Loader {
                     active: root.creatingTask && root.insertAfterIndex === -1
                     visible: active
                     Layout.fillWidth: true
                     sourceComponent: taskFormComponent
                 }
-                // Узлы задач + лучи
+
                 Repeater {
                     model: root.taskList
+
                     delegate: ColumnLayout {
                         id: taskRowWrapper
                         Layout.fillWidth: true
@@ -705,12 +762,15 @@ AppPage {
                         readonly property bool isCurrent: !isDone && (taskIndex === root.firstActiveIndex)
                         readonly property bool isLastDone: isDone && (taskIndex === root.lastCompletedIndex)
                         readonly property bool isThisTaskEditing: root.editingTaskId === taskObj.id
+
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 0
+
                             Item {
                                 Layout.preferredWidth: Theme.px(44)
                                 Layout.fillHeight: true
+
                                 Rectangle {
                                     x: timelineContainer.axisX
                                     anchors.verticalCenter: parent.verticalCenter
@@ -718,6 +778,7 @@ AppPage {
                                     height: Theme.px(2)
                                     color: taskRowWrapper.isDone ? Theme.completed : (taskRowWrapper.isCurrent ? Theme.accent : Theme.border)
                                 }
+
                                 Rectangle {
                                     x: timelineContainer.axisX - width / 2
                                     anchors.verticalCenter: parent.verticalCenter
@@ -729,10 +790,12 @@ AppPage {
                                     border.color: taskRowWrapper.isDone ? Theme.completed : (taskRowWrapper.isCurrent ? Theme.surface : Theme.textSecondary)
                                 }
                             }
+
                             SectionCard {
                                 Layout.fillWidth: true
                                 clickable: !root.isTaskBusy
                                 border.color: taskRowWrapper.isThisTaskEditing || taskRowWrapper.isCurrent ? Theme.accent : Theme.border
+
                                 onClicked: {
                                     if (root.editMode) {
                                         if (!root.isTaskBusy) {
@@ -752,14 +815,16 @@ AppPage {
                                         root.warningMessage = "Нельзя выполнить этот этап раньше предыдущего.";
                                     }
                                 }
-                                // Просмотр карточки задачи
+
                                 ColumnLayout {
                                     visible: !taskRowWrapper.isThisTaskEditing
                                     Layout.fillWidth: true
                                     spacing: Theme.px(6)
+
                                     RowLayout {
                                         Layout.fillWidth: true
                                         spacing: Theme.px(8)
+
                                         Surface {
                                             implicitWidth: Theme.px(22)
                                             implicitHeight: Theme.px(22)
@@ -767,6 +832,7 @@ AppPage {
                                             color: taskRowWrapper.isDone ? Theme.completed : Theme.surface
                                             border.width: Theme.px(2)
                                             border.color: taskRowWrapper.isDone ? Theme.completed : (taskRowWrapper.isCurrent ? Theme.accent : Theme.border)
+
                                             Label {
                                                 anchors.centerIn: parent
                                                 visible: taskRowWrapper.isDone
@@ -776,6 +842,7 @@ AppPage {
                                                 color: Theme.accentText
                                             }
                                         }
+
                                         Label {
                                             text: (taskRowWrapper.taskIndex + 1) + ". " + taskRowWrapper.taskObj.title
                                             font.pixelSize: Theme.px(14)
@@ -785,6 +852,7 @@ AppPage {
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
                                         }
+
                                         Label {
                                             text: Theme.formatRuDateTime(taskRowWrapper.taskObj.deadline)
                                             font.pixelSize: Theme.px(12)
@@ -792,6 +860,7 @@ AppPage {
                                             color: taskRowWrapper.isDone ? Theme.textSecondary : (taskRowWrapper.isCurrent ? Theme.accent : Theme.textSecondary)
                                         }
                                     }
+
                                     Label {
                                         visible: (taskRowWrapper.taskObj.desc || "") !== ""
                                         text: taskRowWrapper.taskObj.desc
@@ -802,7 +871,7 @@ AppPage {
                                         Layout.fillWidth: true
                                     }
                                 }
-                                // Форма редактирования задачи
+
                                 Loader {
                                     active: taskRowWrapper.isThisTaskEditing
                                     visible: active
@@ -811,6 +880,7 @@ AppPage {
                                 }
                             }
                         }
+
                         Loader {
                             active: root.editMode && taskRowWrapper.taskIndex >= root.lastCompletedIndex
                             visible: active
@@ -818,6 +888,7 @@ AppPage {
                             sourceComponent: plusSlotComponent
                             onLoaded: item.afterIdx = taskRowWrapper.taskIndex
                         }
+
                         Loader {
                             active: root.creatingTask && root.insertAfterIndex === taskRowWrapper.taskIndex
                             visible: active
@@ -826,13 +897,15 @@ AppPage {
                         }
                     }
                 }
-                // Нижний якорь: Финиш
+
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(12)
+
                     Item {
                         Layout.preferredWidth: Theme.px(44)
                         implicitHeight: Theme.px(26)
+
                         Rectangle {
                             anchors.centerIn: parent
                             width: Theme.px(12)
@@ -843,6 +916,7 @@ AppPage {
                             border.color: Theme.surface
                         }
                     }
+
                     Label {
                         text: "Финиш (дедлайн цели): " + (root.editMode ? goalDeadlineField.text : (root.currentGoal ? Theme.formatRuDateTime(root.currentGoal.deadline) : ""))
                         font.pixelSize: Theme.px(12)
@@ -854,17 +928,21 @@ AppPage {
             }
         }
     }
+
     Component {
         id: plusSlotComponent
+
         RowLayout {
             id: plusSlot
             property int afterIdx: -1
             Layout.fillWidth: true
             spacing: Theme.px(12)
             opacity: root.isTaskBusy ? 0.35 : 1.0
+
             Item {
                 Layout.preferredWidth: Theme.px(44)
                 implicitHeight: Theme.px(26)
+
                 But {
                     x: timelineContainer.axisX - width / 2
                     anchors.verticalCenter: parent.verticalCenter
@@ -877,6 +955,7 @@ AppPage {
                     onClicked: root.startCreateTask(plusSlot.afterIdx)
                 }
             }
+
             Label {
                 text: "Добавить этап в этот промежуток"
                 font.pixelSize: Theme.px(11)
@@ -885,32 +964,40 @@ AppPage {
             }
         }
     }
+
     Component {
         id: taskFormComponent
+
         RowLayout {
             Layout.fillWidth: true
             spacing: 0
+
             Item {
                 visible: root.creatingTask
                 Layout.preferredWidth: Theme.px(44)
                 Layout.fillHeight: true
             }
+
             SectionCard {
                 Layout.fillWidth: true
                 title: root.creatingTask ? "Новый этап" : "Редактирование этапа"
                 border.color: Theme.accent
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(10)
+
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: Theme.px(4)
+
                         Label {
                             text: "Название этапа *"
                             font.pixelSize: Theme.px(12)
                             font.weight: 600
                             color: Theme.textSecondary
                         }
+
                         TextField {
                             Layout.fillWidth: true
                             font.pixelSize: Theme.px(14)
@@ -926,31 +1013,38 @@ AppPage {
                             }
                         }
                     }
+
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: Theme.px(4)
+
                         Label {
                             text: "Описание"
                             font.pixelSize: Theme.px(12)
                             font.weight: 600
                             color: Theme.textSecondary
                         }
+
                         TextArea {
                             Layout.fillWidth: true
                             implicitHeight: Theme.px(80)
                             placeholderText: "Детали выполнения этапа..."
                             text: root.taskDraftDesc
+
                             onTextChanged: {
                                 if (text !== root.taskDraftDesc)
                                     root.taskDraftDesc = text;
                             }
                         }
                     }
+
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: Theme.px(6)
+
                         RowLayout {
                             Layout.fillWidth: true
+
                             Label {
                                 text: "Срок выполнения:"
                                 font.pixelSize: Theme.px(12)
@@ -958,6 +1052,7 @@ AppPage {
                                 color: Theme.textSecondary
                                 Layout.fillWidth: true
                             }
+
                             Label {
                                 text: root.toRuDateTime(new Date(root.taskDraftTimestamp))
                                 font.pixelSize: Theme.px(13)
@@ -965,6 +1060,7 @@ AppPage {
                                 color: Theme.accent
                             }
                         }
+
                         Slider {
                             Layout.fillWidth: true
                             from: root.taskMinTimestamp
@@ -976,13 +1072,16 @@ AppPage {
                             onMoved: root.taskDraftTimestamp = value
                         }
                     }
+
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.topMargin: Theme.px(4)
                         spacing: Theme.px(8)
+
                         But {
                             visible: !root.creatingTask && root.editingTaskId !== -1
                             text: "Копировать"
+
                             onClicked: {
                                 let idToCopy = root.editingTaskId;
                                 root.cancelTaskEdit();
@@ -991,22 +1090,27 @@ AppPage {
                                 }
                             }
                         }
+
                         But {
                             visible: !root.creatingTask && root.editingTaskId !== -1
                             text: "Удалить"
+
                             onClicked: {
                                 let idToDel = root.editingTaskId;
                                 root.cancelTaskEdit();
                                 DatabaseManager.deleteTask(idToDel);
                             }
                         }
+
                         Item {
                             Layout.fillWidth: true
                         }
+
                         But {
                             text: "Отмена"
                             onClicked: root.cancelTaskEdit()
                         }
+
                         But {
                             primary: true
                             enabled: root.taskDraftTitle.trim().length > 0

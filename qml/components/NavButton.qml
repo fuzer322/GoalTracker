@@ -12,6 +12,7 @@ But {
     icon.width: Theme.px(20)
     icon.height: Theme.px(20)
     icon.color: root.isHighlighted ? Theme.accentText : Theme.fontColor
+
     Behavior on icon.color {
         ColorAnimation {
             duration: 150
@@ -40,7 +41,6 @@ But {
         anchors.leftMargin: root.hasIcon ? Theme.px(8) : 0
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-
         font.pixelSize: Theme.px(14)
         font.weight: root.isHighlighted ? 600 : 500
         color: root.isHighlighted ? Theme.accentText : Theme.fontColor

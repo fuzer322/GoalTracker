@@ -179,6 +179,7 @@ ColumnLayout {
 
         Repeater {
             model: root.tasks
+
             Rectangle {
                 readonly property var taskDate: root.parseDate(modelData.deadline)
                 readonly property real span: root.endDate - root.startDate

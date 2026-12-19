@@ -29,12 +29,10 @@ QtObject {
     readonly property color textSecondary: Qt.alpha(fontColor, 0.6)
     readonly property color accentSoft: Qt.alpha(accent, 0.15)
 
-    // Цвета статусов для полос, графиков и индикаторов
     readonly property color completed: colors.completed || "#10b981"
     readonly property color deadline: colors.deadline || "#f59e0b"
     readonly property color danger: colors.danger || "#ef4444"
 
-    // Контрастные версии статусов для текста (автоматически затемняются на светлых темах)
     readonly property color completedText: textSafe(completed)
     readonly property color deadlineText: textSafe(deadline)
     readonly property color dangerText: textSafe(danger)
@@ -59,12 +57,10 @@ QtObject {
 
         var day, month, year;
         if (parts[0].length === 4) {
-            // Пришло из БД: yyyy.MM.dd [HH:mm]
             year = parts[0];
             month = parts[1].padStart(2, "0");
             day = parts[2].padStart(2, "0");
         } else {
-            // Пришло уже в русском формате: dd.MM.yyyy [HH:mm]
             day = parts[0].padStart(2, "0");
             month = parts[1].padStart(2, "0");
             year = parts[2];

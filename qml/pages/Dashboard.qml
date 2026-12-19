@@ -170,9 +170,11 @@ AppPage {
 
     Connections {
         target: root.goalModel
+
         function onModelReset() {
             root.rebuildDashboard();
         }
+
         function onDataChanged() {
             root.rebuildDashboard();
         }
@@ -241,6 +243,7 @@ AppPage {
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             clickable: root.nearestItem !== null
+
             onClicked: {
                 if (root.nearestItem)
                     root.openGoalRequested(root.nearestItem.goalId);
@@ -293,9 +296,11 @@ AppPage {
         id: weekCard
         Layout.fillWidth: true
         readonly property real weekRatio: root.weekTasksTotal > 0 ? (root.weekTasksDone / root.weekTasksTotal) : 0.0
+
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.px(12)
+
             Label {
                 text: "Задачи на ближайшие 7 дней"
                 font.pixelSize: Theme.px(14)
@@ -303,6 +308,7 @@ AppPage {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
+
             Label {
                 text: root.weekTasksTotal > 0 ? "Выполнено " + root.weekTasksDone + " из " + root.weekTasksTotal + " (" + Math.round(weekCard.weekRatio * 100) + "%)" : "На ближайшую неделю задач нет"
                 font.pixelSize: Theme.px(13)
@@ -310,16 +316,19 @@ AppPage {
                 color: root.weekTasksTotal > 0 && root.weekTasksDone === root.weekTasksTotal ? Theme.completedText : Theme.textSecondary
             }
         }
+
         Rectangle {
             Layout.fillWidth: true
             height: Theme.px(8)
             radius: height / 2
             color: Theme.border
+
             Rectangle {
                 width: parent.width * weekCard.weekRatio
                 height: parent.height
                 radius: height / 2
                 color: root.weekTasksTotal > 0 && root.weekTasksDone === root.weekTasksTotal ? Theme.completed : Theme.accent
+
                 Behavior on width {
                     NumberAnimation {
                         duration: 220
@@ -329,12 +338,14 @@ AppPage {
             }
         }
     }
+
     GridLayout {
         Layout.fillWidth: true
         Layout.topMargin: Theme.px(4)
         columns: parent.width > Theme.px(700) ? 2 : 1
         columnSpacing: Theme.px(12)
         rowSpacing: Theme.px(8)
+
         Label {
             text: "Динамика достижения целей"
             font.pixelSize: Theme.px(16)
@@ -342,14 +353,17 @@ AppPage {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
         }
+
         Flow {
             Layout.fillWidth: parent.width <= Theme.px(700)
             Layout.alignment: parent.width > Theme.px(700) ? Qt.AlignRight : Qt.AlignLeft
             spacing: Theme.px(8)
+
             ComboBox {
                 implicitWidth: Theme.px(260)
                 model: root.goalFilterOptions
                 textRole: "title"
+
                 currentIndex: {
                     for (var i = 0; i < root.goalFilterOptions.length; i++) {
                         if (root.goalFilterOptions[i].id === root.selectedGoalFilterId)
@@ -357,18 +371,22 @@ AppPage {
                     }
                     return 0;
                 }
+
                 onActivated: function (idx) {
                     root.selectedGoalFilterId = root.goalFilterOptions[idx].id;
                 }
             }
+
             ComboBox {
                 implicitWidth: Theme.px(145)
                 model: ["По сроку", "По прогрессу", "По названию"]
                 currentIndex: root.sortMode
+
                 onActivated: function (idx) {
                     root.sortMode = idx;
                 }
             }
+
             But {
                 implicitWidth: Theme.px(82)
                 implicitHeight: Theme.px(38)
@@ -377,13 +395,16 @@ AppPage {
             }
         }
     }
+
     GridLayout {
         Layout.fillWidth: true
         columns: (root.selectedGoalFilterId !== -1 || parent.width <= Theme.px(560)) ? 1 : 2
         rowSpacing: Theme.px(12)
         columnSpacing: Theme.px(12)
+
         Repeater {
             model: root.filteredGoals
+
             delegate: GoalCard {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -394,17 +415,21 @@ AppPage {
             }
         }
     }
+
     SectionCard {
         visible: root.filteredGoals.length === 0
         Layout.fillWidth: true
+
         ColumnLayout {
             Layout.fillWidth: true
             spacing: Theme.px(6)
+
             Label {
                 text: "Нет активных целей для отображения"
                 font.pixelSize: Theme.px(14)
                 font.weight: 600
             }
+
             Label {
                 text: "В статистике отображаются только цели со статусом «Активна». Выберите цель на вкладке «Цели» и переведите её в статус «Активна»."
                 font.pixelSize: Theme.px(12)
