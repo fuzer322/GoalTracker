@@ -31,6 +31,8 @@ class DatabaseManager : public QObject {
     }
 
     Q_INVOKABLE bool initDatabase();
+    Q_INVOKABLE bool restoreGoalState(int goalId, const QString& title, const QString& desc, const QString& deadline,
+                                      const QString& status, const QString& startDate, const QVariantList& tasks);
 
     Q_INVOKABLE int addGoal(const QString& title, const QString& desc, const QString& deadline,
                             const QString& startDate = QString());

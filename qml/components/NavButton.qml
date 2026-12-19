@@ -7,6 +7,8 @@ But {
     property bool compact: false
     readonly property bool hasIcon: root.icon.source.toString().length > 0
 
+    enabled: !root.navigationLocked
+
     icon.width: Theme.px(20)
     icon.height: Theme.px(20)
     icon.color: root.isHighlighted ? Theme.accentText : Theme.fontColor

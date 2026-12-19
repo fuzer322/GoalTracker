@@ -152,7 +152,10 @@ AppPage {
 
     function enterEditMode() {
         if (!root.currentGoal)
+            root.loadGoalFromModel();
+        if (!root.currentGoal)
             return;
+
         root.warningMessage = "";
         root.cancelTaskEdit();
         root.draftTitle = root.currentGoal.title || "";
@@ -160,12 +163,6 @@ AppPage {
         goalStartField.text = Theme.formatRuDateTime(root.currentGoal.startDate);
         goalDeadlineField.text = Theme.formatRuDateTime(root.currentGoal.deadline);
         root.editMode = true;
-    }
-
-    function cancelEditMode() {
-        root.editMode = false;
-        root.cancelTaskEdit();
-        root.warningMessage = "";
     }
 
     function saveGoalChanges() {
@@ -461,11 +458,6 @@ AppPage {
                     }
                 }
             }
-        }
-        But {
-            visible: root.editMode
-            text: "Отмена"
-            onClicked: root.cancelEditMode()
         }
         But {
             visible: root.editMode
@@ -994,7 +986,9 @@ AppPage {
                             onClicked: {
                                 let idToCopy = root.editingTaskId;
                                 root.cancelTaskEdit();
-                                DatabaseManager.copyTask(idToCopy);
+                                if (DatabaseManager.copyTask(idToCopy) === -1) {
+                                    root.warningMessage = "Недостаточно времени после этого этапа для создания копии (нужен интервал больше 1 часа).";
+                                }
                             }
                         }
                         But {

@@ -11,6 +11,7 @@ QQC.ScrollView {
 
     implicitWidth: Theme.px(200)
     implicitHeight: Theme.px(92)
+    contentWidth: availableWidth
     clip: true
 
     background: Surface {

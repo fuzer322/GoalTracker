@@ -39,6 +39,8 @@ QtObject {
     readonly property color deadlineText: textSafe(deadline)
     readonly property color dangerText: textSafe(danger)
 
+    property int modalCount: 0
+
     function textSafe(c) {
         return isLight ? Qt.darker(c, 1.3) : c;
     }

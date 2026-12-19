@@ -5,6 +5,7 @@ Surface {
 
     property bool collapsed: false
     property bool manualResize: false
+    property bool navigationLocked: false
     property real expandedWidth: Theme.px(192)
 
     readonly property real minExpandedWidth: Theme.px(160)

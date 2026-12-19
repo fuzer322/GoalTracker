@@ -7,6 +7,7 @@ Item {
     property var goalModel
     property int selectedGoalId: -1
     property bool editorOpen: false
+    readonly property bool isEditingGoal: root.editorOpen && goalEditor.editMode
 
     property bool showCreated: true
     property bool showActive: true

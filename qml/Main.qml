@@ -1,3 +1,5 @@
+import QtQuick
+import QtQuick.Effects
 import GoalTracker
 
 ApplicationWindow {
@@ -24,152 +26,180 @@ ApplicationWindow {
         id: sharedGoalModel
     }
 
-    ExitDialog {
+    ConfirmDialog {
         id: exitDialog
+        dialogTitle: "Выход"
+        message: "Вы действительно хотите выйти из приложения?"
+        confirmText: "Выйти"
+        onConfirmed: Qt.exit(0)
     }
 
     onClosing: function (close) {
         close.accepted = false;
         exitDialog.open();
     }
-
-    RowLayout {
-        id: main
+    Item {
+        id: sceneRoot
         anchors.fill: parent
-        anchors.margins: Theme.px(12)
-        spacing: Theme.px(8)
 
-        Sidebar {
-            id: sideBar
-            Layout.fillHeight: true
-            currentIndex: pageStack.currentIndex
+        RowLayout {
+            id: main
+            anchors.fill: parent
+            anchors.margins: Theme.px(12)
+            spacing: Theme.px(8)
 
-            maxExpandedWidth: Math.max(minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
+            Sidebar {
+                id: sideBar
+                Layout.fillHeight: true
+                currentIndex: pageStack.currentIndex
+                navigationLocked: goalsPage.isEditingGoal
 
-            onPageSelected: function (targetIdx) {
-                sideBar.currentIndex = targetIdx;
-                if (targetIdx === 2) {
-                    goalsPage.closeEditor();
-                } else if (targetIdx === 3) {
-                    settingsStack.currentIndex = 0;
-                }
-                pageStack.currentIndex = targetIdx;
-            }
-            onExitRequest: exitDialog.open()
-        }
+                maxExpandedWidth: Math.max(minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
 
-        Divider {
-            sidebar: sideBar
-            windowRef: app.contentItem
-        }
-
-        StackLayout {
-            id: pageStack
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            currentIndex: SettingsManager.startPage
-
-            Component.onCompleted: {
-                sideBar.currentIndex = SettingsManager.startPage;
-                pageStack.currentIndex = SettingsManager.startPage;
-            }
-
-            Connections {
-                target: pageStack
-                function onCurrentIndexChanged() {
-                    sideBar.currentIndex = pageStack.currentIndex;
-                    if (pageStack.currentIndex !== 2) {
+                onPageSelected: function (targetIdx) {
+                    if (goalsPage.isEditingGoal)
+                        return;
+                    sideBar.currentIndex = targetIdx;
+                    if (targetIdx === 2) {
                         goalsPage.closeEditor();
+                    } else if (targetIdx === 3) {
+                        settingsStack.currentIndex = 0;
                     }
+                    pageStack.currentIndex = targetIdx;
                 }
+                onExitRequest: exitDialog.open()
             }
 
-            Dashboard {
-                goalModel: sharedGoalModel
-                opacity: pageStack.currentIndex === 0 ? 1 : 0
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-                }
-                onOpenGoalRequested: function (goalId) {
-                    pageStack.currentIndex = 2;
-                    goalsPage.openEditor(goalId);
-                }
+            Divider {
+                sidebar: sideBar
+                windowRef: app.contentItem
             }
 
-            Calendar {
-                opacity: pageStack.currentIndex === 1 ? 1 : 0
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-                }
-            }
+            StackLayout {
+                id: pageStack
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                currentIndex: SettingsManager.startPage
 
-            Goals {
-                id: goalsPage
-                goalModel: sharedGoalModel
-                opacity: pageStack.currentIndex === 2 ? 1 : 0
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-                }
-            }
-
-            Item {
-                id: settingsStack
-                property int currentIndex: 0
-                clip: true
-                opacity: pageStack.currentIndex === 3 ? 1 : 0
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
+                Component.onCompleted: {
+                    sideBar.currentIndex = SettingsManager.startPage;
+                    pageStack.currentIndex = SettingsManager.startPage;
                 }
 
                 Connections {
                     target: pageStack
                     function onCurrentIndexChanged() {
-                        if (pageStack.currentIndex !== 3) {
+                        sideBar.currentIndex = pageStack.currentIndex;
+                        if (pageStack.currentIndex !== 2) {
+                            goalsPage.closeEditor();
+                        }
+                    }
+                }
+
+                Dashboard {
+                    goalModel: sharedGoalModel
+                    opacity: pageStack.currentIndex === 0 ? 1 : 0
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 200
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    onOpenGoalRequested: function (goalId) {
+                        pageStack.currentIndex = 2;
+                        goalsPage.openEditor(goalId);
+                    }
+                }
+
+                Calendar {
+                    opacity: pageStack.currentIndex === 1 ? 1 : 0
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 200
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+
+                Goals {
+                    id: goalsPage
+                    goalModel: sharedGoalModel
+                    opacity: pageStack.currentIndex === 2 ? 1 : 0
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 200
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+
+                Item {
+                    id: settingsStack
+                    property int currentIndex: 0
+                    clip: true
+                    opacity: pageStack.currentIndex === 3 ? 1 : 0
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 200
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+
+                    Connections {
+                        target: pageStack
+                        function onCurrentIndexChanged() {
+                            if (pageStack.currentIndex !== 3) {
+                                settingsStack.currentIndex = 0;
+                            }
+                        }
+                    }
+
+                    Settings {
+                        anchors.fill: parent
+                        opacity: settingsStack.currentIndex === 0 ? 1 : 0
+                        visible: opacity > 0
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: 200
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                        onOpenThemesRequested: {
+                            settingsStack.currentIndex = 1;
+                        }
+                    }
+
+                    ThemesPage {
+                        anchors.fill: parent
+                        opacity: settingsStack.currentIndex === 1 ? 1 : 0
+                        visible: opacity > 0
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: 200
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                        onBackRequested: {
                             settingsStack.currentIndex = 0;
                         }
                     }
                 }
+            }
+        }
 
-                Settings {
-                    anchors.fill: parent
-                    opacity: settingsStack.currentIndex === 0 ? 1 : 0
-                    visible: opacity > 0
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 200
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                    onOpenThemesRequested: {
-                        settingsStack.currentIndex = 1;
-                    }
-                }
+        MultiEffect {
+            id: blurEffect
+            anchors.fill: sceneRoot
+            source: sceneRoot
+            opacity: blur > 0.001 ? 1.0 : 0.0
+            blurEnabled: true
+            blurMax: 32
+            blur: Theme.modalCount > 0 ? 0.7 : 0.0
 
-                ThemesPage {
-                    anchors.fill: parent
-                    opacity: settingsStack.currentIndex === 1 ? 1 : 0
-                    visible: opacity > 0
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 200
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                    onBackRequested: {
-                        settingsStack.currentIndex = 0;
-                    }
+            Behavior on blur {
+                NumberAnimation {
+                    duration: 150
+                    easing.type: Easing.OutCubic
                 }
             }
         }
