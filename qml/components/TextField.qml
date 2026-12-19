@@ -6,7 +6,7 @@ QQC.TextField {
     id: root
 
     implicitWidth: Theme.px(200)
-    implicitHeight: Theme.px(38)
+    implicitHeight: Theme.px(42)
     leftPadding: Theme.px(12)
     rightPadding: Theme.px(12)
 

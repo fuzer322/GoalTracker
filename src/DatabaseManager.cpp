@@ -117,7 +117,7 @@ void DatabaseManager::recalculateGoalStatus(int goalId, bool triggeredByTaskAdd)
 
 int DatabaseManager::addGoal(const QString& title, const QString& desc, const QString& deadline,
                              const QString& startDate) {
-    QString actualStart = startDate.isEmpty() ? QDate::currentDate().toString("yyyy.MM.dd") : startDate;
+    QString actualStart = startDate.isEmpty() ? QDateTime::currentDateTime().toString("yyyy.MM.dd HH:mm") : startDate;
 
     QSqlQuery query(m_db);
     query.prepare(

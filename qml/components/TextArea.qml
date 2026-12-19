@@ -10,12 +10,21 @@ QQC.ScrollView {
     property alias readOnly: area.readOnly
 
     implicitWidth: Theme.px(200)
-    implicitHeight: Theme.px(84)
+    implicitHeight: Theme.px(92)
+    clip: true
+
+    background: Surface {
+        radius: Theme.px(8)
+        color: Theme.elevated
+        border.width: Theme.px(2)
+        border.color: area.activeFocus ? Theme.accent : (area.hovered ? Theme.textSecondary : Theme.border)
+    }
 
     QQC.TextArea {
         id: area
+        width: root.availableWidth
         wrapMode: TextEdit.Wrap
-        padding: Theme.px(10)
+        padding: Theme.px(12)
 
         font.pixelSize: Theme.px(13)
         color: Theme.fontColor
@@ -23,11 +32,6 @@ QQC.ScrollView {
         selectionColor: Theme.accent
         selectedTextColor: Theme.accentText
 
-        background: Surface {
-            radius: Theme.px(8)
-            color: Theme.elevated
-            border.width: Theme.px(2)
-            border.color: area.activeFocus ? Theme.accent : (area.hovered ? Theme.textSecondary : Theme.border)
-        }
+        background: Item {}
     }
 }

@@ -65,6 +65,7 @@ qt_add_qml_module(appGoalTracker
         qml/pages/AppPage.qml
         qml/pages/Dashboard.qml
         qml/pages/Goals.qml
+        qml/pages/GoalEditor.qml
         qml/pages/Calendar.qml
         qml/pages/Settings.qml
         qml/pages/ThemesPage.qml
@@ -74,6 +75,9 @@ qt_add_qml_module(appGoalTracker
         qml/components/Checkbox.qml
         qml/components/NavButton.qml
         qml/components/ExitDialog.qml
+        qml/components/ConfirmDialog.qml
+        qml/components/WarningBanner.qml
+        qml/components/DateTimeField.qml
         qml/components/Divider.qml
         qml/components/GoalsDivider.qml
         qml/components/GoalCard.qml
@@ -86,6 +90,8 @@ qt_add_qml_module(appGoalTracker
         qml/components/Slider.qml
         qml/components/ProgressBar.qml
         qml/components/TaskPreview.qml
+        qml/components/TextArea.qml
+        qml/components/TextField.qml
         qml/components/ComboBox.qml
         qml/components/Switch.qml
     RESOURCES

@@ -176,9 +176,11 @@ Item {
             primary: true
             onClicked: {
                 if (root.goalModel) {
-                    let newId = root.goalModel.addNewGoal("Новая цель", "", "");
+                    var nextYear = new Date().getFullYear() + 1;
+                    let newId = root.goalModel.addNewGoal("Новая цель", "", nextYear + ".12.31 23:59");
                     if (newId !== -1) {
                         root.openEditor(newId);
+                        goalEditor.enterEditMode();
                     }
                 }
             }
@@ -307,6 +309,12 @@ Item {
                             onClicked: root.openEditor(modelData.id)
                         }
                     }
+
+                    Item {
+                        visible: sectionItems.length === 1 && parent.columns === 2
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                    }
                 }
 
                 Label {
@@ -319,11 +327,9 @@ Item {
                 }
             }
         }
-
         SectionCard {
             visible: root.groupedSections.length === 0
             Layout.fillWidth: true
-
             Label {
                 text: "Выберите хотя бы один статус в фильтре выше, чтобы отобразить цели."
                 font.pixelSize: Theme.px(13)
@@ -333,37 +339,19 @@ Item {
             }
         }
     }
-
-    AppPage {
-        id: editorPlaceholder
+    GoalEditor {
+        id: goalEditor
         anchors.fill: parent
+        goalModel: root.goalModel
+        goalId: root.selectedGoalId
         opacity: root.editorOpen ? 1 : 0
         visible: opacity > 0
-
         Behavior on opacity {
             NumberAnimation {
                 duration: 200
                 easing.type: Easing.OutCubic
             }
         }
-
-        title: root.selectedGoalId !== -1 ? "Редактирование цели #" + root.selectedGoalId : "Редактор цели"
-        subTitle: "Настройка параметров цели и управление задачами"
-        headerActions: But {
-            text: "← Назад"
-            onClicked: root.closeEditor()
-        }
-
-        SectionCard {
-            Layout.fillWidth: true
-
-            Label {
-                text: "Здесь разместится форма GoalEditor (название, описание, срок, статус, архивирование, копирование, удаление и список задач)."
-                font.pixelSize: Theme.px(13)
-                color: Theme.textSecondary
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
-            }
-        }
+        onBackRequested: root.closeEditor()
     }
 }
