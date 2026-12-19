@@ -6,6 +6,14 @@ ColumnLayout {
     property var tasks: []
     property bool compact: true
 
+    readonly property int firstActiveIndex: {
+        var list = root.tasks || []
+        for (var i = 0; i < list.length; i++) {
+            if (!list[i].isCompleted) return i
+        }
+        return -1
+    }
+
     spacing: Theme.px(4)
 
     readonly property var summary: {

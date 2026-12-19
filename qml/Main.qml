@@ -44,7 +44,9 @@ ApplicationWindow {
 
             onPageSelected: function(targetIdx) {
                 sideBar.currentIndex = targetIdx
-                if (targetIdx === 3) {
+                if (targetIdx === 2) {
+                    goalsPage.closeEditor()
+                } else if (targetIdx === 3) {
                     settingsStack.currentIndex = 0
                 }
                 pageStack.currentIndex = targetIdx
@@ -72,6 +74,9 @@ ApplicationWindow {
                 target: pageStack
                 function onCurrentIndexChanged() {
                     sideBar.currentIndex = pageStack.currentIndex
+                    if (pageStack.currentIndex !== 2) {
+                        goalsPage.closeEditor()
+                    }
                 }
             }
 
@@ -80,8 +85,8 @@ ApplicationWindow {
                 opacity: pageStack.currentIndex === 0 ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                 onOpenGoalRequested: function(goalId) {
-                    goalsPage.selectedGoalId = goalId
                     pageStack.currentIndex = 2
+                    goalsPage.openEditor(goalId)
                 }
             }
 

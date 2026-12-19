@@ -2,117 +2,337 @@ import GoalTracker
 
 Item {
     id: root
-    
-    property int selectedGoalId: -1
-    property var goalModel
+    clip: true
 
-    onWidthChanged: {
-        if (width > 0 && right && left) {
-            let maxAllowed = width - left.Layout.minimumWidth - Theme.px(8) - Theme.px(16)
-            if (right.Layout.preferredWidth > maxAllowed) {
-                right.Layout.preferredWidth = Math.max(right.Layout.minimumWidth, Math.round(maxAllowed))
-            }
-        }
+    property var goalModel
+    property int selectedGoalId: -1
+    property bool editorOpen: false
+
+    property bool showCreated: true
+    property bool showActive: true
+    property bool showCompleted: true
+    property bool showCancelled: true
+    property bool showArchived: false
+
+    property int sortMode: 0
+    property bool sortAscending: true
+
+    property var groupedSections: []
+
+    function openEditor(goalId) {
+        root.selectedGoalId = goalId
+        root.editorOpen = true
     }
 
-    RowLayout {
+    function closeEditor() {
+        root.editorOpen = false
+        root.selectedGoalId = -1
+    }
+
+    function parseDate(str) {
+        if (!str) return null
+        var parts = str.split(/[.\s:]/)
+        if (parts.length < 3) return null
+        return new Date(
+            parseInt(parts[0]),
+            parseInt(parts[1]) - 1,
+            parseInt(parts[2]),
+            parts[3] ? parseInt(parts[3]) : 23,
+            parts[4] ? parseInt(parts[4]) : 59
+        )
+    }
+
+    function sortGoalList(list) {
+        var dir = root.sortAscending ? 1 : -1
+        return list.slice().sort(function(a, b) {
+            if (root.sortMode === 0) {
+                var da = parseDate(a.deadline)
+                var db = parseDate(b.deadline)
+                var ta = da ? da.getTime() : 0
+                var tb = db ? db.getTime() : 0
+                return (ta - tb) * dir
+            } else if (root.sortMode === 1) {
+                return (a.progress - b.progress) * dir
+            } else {
+                return a.title.localeCompare(b.title) * dir
+            }
+        })
+    }
+
+    function rebuildGroups() {
+        if (!root.goalModel) return
+
+        var createdList = []
+        var activeList = []
+        var completedList = []
+        var cancelledList = []
+        var archivedList = []
+
+        var count = root.goalModel.rowCount()
+        for (var i = 0; i < count; i++) {
+            var idx = root.goalModel.index(i, 0)
+            var isArchived = Boolean(root.goalModel.data(idx, GoalModel.IsArchivedRole))
+            var status = root.goalModel.data(idx, GoalModel.StatusRole)
+
+            var g = {
+                id: root.goalModel.data(idx, GoalModel.IdRole),
+                title: root.goalModel.data(idx, GoalModel.TitleRole),
+                desc: root.goalModel.data(idx, GoalModel.DescRole),
+                startDate: root.goalModel.data(idx, GoalModel.StartDateRole),
+                deadline: root.goalModel.data(idx, GoalModel.DeadlineRole),
+                status: status,
+                isArchived: isArchived,
+                progress: root.goalModel.data(idx, GoalModel.ProgressRole),
+                tasks: root.goalModel.data(idx, GoalModel.TasksRole) || []
+            }
+
+            if (isArchived) {
+                archivedList.push(g)
+            } else if (status === "Активна") {
+                activeList.push(g)
+            } else if (status === "Завершена") {
+                completedList.push(g)
+            } else if (status === "Отменена") {
+                cancelledList.push(g)
+            } else {
+                createdList.push(g)
+            }
+        }
+
+        var sections = []
+
+        if (root.showActive) {
+            sections.push({ key: "active", label: "Активные", items: sortGoalList(activeList) })
+        }
+        if (root.showCreated) {
+            sections.push({ key: "created", label: "Созданные", items: sortGoalList(createdList) })
+        }
+        if (root.showCompleted) {
+            sections.push({ key: "completed", label: "Завершённые", items: sortGoalList(completedList) })
+        }
+        if (root.showCancelled) {
+            sections.push({ key: "cancelled", label: "Отменённые", items: sortGoalList(cancelledList) })
+        }
+        if (root.showArchived) {
+            sections.push({ key: "archived", label: "Архивированные", items: sortGoalList(archivedList) })
+        }
+
+        root.groupedSections = sections
+    }
+
+    Component.onCompleted: rebuildGroups()
+    onGoalModelChanged: rebuildGroups()
+    onShowCreatedChanged: rebuildGroups()
+    onShowActiveChanged: rebuildGroups()
+    onShowCompletedChanged: rebuildGroups()
+    onShowCancelledChanged: rebuildGroups()
+    onShowArchivedChanged: rebuildGroups()
+    onSortModeChanged: rebuildGroups()
+    onSortAscendingChanged: rebuildGroups()
+
+    Connections {
+        target: root.goalModel
+        function onModelReset() { root.rebuildGroups() }
+        function onDataChanged() { root.rebuildGroups() }
+    }
+
+    AppPage {
+        id: listPage
         anchors.fill: parent
-        spacing: Theme.px(8)
+        opacity: !root.editorOpen ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
-        AppPage {
-            id: left
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumWidth: Theme.px(320)
-            title: "Цели"
-            subTitle: "Управление целями, прогрессом и задачами"
+        title: "Цели"
+        subTitle: "Управление целями, статусами и этапами достижения"
 
-            headerActions: RowLayout {
-                spacing: Theme.px(8)
-                But {
-                    text: "+ Создать цель"
-                    primary: true
-                    onClicked: {
-                        goalModel.addNewGoal("Новая цель", "Описание", "2026.12.31")
+        headerActions: But {
+            text: "+ Создать цель"
+            primary: true
+            onClicked: {
+                if (root.goalModel) {
+                    let newId = root.goalModel.addNewGoal("Новая цель", "", "")
+                    if (newId !== -1) {
+                        root.openEditor(newId)
                     }
                 }
             }
+        }
 
-            ColumnLayout {
+        SectionCard {
+            Layout.fillWidth: true
+            title: "Фильтры и сортировка"
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: Theme.px(16)
+
+                Checkbox {
+                    text: "Активные"
+                    checked: root.showActive
+                    onClicked: root.showActive = !root.showActive
+                }
+
+                Checkbox {
+                    text: "Созданные"
+                    checked: root.showCreated
+                    onClicked: root.showCreated = !root.showCreated
+                }
+
+                Checkbox {
+                    text: "Завершённые"
+                    checked: root.showCompleted
+                    onClicked: root.showCompleted = !root.showCompleted
+                }
+
+                Checkbox {
+                    text: "Отменённые"
+                    checked: root.showCancelled
+                    onClicked: root.showCancelled = !root.showCancelled
+                }
+
+                Checkbox {
+                    text: "Архивированы"
+                    checked: root.showArchived
+                    onClicked: root.showArchived = !root.showArchived
+                }
+            }
+
+            Surface {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theme.px(1)
+                radius: 0
+                color: Theme.border
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: Theme.px(8)
+
+                ComboBox {
+                    implicitWidth: Theme.px(165)
+                    model: ["По сроку", "По прогрессу", "По названию"]
+                    currentIndex: root.sortMode
+                    onActivated: function(idx) {
+                        root.sortMode = idx
+                    }
+                }
+
+                But {
+                    implicitWidth: Theme.px(88)
+                    implicitHeight: Theme.px(38)
+                    text: root.sortAscending ? "↑ ASC" : "↓ DESC"
+                    onClicked: root.sortAscending = !root.sortAscending
+                }
+            }
+        }
+
+        Repeater {
+            model: root.groupedSections
+
+            delegate: ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(12)
 
-                Label {
-                    text: "Список целей (" + goalModel.count + ")"
-                    font.pixelSize: Theme.px(16)
-                    font.weight: Font.Bold
+                readonly property var sectionItems: modelData.items
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Theme.px(4)
+                    spacing: Theme.px(12)
+
+                    Surface {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Theme.px(1)
+                        radius: 0
+                        color: Theme.border
+                    }
+
+                    Label {
+                        text: modelData.label + " (" + sectionItems.length + ")"
+                        font.pixelSize: Theme.px(13)
+                        font.weight: Font.DemiBold
+                        color: Theme.textSecondary
+                    }
+
+                    Surface {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Theme.px(1)
+                        radius: 0
+                        color: Theme.border
+                    }
                 }
 
                 GridLayout {
-                    id: goalsGrid
+                    visible: sectionItems.length > 0
                     Layout.fillWidth: true
-                    columns: parent.width > Theme.px(500) ? 2 : 1
+                    columns: listPage.width > Theme.px(560) ? 2 : 1
                     rowSpacing: Theme.px(12)
                     columnSpacing: Theme.px(12)
 
                     Repeater {
-                        model: goalModel
+                        model: sectionItems
 
-                        delegate: SectionCard {
+                        delegate: GoalCard {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            title: model.title
-                            subTitle: model.desc
-                            clickable: true
-
-                            ProgressBar {
-                                goalStartDate: model.startDate
-                                goalDeadline: model.deadline
-                                tasks: model.tasks
-                                Layout.fillWidth: true
-                            }
-
-                            TaskPreview {
-                                tasks: model.tasks
-                                Layout.fillWidth: true
-                            }
-
-                            onClicked: {
-                                root.selectedGoalId = model.id
-                            }
+                            Layout.preferredWidth: 1
+                            goalData: modelData
+                            compactTasks: true
+                            onClicked: root.openEditor(modelData.id)
                         }
                     }
+                }
+
+                Label {
+                    visible: sectionItems.length === 0
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: "В этой категории пока нет целей"
+                    font.pixelSize: Theme.px(12)
+                    color: Theme.textSecondary
                 }
             }
         }
 
-        GoalsDivider {
-            panel: right
-            leftPanel: left
-            windowRef: root
+        SectionCard {
+            visible: root.groupedSections.length === 0
+            Layout.fillWidth: true
+
+            Label {
+                text: "Выберите хотя бы один статус в фильтре выше, чтобы отобразить цели."
+                font.pixelSize: Theme.px(13)
+                color: Theme.textSecondary
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+        }
+    }
+
+    AppPage {
+        id: editorPlaceholder
+        anchors.fill: parent
+        opacity: root.editorOpen ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        
+        title: root.selectedGoalId !== -1 ? "Редактирование цели #" + root.selectedGoalId : "Редактор цели"
+        subTitle: "Настройка параметров цели и управление задачами"
+        headerActions: But {
+            text: "← Назад"
+            onClicked: root.closeEditor()
         }
 
-        AppPage {
-            id: right
-            Layout.preferredWidth: Theme.px(380)
-            Layout.minimumWidth: Theme.px(300)
-            Layout.maximumWidth: Theme.px(400)
-            Layout.fillHeight: true
-            title: root.selectedGoalId === -1 ? "Редактор" : "Цель #" + root.selectedGoalId
-            subTitle: root.selectedGoalId === -1 ? "Выберите цель для управления" : "Настройка и список задач"
-            clip: true
-
-            ColumnLayout {
+        SectionCard {
+            Layout.fillWidth: true
+            
+            Label {
+                text: "Здесь разместится форма GoalEditor (название, описание, срок, статус, архивирование, копирование, удаление и список задач)."
+                font.pixelSize: Theme.px(13)
+                color: Theme.textSecondary
+                wrapMode: Text.WordWrap
                 Layout.fillWidth: true
-                spacing: Theme.px(16)
-
-                Label {
-                    text: root.selectedGoalId === -1 
-                          ? "Нажмите на любую цель слева,\nчтобы открыть её редактор и задачи." 
-                          : "Здесь будет содержимое выбранной цели."
-                    color: Theme.textSecondary
-                    wrapMode: Text.WordWrap
-                }
             }
         }
     }

@@ -71,10 +71,12 @@ qt_add_qml_module(appGoalTracker
         qml/styles/Theme.qml
         qml/styles/ThemePresets.qml
         qml/components/Sidebar.qml
+        qml/components/Checkbox.qml
         qml/components/NavButton.qml
         qml/components/ExitDialog.qml
         qml/components/Divider.qml
         qml/components/GoalsDivider.qml
+        qml/components/GoalCard.qml
         qml/components/But.qml
         qml/components/SectionCard.qml
         qml/components/ThemeCard.qml
