@@ -14,6 +14,11 @@ class SettingsManager : public QObject {
     Q_PROPERTY(double windowScale READ windowScale WRITE setWindowScale NOTIFY windowScaleChanged)
     Q_PROPERTY(bool notifications READ notifications WRITE setNotifications NOTIFY notificationsChanged)
     Q_PROPERTY(int reminderIndex READ reminderIndex WRITE setReminderIndex NOTIFY reminderIndexChanged)
+    Q_PROPERTY(bool filterActive READ filterActive WRITE setFilterActive NOTIFY filterActiveChanged)
+    Q_PROPERTY(bool filterCreated READ filterCreated WRITE setFilterCreated NOTIFY filterCreatedChanged)
+    Q_PROPERTY(bool filterCompleted READ filterCompleted WRITE setFilterCompleted NOTIFY filterCompletedChanged)
+    Q_PROPERTY(bool filterCancelled READ filterCancelled WRITE setFilterCancelled NOTIFY filterCancelledChanged)
+    Q_PROPERTY(bool filterArchived READ filterArchived WRITE setFilterArchived NOTIFY filterArchivedChanged)
 
    public:
     explicit SettingsManager(QObject* parent = nullptr);
@@ -34,6 +39,18 @@ class SettingsManager : public QObject {
     void loadSettings();
     void saveSettings();
 
+    Q_INVOKABLE void setFilterActive(bool value);
+    Q_INVOKABLE void setFilterCreated(bool value);
+    Q_INVOKABLE void setFilterCompleted(bool value);
+    Q_INVOKABLE void setFilterCancelled(bool value);
+    Q_INVOKABLE void setFilterArchived(bool value);
+
+    bool filterActive() const;
+    bool filterCreated() const;
+    bool filterCompleted() const;
+    bool filterCancelled() const;
+    bool filterArchived() const;
+
    signals:
     void themeNameChanged();
     void startPageChanged();
@@ -41,12 +58,24 @@ class SettingsManager : public QObject {
     void notificationsChanged();
     void reminderIndexChanged();
 
+    void filterActiveChanged();
+    void filterCreatedChanged();
+    void filterCompletedChanged();
+    void filterCancelledChanged();
+    void filterArchivedChanged();
+
    private:
     QString m_themeName = "light";
     int m_startPage = 0;
     double m_windowScale = 1.0;
     bool m_notifications = true;
     int m_reminderIndex = 1;
+
+    bool m_filterActive = true;
+    bool m_filterCreated = true;
+    bool m_filterCompleted = true;
+    bool m_filterCancelled = true;
+    bool m_filterArchived = false;
 
     QString getSettingsFilePath() const;
 };

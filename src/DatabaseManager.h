@@ -31,6 +31,7 @@ class DatabaseManager : public QObject {
     }
 
     Q_INVOKABLE bool initDatabase();
+    Q_INVOKABLE void seedDemoData();
 
     Q_INVOKABLE int addGoal(const QString& title, const QString& desc, const QString& deadline,
                             const QString& startDate = QString());

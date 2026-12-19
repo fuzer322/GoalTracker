@@ -5,6 +5,19 @@ AppPage {
     title: "Дашборд"
     subTitle: "Сводка и динамика достижения активных целей"
 
+    headerActions: But {
+        text: "Заполнить данными"
+        onClicked: seedConfirmDialog.open()
+    }
+
+    ConfirmDialog {
+        id: seedConfirmDialog
+        dialogTitle: "Заполнение тестовыми данными"
+        message: "Все текущие цели и задачи будут удалены и заменены демонстрационным набором из 8 целей. Продолжить?"
+        confirmText: "Заменить"
+        onConfirmed: DatabaseManager.seedDemoData()
+    }
+
     property var goalModel
     signal openGoalRequested(int goalId)
 

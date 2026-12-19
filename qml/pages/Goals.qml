@@ -9,11 +9,11 @@ Item {
     property bool editorOpen: false
     readonly property bool isEditingGoal: root.editorOpen && goalEditor.editMode
 
-    property bool showCreated: true
-    property bool showActive: true
-    property bool showCompleted: true
-    property bool showCancelled: true
-    property bool showArchived: false
+    readonly property bool showCreated: SettingsManager.filterCreated
+    readonly property bool showActive: SettingsManager.filterActive
+    readonly property bool showCompleted: SettingsManager.filterCompleted
+    readonly property bool showCancelled: SettingsManager.filterCancelled
+    readonly property bool showArchived: SettingsManager.filterArchived
 
     property int sortMode: 0
     property bool sortAscending: true
@@ -28,6 +28,17 @@ Item {
     function closeEditor() {
         root.editorOpen = false;
         root.selectedGoalId = -1;
+    }
+
+    function createNewGoalAndEdit() {
+        if (!root.goalModel)
+            return;
+        var nextYear = new Date().getFullYear() + 1;
+        let newId = root.goalModel.addNewGoal("Новая цель", "", nextYear + ".12.31 23:59");
+        if (newId !== -1) {
+            root.openEditor(newId);
+            goalEditor.enterEditMode();
+        }
     }
 
     function parseDate(str) {
@@ -178,17 +189,7 @@ Item {
         headerActions: But {
             text: "+ Создать цель"
             primary: true
-
-            onClicked: {
-                if (root.goalModel) {
-                    var nextYear = new Date().getFullYear() + 1;
-                    let newId = root.goalModel.addNewGoal("Новая цель", "", nextYear + ".12.31 23:59");
-                    if (newId !== -1) {
-                        root.openEditor(newId);
-                        goalEditor.enterEditMode();
-                    }
-                }
-            }
+            onClicked: root.createNewGoalAndEdit()
         }
 
         SectionCard {
@@ -202,31 +203,31 @@ Item {
                 Checkbox {
                     text: "Активные"
                     checked: root.showActive
-                    onClicked: root.showActive = !root.showActive
+                    onClicked: SettingsManager.filterActive = !SettingsManager.filterActive
                 }
 
                 Checkbox {
                     text: "Созданные"
                     checked: root.showCreated
-                    onClicked: root.showCreated = !root.showCreated
+                    onClicked: SettingsManager.filterCreated = !SettingsManager.filterCreated
                 }
 
                 Checkbox {
                     text: "Завершённые"
                     checked: root.showCompleted
-                    onClicked: root.showCompleted = !root.showCompleted
+                    onClicked: SettingsManager.filterCompleted = !SettingsManager.filterCompleted
                 }
 
                 Checkbox {
                     text: "Отменённые"
                     checked: root.showCancelled
-                    onClicked: root.showCancelled = !root.showCancelled
+                    onClicked: SettingsManager.filterCancelled = !SettingsManager.filterCancelled
                 }
 
                 Checkbox {
                     text: "Архивированы"
                     checked: root.showArchived
-                    onClicked: root.showArchived = !root.showArchived
+                    onClicked: SettingsManager.filterArchived = !SettingsManager.filterArchived
                 }
             }
 

@@ -53,8 +53,9 @@ ApplicationWindow {
             Sidebar {
                 id: sideBar
                 Layout.fillHeight: true
+                goalModel: sharedGoalModel
+                selectedGoalId: goalsPage.selectedGoalId
                 currentIndex: pageStack.currentIndex
-                navigationLocked: goalsPage.isEditingGoal
 
                 maxExpandedWidth: Math.max(minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
 
@@ -69,6 +70,21 @@ ApplicationWindow {
                     }
                     pageStack.currentIndex = targetIdx;
                 }
+
+                onGoalSelected: function (goalId) {
+                    if (goalsPage.isEditingGoal)
+                        return;
+                    pageStack.currentIndex = 2;
+                    goalsPage.openEditor(goalId);
+                }
+
+                onCreateGoalRequested: {
+                    if (goalsPage.isEditingGoal)
+                        return;
+                    pageStack.currentIndex = 2;
+                    goalsPage.createNewGoalAndEdit();
+                }
+
                 onExitRequest: exitDialog.open()
             }
 
