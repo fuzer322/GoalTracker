@@ -28,15 +28,6 @@ ColumnLayout {
     property string rightStatusText: ""
     property color statusColor: root.completedColor
 
-    function parseDate(str) {
-        if (!str)
-            return null;
-        var parts = str.split(/[.\s:]/);
-        if (parts.length < 3)
-            return null;
-        return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), parts[3] ? parseInt(parts[3]) : 23, parts[4] ? parseInt(parts[4]) : 59);
-    }
-
     function formatShortDate(d) {
         if (!d)
             return "";
@@ -46,8 +37,8 @@ ColumnLayout {
 
     function recalculate() {
         var list = root.tasks || [];
-        var goalStart = parseDate(root.goalStartDate);
-        var goalEnd = parseDate(root.goalDeadline) || root.now;
+        var goalStart = Theme.parseDate(root.goalStartDate);
+        var goalEnd = Theme.parseDate(root.goalDeadline) || root.now;
         var earliest = goalStart || goalEnd;
 
         var completedCount = 0;
@@ -56,7 +47,7 @@ ColumnLayout {
 
         for (var i = 0; i < list.length; i++) {
             var task = list[i];
-            var d = parseDate(task.deadline);
+            var d = Theme.parseDate(task.deadline);
 
             if (d && d < earliest) {
                 earliest = d;
@@ -67,11 +58,11 @@ ColumnLayout {
             } else if (d) {
                 var daysLeft = Math.ceil((d - root.now) / (1000 * 60 * 60 * 24));
                 if (daysLeft < 0) {
-                    if (!overdueTask || d < parseDate(overdueTask.deadline)) {
+                    if (!overdueTask || d < Theme.parseDate(overdueTask.deadline)) {
                         overdueTask = task;
                     }
                 } else if (daysLeft <= 3) {
-                    if (!soonTask || d < parseDate(soonTask.deadline)) {
+                    if (!soonTask || d < Theme.parseDate(soonTask.deadline)) {
                         soonTask = task;
                     }
                 }
@@ -108,10 +99,10 @@ ColumnLayout {
             root.rightStatusText = "Просрочено на " + Math.abs(daysToGoal) + " дн.";
         } else if (overdueTask) {
             root.statusColor = root.dangerColor;
-            root.rightStatusText = "Просрочена задача (" + formatShortDate(parseDate(overdueTask.deadline)) + ")";
+            root.rightStatusText = "Просрочена задача (" + formatShortDate(Theme.parseDate(overdueTask.deadline)) + ")";
         } else if (soonTask) {
             root.statusColor = root.warningColor;
-            root.rightStatusText = "Этап до " + formatShortDate(parseDate(soonTask.deadline));
+            root.rightStatusText = "Этап до " + formatShortDate(Theme.parseDate(soonTask.deadline));
         } else if (list.length > 0 && (root.timeProgress > root.taskProgress + 0.15)) {
             root.statusColor = root.warningColor;
             root.rightStatusText = "Отставание • до " + formatShortDate(root.endDate);
@@ -182,7 +173,7 @@ ColumnLayout {
             model: root.tasks
 
             Rectangle {
-                readonly property var taskDate: root.parseDate(modelData.deadline)
+                readonly property var taskDate: root.Theme.parseDate(modelData.deadline)
                 readonly property real span: root.endDate - root.startDate
                 readonly property real norm: (taskDate && span > 0) ? Math.max(0.0, Math.min(1.0, (taskDate - root.startDate) / span)) : 0.0
 

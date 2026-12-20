@@ -26,43 +26,6 @@ AppPage {
 
     readonly property bool isTaskBusy: root.editingTaskId !== -1 || root.creatingTask
 
-    function parseDbDate(str) {
-        if (!str)
-            return null;
-        var parts = str.trim().split(/[.\s:]/);
-        if (parts.length < 3)
-            return null;
-        var y = parseInt(parts[0], 10);
-        var m = parseInt(parts[1], 10) - 1;
-        var d = parseInt(parts[2], 10);
-        var hh = parts[3] ? parseInt(parts[3], 10) : 0;
-        var mm = parts[4] ? parseInt(parts[4], 10) : 0;
-        var dt = new Date(y, m, d, hh, mm, 0, 0);
-        return isNaN(dt.getTime()) ? null : dt;
-    }
-
-    function toDbDateTime(dt) {
-        if (!dt)
-            return "";
-        var y = dt.getFullYear();
-        var m = String(dt.getMonth() + 1).padStart(2, "0");
-        var d = String(dt.getDate()).padStart(2, "0");
-        var hh = String(dt.getHours()).padStart(2, "0");
-        var mm = String(dt.getMinutes()).padStart(2, "0");
-        return y + "." + m + "." + d + " " + hh + ":" + mm;
-    }
-
-    function toRuDateTime(dt) {
-        if (!dt)
-            return "";
-        var d = String(dt.getDate()).padStart(2, "0");
-        var m = String(dt.getMonth() + 1).padStart(2, "0");
-        var y = dt.getFullYear();
-        var hh = String(dt.getHours()).padStart(2, "0");
-        var mm = String(dt.getMinutes()).padStart(2, "0");
-        return d + "." + m + "." + y + " " + hh + ":" + mm;
-    }
-
     readonly property var taskList: root.currentGoal ? (root.currentGoal.tasks || []) : []
     readonly property int lastCompletedIndex: {
         var idx = -1;
@@ -82,7 +45,7 @@ AppPage {
 
     readonly property var effectiveStartDate: {
         if (!root.editMode)
-            return parseDbDate(root.currentGoal ? root.currentGoal.startDate : "");
+            return Theme.formatDate(root.currentGoal ? root.currentGoal.startDate : "");
         if (goalStartField.text.trim() === "")
             return new Date();
         return goalStartField.parsedDate;
@@ -106,14 +69,14 @@ AppPage {
         }
 
         if (root.taskList.length > 0) {
-            var firstTaskDt = parseDbDate(root.taskList[0].deadline);
+            var firstTaskDt = Theme.formatDate(root.taskList[0].deadline);
             if (startDt && firstTaskDt && startDt.getTime() >= firstTaskDt.getTime()) {
-                return "Старт цели должен быть строго раньше первой задачи (" + Theme.formatRuDateTime(root.taskList[0].deadline) + ")";
+                return "Старт цели должен быть строго раньше первой задачи (" + Theme.formatDate(root.taskList[0].deadline) + ")";
             }
 
-            var lastTaskDt = parseDbDate(root.taskList[root.taskList.length - 1].deadline);
+            var lastTaskDt = Theme.formatDate(root.taskList[root.taskList.length - 1].deadline);
             if (endDt && lastTaskDt && endDt.getTime() <= lastTaskDt.getTime()) {
-                return "Дедлайн цели должен быть строго позже последней задачи (" + Theme.formatRuDateTime(root.taskList[root.taskList.length - 1].deadline) + ")";
+                return "Дедлайн цели должен быть строго позже последней задачи (" + Theme.formatDate(root.taskList[root.taskList.length - 1].deadline) + ")";
             }
         }
         return "";
@@ -156,8 +119,8 @@ AppPage {
         root.cancelTaskEdit();
         root.draftTitle = root.currentGoal.title || "";
         root.draftDesc = root.currentGoal.desc || "";
-        goalStartField.text = Theme.formatRuDateTime(root.currentGoal.startDate);
-        goalDeadlineField.text = Theme.formatRuDateTime(root.currentGoal.deadline);
+        goalStartField.text = Theme.formatDate(root.currentGoal.startDate);
+        goalDeadlineField.text = Theme.formatDate(root.currentGoal.deadline);
         root.editMode = true;
     }
 
@@ -182,8 +145,8 @@ AppPage {
             Theme.showToast(root.goalValidationError, "warning");
             return;
         }
-        var startToSave = goalStartField.text.trim() === "" ? toDbDateTime(new Date()) : toDbDateTime(goalStartField.parsedDate);
-        var deadlineToSave = toDbDateTime(goalDeadlineField.parsedDate);
+        var startToSave = goalStartField.text.trim() === "" ? Theme.formatDate(new Date()) : Theme.formatDate(goalStartField.parsedDate);
+        var deadlineToSave = Theme.formatDate(goalDeadlineField.parsedDate);
 
         root.goalModel.editGoal(root.currentGoal.id, root.draftTitle.trim(), root.draftDesc.trim(), deadlineToSave, root.currentGoal.status, startToSave);
         root.editMode = false;
@@ -212,8 +175,8 @@ AppPage {
     }
 
     function getGoalBoundaryMs() {
-        var startDt = root.editMode ? root.effectiveStartDate : parseDbDate(root.currentGoal.startDate);
-        var endDt = (root.editMode && goalDeadlineField.parsedDate) ? goalDeadlineField.parsedDate : parseDbDate(root.currentGoal.deadline);
+        var startDt = root.editMode ? root.effectiveStartDate : Theme.formatDate(root.currentGoal.startDate);
+        var endDt = (root.editMode && goalDeadlineField.parsedDate) ? goalDeadlineField.parsedDate : Theme.formatDate(root.currentGoal.deadline);
         return {
             startMs: startDt ? startDt.getTime() : Date.now(),
             endMs: endDt ? endDt.getTime() : (Date.now() + 86400000)
@@ -224,8 +187,8 @@ AppPage {
         if (root.isTaskBusy || !root.currentGoal)
             return;
         var goalBounds = getGoalBoundaryMs();
-        var leftMs = afterIndex >= 0 ? parseDbDate(root.taskList[afterIndex].deadline).getTime() : goalBounds.startMs;
-        var rightMs = (afterIndex + 1 < root.taskList.length) ? parseDbDate(root.taskList[afterIndex + 1].deadline).getTime() : goalBounds.endMs;
+        var leftMs = afterIndex >= 0 ? Theme.formatDate(root.taskList[afterIndex].deadline).getTime() : goalBounds.startMs;
+        var rightMs = (afterIndex + 1 < root.taskList.length) ? Theme.formatDate(root.taskList[afterIndex + 1].deadline).getTime() : goalBounds.endMs;
 
         var bounds = computeStrictHourBounds(leftMs, rightMs);
         if (!bounds) {
@@ -250,10 +213,10 @@ AppPage {
         var task = root.taskList[taskIndex];
         var goalBounds = getGoalBoundaryMs();
 
-        var leftMs = taskIndex > 0 ? parseDbDate(root.taskList[taskIndex - 1].deadline).getTime() : goalBounds.startMs;
-        var rightMs = (taskIndex + 1 < root.taskList.length) ? parseDbDate(root.taskList[taskIndex + 1].deadline).getTime() : goalBounds.endMs;
+        var leftMs = taskIndex > 0 ? Theme.formatDate(root.taskList[taskIndex - 1].deadline).getTime() : goalBounds.startMs;
+        var rightMs = (taskIndex + 1 < root.taskList.length) ? Theme.formatDate(root.taskList[taskIndex + 1].deadline).getTime() : goalBounds.endMs;
 
-        var curMs = parseDbDate(task.deadline).getTime();
+        var curMs = Theme.formatDate(task.deadline).getTime();
         var bounds = computeStrictHourBounds(leftMs, rightMs);
 
         if (!bounds) {
@@ -274,7 +237,7 @@ AppPage {
     function saveTaskDraft() {
         if (root.taskDraftTitle.trim().length === 0)
             return;
-        var deadlineDb = toDbDateTime(new Date(root.taskDraftTimestamp));
+        var deadlineDb = Theme.formatDate(new Date(root.taskDraftTimestamp));
         if (root.creatingTask) {
             DatabaseManager.addTask(root.goalId, root.taskDraftTitle.trim(), root.taskDraftDesc.trim(), deadlineDb);
         } else if (root.editingTaskId !== -1) {
@@ -328,7 +291,7 @@ AppPage {
         if (root.editMode)
             return "Настройте параметры цели или отредактируйте этапы на таймлайне";
         var statusStr = root.currentGoal.isArchived ? "В архиве (" + root.currentGoal.status + ")" : root.currentGoal.status;
-        return "Статус: " + statusStr + "  •  Срок: " + Theme.formatRuDateTime(root.currentGoal.deadline);
+        return "Статус: " + statusStr + "  •  Срок: " + Theme.formatDate(root.currentGoal.deadline);
     }
 
     headerActions: RowLayout {
@@ -753,7 +716,7 @@ AppPage {
                     }
 
                     Label {
-                        text: "Старт: " + (root.editMode ? (goalStartField.text.trim() === "" ? "Сейчас" : goalStartField.text) : (root.currentGoal ? Theme.formatRuDateTime(root.currentGoal.startDate) : ""))
+                        text: "Старт: " + (root.editMode ? (goalStartField.text.trim() === "" ? "Сейчас" : goalStartField.text) : (root.currentGoal ? Theme.formatDate(root.currentGoal.startDate) : ""))
                         font.pixelSize: Theme.px(12)
                         font.weight: Font.DemiBold
                         color: Theme.textSecondary
@@ -914,7 +877,7 @@ AppPage {
                                         }
 
                                         Label {
-                                            text: Theme.formatRuDateTime(taskRowWrapper.taskObj.deadline)
+                                            text: Theme.formatDate(taskRowWrapper.taskObj.deadline)
                                             font.pixelSize: Theme.px(12)
                                             font.weight: taskRowWrapper.isCurrent ? Font.DemiBold : Font.Normal
                                             color: taskRowWrapper.isDone ? Theme.textSecondary : (taskRowWrapper.isCurrent ? Theme.accent : Theme.textSecondary)
@@ -978,7 +941,7 @@ AppPage {
                     }
 
                     Label {
-                        text: "Финиш (дедлайн цели): " + (root.editMode ? goalDeadlineField.text : (root.currentGoal ? Theme.formatRuDateTime(root.currentGoal.deadline) : ""))
+                        text: "Финиш (дедлайн цели): " + (root.editMode ? goalDeadlineField.text : (root.currentGoal ? Theme.formatDate(root.currentGoal.deadline) : ""))
                         font.pixelSize: Theme.px(12)
                         font.weight: Font.DemiBold
                         color: Theme.textSecondary
@@ -1151,7 +1114,7 @@ AppPage {
                             }
 
                             Label {
-                                text: root.toRuDateTime(new Date(root.taskDraftTimestamp))
+                                text: Theme.formatDate(new Date(root.taskDraftTimestamp))
                                 font.pixelSize: Theme.px(13)
                                 font.weight: Font.Bold
                                 color: Theme.accent
@@ -1173,14 +1136,14 @@ AppPage {
                             Layout.fillWidth: true
 
                             Label {
-                                text: root.toRuDateTime(new Date(root.taskMinTimestamp))
+                                text: Theme.formatDate(new Date(root.taskMinTimestamp))
                                 font.pixelSize: Theme.px(11)
                                 color: Theme.textSecondary
                                 Layout.fillWidth: true
                             }
 
                             Label {
-                                text: root.toRuDateTime(new Date(root.taskMaxTimestamp))
+                                text: Theme.formatDate(new Date(root.taskMaxTimestamp))
                                 font.pixelSize: Theme.px(11)
                                 color: Theme.textSecondary
                             }

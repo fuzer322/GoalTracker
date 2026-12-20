@@ -301,7 +301,7 @@ AppPage {
 
                     Label {
                         visible: root.nearestItem !== null
-                        text: nearestCard.daysLeft < 0 ? "Просрочено (" + Math.abs(nearestCard.daysLeft) + " дн.)" : (nearestCard.daysLeft === 0 ? "Сегодня" : Theme.formatRuDateTime(root.nearestItem.rawDeadline) + " (" + nearestCard.daysLeft + " дн.)")
+                        text: nearestCard.daysLeft < 0 ? "Просрочено (" + Math.abs(nearestCard.daysLeft) + " дн.)" : (nearestCard.daysLeft === 0 ? "Сегодня" : Theme.formatDate(root.nearestItem.rawDeadline) + " (" + nearestCard.daysLeft + " дн.)")
                         font.pixelSize: Theme.px(12)
                         font.weight: Font.DemiBold
                         color: nearestCard.daysLeft < 0 ? Theme.dangerText : (nearestCard.daysLeft <= 3 ? Theme.deadlineText : Theme.completedText)

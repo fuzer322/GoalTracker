@@ -75,7 +75,7 @@ Surface {
             clip: true
 
             contentWidth: width
-            readonly property real activeFooterHeight: (footerLayer.children.length > 0 && footerLayer.children[0].visible) ? (footerLayer.children[0].height + Theme.px(20)) : 0
+            readonly property real activeFooterHeight: footerLayer.childrenRect.height > 0 ? (footerLayer.childrenRect.height + Theme.px(20)) : 0
             contentHeight: contentLayout.implicitHeight + Theme.px(40) + activeFooterHeight
             boundsBehavior: Flickable.StopAtBounds
 

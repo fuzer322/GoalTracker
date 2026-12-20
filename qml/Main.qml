@@ -37,7 +37,7 @@ ApplicationWindow {
     }
     onHeightChanged: saveWindowTimer.restart()
 
-    minimumWidth: sideBar.width + Theme.px(700)
+    minimumWidth: sideBar.minExpandedWidth + Theme.px(700)
     minimumHeight: sideBar.implicitHeight + Theme.px(24)
 
     GoalModel {
@@ -125,6 +125,7 @@ ApplicationWindow {
                 currentIndex: pageStack.currentIndex
                 collapsed: SettingsManager.sidebarCollapsed
                 onCollapsedChanged: saveWindowTimer.restart()
+                navigationLocked: goalsPage.isEditingGoal
 
                 maxExpandedWidth: Math.max(minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
 

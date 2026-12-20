@@ -166,7 +166,7 @@ ColumnLayout {
 
                 Label {
                     visible: (modelData.deadline || "") !== ""
-                    text: Theme.formatRuDateTime(modelData.deadline)
+                    text: Theme.formatDate(modelData.deadline)
                     font.pixelSize: Theme.px(12)
                     font.weight: isCurrent ? Font.DemiBold : Font.Normal
                     color: isDone ? Theme.textSecondary : (isCurrent ? Theme.accent : Theme.textSecondary)

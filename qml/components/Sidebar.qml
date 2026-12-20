@@ -3,11 +3,12 @@ import GoalTracker
 
 Surface {
     id: root
-    enabled: !root.navigationLocked
+    enabled: !navigationLocked
 
     property var goalModel
     property int selectedGoalId: -1
 
+    property bool navigationLocked: false
     property bool collapsed: SettingsManager.sidebarCollapsed
     property bool manualResize: false
     property real expandedWidth: Theme.px(192)

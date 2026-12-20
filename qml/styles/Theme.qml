@@ -21,8 +21,8 @@ QtObject {
 
     readonly property bool isLight: surface.hslLightness > 0.5
 
-    readonly property color fontColor: colors.fontColor ? colors.fontColor : (0.299 * surface.r + 0.587 * surface.g + 0.114 * surface.b > 0.55 ? "#1f1f1e" : "#f1f5f9")
-    readonly property color accentText: colors.accentText ? colors.accentText : (0.299 * accent.r + 0.587 * accent.g + 0.114 * accent.b > 0.62 ? "#1f1f1e" : "#ffffff")
+    readonly property color fontColor: colors.fontColor ? colors.fontColor : (isColorLight(surface, 0.55) ? "#1f1f1e" : "#f1f5f9")
+    readonly property color accentText: colors.accentText ? colors.accentText : (isColorLight(accent, 0.62) ? "#1f1f1e" : "#ffffff")
 
     readonly property color elevated: Qt.lighter(surface, isLight ? 1.03 : 1.25)
     readonly property color border: Qt.alpha(fontColor, 0.15)
@@ -50,6 +50,10 @@ QtObject {
 
     signal toastRequested(string message, string kind)
 
+    function isColorLight(c, t) {
+        return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b > t;
+    }
+
     function showToast(msg, kind) {
         toastRequested(msg, kind || "warning");
     }
@@ -63,26 +67,44 @@ QtObject {
         return sz * scale;
     }
 
-    function formatRuDateTime(str) {
+    function parseDate(str) {
         if (!str)
-            return "";
+            return null;
         var parts = str.trim().split(/[.\s:]/);
         if (parts.length < 3)
+            return null;
+
+        var isIso = parts[0].length === 4;
+        var year = parseInt(isIso ? parts[0] : parts[2], 10);
+        var month = parseInt(parts[1], 10);
+        var day = parseInt(isIso ? parts[2] : parts[0], 10);
+        var hh = parts[3] ? parseInt(parts[3], 10) : 23;
+        var mm = parts[4] ? parseInt(parts[4], 10) : 59;
+
+        var date = new Date(year, month - 1, day, hh, mm);
+        return isNaN(date.getTime()) ? null : date;
+    }
+
+    function formatDate(val) {
+        if (!val)
+            return "";
+
+        var isDateObj = val instanceof Date;
+        var str = isDateObj ? "" : String(val).trim();
+        var isIso = !isDateObj && str.split(/[.\s:]/)[0].length === 4;
+
+        var d = isDateObj ? val : parseDate(str);
+        if (!d || isNaN(d.getTime()))
             return str;
 
-        var day, month, year;
-        if (parts[0].length === 4) {
-            year = parts[0];
-            month = parts[1].padStart(2, "0");
-            day = parts[2].padStart(2, "0");
-        } else {
-            day = parts[0].padStart(2, "0");
-            month = parts[1].padStart(2, "0");
-            year = parts[2];
-        }
+        var year = String(d.getFullYear());
+        var month = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        var hh = String(d.getHours()).padStart(2, "0");
+        var mm = String(d.getMinutes()).padStart(2, "0");
 
-        var hh = parts[3] ? parts[3].padStart(2, "0") : "23";
-        var mm = parts[4] ? parts[4].padStart(2, "0") : "59";
-        return day + "." + month + "." + year + " " + hh + ":" + mm;
+        if (isIso)
+            return day + "." + month + "." + year + " " + hh + ":" + mm;
+        return isDateObj ? (day + "." + month + "." + year + " " + hh + ":" + mm) : (year + "." + month + "." + day + " " + hh + ":" + mm);
     }
 }

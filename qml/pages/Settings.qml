@@ -262,13 +262,5 @@ AppPage {
                 }
             }
         }
-
-        Surface {
-            visible: false
-            Layout.fillWidth: true
-            implicitHeight: 0
-            radius: 0
-            color: "transparent"
-        }
     }
 }

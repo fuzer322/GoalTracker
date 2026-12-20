@@ -117,7 +117,7 @@ Dialog {
                 }
 
                 Label {
-                    text: "Срок: " + Theme.formatRuDateTime(root.deadline)
+                    text: "Срок: " + Theme.formatDate(root.deadline)
                     font.pixelSize: Theme.px(12)
                     font.weight: Font.DemiBold
                     color: Theme.deadlineText
@@ -302,7 +302,7 @@ Dialog {
                                     let newStr = ReminderManager.postponeTask(tId, modelData.minutes);
                                     if (newStr !== "") {
                                         root.close();
-                                        Theme.showToast("Срок перенесён на " + Theme.formatRuDateTime(newStr), "info");
+                                        Theme.showToast("Срок перенесён на " + Theme.formatDate(newStr), "info");
                                     } else {
                                         Theme.showToast("Нельзя сдвинуть так далеко: мешает следующий этап или дедлайн цели.", "warning");
                                     }

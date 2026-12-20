@@ -16,7 +16,7 @@ ColumnLayout {
     signal editClicked
     signal deleteClicked
 
-    readonly property color pText: (0.299 * previewSurface.r + 0.587 * previewSurface.g + 0.114 * previewSurface.b > 0.55) ? "#1f1f1e" : "#f1f5f9"
+    readonly property color pText: Theme.isColorLight(previewSurface, 0.55) ? "#1f1f1e" : "#f1f5f9"
     readonly property color pElevated: Qt.lighter(previewSurface, previewSurface.hslLightness > 0.5 ? 1.03 : 1.25)
     readonly property color pBorder: Qt.alpha(pText, 0.15)
 
