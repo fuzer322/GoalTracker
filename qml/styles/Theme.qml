@@ -39,6 +39,12 @@ QtObject {
 
     property int modalCount: 0
 
+    signal toastRequested(string message, string kind)
+
+    function showToast(msg, kind) {
+        toastRequested(msg, kind || "warning");
+    }
+
     function textSafe(c) {
         return isLight ? Qt.darker(c, 1.3) : c;
     }

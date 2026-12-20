@@ -24,7 +24,6 @@ AppPage {
     property real taskMinTimestamp: 0
     property real taskMaxTimestamp: 0
 
-    property string warningMessage: ""
     readonly property bool isTaskBusy: root.editingTaskId !== -1 || root.creatingTask
 
     function parseDbDate(str) {
@@ -154,7 +153,6 @@ AppPage {
         if (!root.currentGoal)
             return;
 
-        root.warningMessage = "";
         root.cancelTaskEdit();
         root.draftTitle = root.currentGoal.title || "";
         root.draftDesc = root.currentGoal.desc || "";
@@ -172,7 +170,6 @@ AppPage {
         root.goalModel.editGoal(root.currentGoal.id, root.draftTitle.trim(), root.draftDesc.trim(), deadlineToSave, root.currentGoal.status, startToSave);
         root.editMode = false;
         root.cancelTaskEdit();
-        root.warningMessage = "";
     }
 
     function cancelTaskEdit() {
@@ -213,11 +210,10 @@ AppPage {
 
         var bounds = computeStrictHourBounds(leftMs, rightMs);
         if (!bounds) {
-            root.warningMessage = "Между соседними границами недостаточно времени для вставки нового этапа (нужен интервал больше 1 часа).";
+            Theme.showToast("Между соседними границами недостаточно времени для вставки нового этапа (нужен интервал больше 1 часа).", "warning");
             return;
         }
 
-        root.warningMessage = "";
         root.insertAfterIndex = afterIndex;
         root.taskMinTimestamp = bounds.min;
         root.taskMaxTimestamp = bounds.max;
@@ -248,7 +244,6 @@ AppPage {
             };
         }
 
-        root.warningMessage = "";
         root.editingTaskId = task.id;
         root.taskMinTimestamp = bounds.min;
         root.taskMaxTimestamp = bounds.max;
@@ -272,7 +267,6 @@ AppPage {
     onGoalIdChanged: {
         root.editMode = false;
         root.cancelTaskEdit();
-        root.warningMessage = "";
         root.loadGoalFromModel();
     }
 
@@ -456,7 +450,7 @@ AppPage {
                                         root.enterEditMode();
                                     } else if (modelData.action === "copy") {
                                         root.goalModel.duplicateGoal(root.currentGoal.id);
-                                        root.warningMessage = "Создана копия цели в общем списке.";
+                                        Theme.showToast("Создана копия цели в общем списке.", "info");
                                     } else if (modelData.action === "archive") {
                                         root.goalModel.toggleArchive(root.currentGoal.id, !root.currentGoal.isArchived);
                                     } else if (modelData.action === "cancelToggle") {
@@ -492,6 +486,7 @@ AppPage {
             onClicked: root.saveGoalChanges()
         }
     }
+
     ConfirmDialog {
         id: deleteGoalDialog
         dialogTitle: "Удаление цели"
@@ -505,12 +500,6 @@ AppPage {
                 root.goalModel.removeGoal(idToRemove);
             }
         }
-    }
-
-    WarningBanner {
-        Layout.fillWidth: true
-        message: root.warningMessage
-        onDismissed: root.warningMessage = ""
     }
 
     SectionCard {
@@ -804,15 +793,13 @@ AppPage {
                                         return;
                                     }
                                     if (taskRowWrapper.isCurrent) {
-                                        root.warningMessage = "";
                                         DatabaseManager.setTaskCompleted(taskRowWrapper.taskObj.id, true);
                                     } else if (taskRowWrapper.isLastDone) {
-                                        root.warningMessage = "";
                                         DatabaseManager.setTaskCompleted(taskRowWrapper.taskObj.id, false);
                                     } else if (taskRowWrapper.isDone) {
-                                        root.warningMessage = "Сначала снимите отметку с последнего выполненного этапа.";
+                                        Theme.showToast("Сначала снимите отметку с последнего выполненного этапа.", "warning");
                                     } else {
-                                        root.warningMessage = "Нельзя выполнить этот этап раньше предыдущего.";
+                                        Theme.showToast("Нельзя выполнить этот этап раньше предыдущего.", "warning");
                                     }
                                 }
 
@@ -1086,7 +1073,7 @@ AppPage {
                                 let idToCopy = root.editingTaskId;
                                 root.cancelTaskEdit();
                                 if (DatabaseManager.copyTask(idToCopy) === -1) {
-                                    root.warningMessage = "Недостаточно времени после этого этапа для создания копии (нужен интервал больше 1 часа).";
+                                    Theme.showToast("Недостаточно времени после этого этапа для создания копии (нужен интервал больше 1 часа).", "warning");
                                 }
                             }
                         }

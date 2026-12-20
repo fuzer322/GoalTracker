@@ -35,6 +35,18 @@ ApplicationWindow {
         onConfirmed: Qt.exit(0)
     }
 
+    GoalCompletedDialog {
+        id: goalCompletedDialog
+    }
+
+    Connections {
+        target: DatabaseManager
+        function onGoalCompleted(goalId, goalTitle) {
+            goalCompletedDialog.goalTitle = goalTitle;
+            goalCompletedDialog.open();
+        }
+    }
+
     onClosing: function (close) {
         close.accepted = false;
         exitDialog.open();
@@ -228,6 +240,14 @@ ApplicationWindow {
                     easing.type: Easing.OutCubic
                 }
             }
+        }
+
+        ToastNotification {
+            id: globalToast
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Theme.px(22)
+            z: 100
         }
     }
 }

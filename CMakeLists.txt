@@ -61,10 +61,10 @@ qt_add_qml_module(appGoalTracker
     QML_FILES
         qml/Main.qml
         qml/pages/AppPage.qml
+        qml/pages/Calendar.qml
         qml/pages/Dashboard.qml
         qml/pages/Goals.qml
         qml/pages/GoalEditor.qml
-        qml/pages/Calendar.qml
         qml/pages/Settings.qml
         qml/pages/ThemesPage.qml
         qml/styles/Theme.qml
@@ -73,7 +73,8 @@ qt_add_qml_module(appGoalTracker
         qml/components/Checkbox.qml
         qml/components/NavButton.qml
         qml/components/ConfirmDialog.qml
-        qml/components/WarningBanner.qml
+        qml/components/GoalCompletedDialog.qml
+        qml/components/ToastNotification.qml
         qml/components/DateTimeField.qml
         qml/components/Divider.qml
         qml/components/GoalCard.qml
