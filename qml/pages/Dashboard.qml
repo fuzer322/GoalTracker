@@ -273,12 +273,15 @@ AppPage {
 
                 RowLayout {
                     Layout.fillWidth: true
+                    spacing: Theme.px(8)
 
                     Label {
                         text: "Ближайший дедлайн"
                         font.pixelSize: Theme.px(13)
                         color: Theme.textSecondary
+                        elide: Text.ElideRight
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 0
                     }
 
                     Label {

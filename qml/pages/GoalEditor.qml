@@ -1070,6 +1070,23 @@ AppPage {
                             value: root.taskDraftTimestamp
                             onMoved: root.taskDraftTimestamp = value
                         }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+
+                            Label {
+                                text: root.toRuDateTime(new Date(root.taskMinTimestamp))
+                                font.pixelSize: Theme.px(11)
+                                color: Theme.textSecondary
+                                Layout.fillWidth: true
+                            }
+
+                            Label {
+                                text: root.toRuDateTime(new Date(root.taskMaxTimestamp))
+                                font.pixelSize: Theme.px(11)
+                                color: Theme.textSecondary
+                            }
+                        }
                     }
 
                     RowLayout {
