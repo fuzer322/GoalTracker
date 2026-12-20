@@ -141,7 +141,7 @@ AppPage {
                 return;
             }
         }
-        if (!root.editMode)
+        if (!root.editMode && (!root.currentGoal || root.currentGoal.id !== root.goalId))
             root.currentGoal = null;
     }
 
@@ -231,14 +231,33 @@ AppPage {
         if (root.isNewGoal) {
             var createdId = DatabaseManager.addGoal(titleToSave, descToSave, deadlineToSave, startToSave);
             if (createdId !== -1) {
+                var savedTasks = [];
                 for (var i = 0; i < root.draftTasks.length; i++) {
                     var t = root.draftTasks[i];
-                    DatabaseManager.addTask(createdId, t.title, t.desc, t.deadline);
+                    var newTaskId = DatabaseManager.addTask(createdId, t.title, t.desc, t.deadline);
+                    savedTasks.push({
+                        id: newTaskId,
+                        goalId: createdId,
+                        title: t.title,
+                        desc: t.desc,
+                        deadline: t.deadline,
+                        isCompleted: false,
+                        notified: false
+                    });
                 }
+                root.currentGoal = {
+                    id: createdId,
+                    title: titleToSave,
+                    desc: descToSave,
+                    startDate: startToSave,
+                    deadline: deadlineToSave,
+                    status: savedTasks.length > 0 ? "Активна" : "Создана",
+                    isArchived: false,
+                    progress: 0,
+                    tasks: savedTasks
+                };
                 root.editMode = false;
                 root.draftTasks = [];
-                root.goalId = createdId;
-                root.loadGoalFromModel();
                 root.goalCreated(createdId);
                 Theme.showToast("Новая цель успешно создана.", "success");
             }

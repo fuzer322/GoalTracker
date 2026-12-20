@@ -14,7 +14,6 @@ class DatabaseManager : public QObject {
     QML_SINGLETON
 
    public:
-    explicit DatabaseManager(QObject* parent = nullptr);
     ~DatabaseManager();
 
     static DatabaseManager* instance() {
@@ -60,6 +59,7 @@ class DatabaseManager : public QObject {
     void goalCompleted(int goalId, const QString& goalTitle);
 
    private:
+    explicit DatabaseManager(QObject* parent = nullptr);
     QSqlDatabase m_db;
     QString getDatabasePath() const;
     void createTables();
