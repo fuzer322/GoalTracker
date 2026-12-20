@@ -83,10 +83,9 @@ Surface {
         anchors.topMargin: Theme.px(9)
         spacing: Theme.px(10)
 
-        Label {
-            text: root.kind === "success" ? "✓" : (root.kind === "info" ? "ℹ" : "⚠")
-            font.pixelSize: Theme.px(14)
-            font.weight: Font.Bold
+        AppIcon {
+            source: root.kind === "success" ? "qrc:/GoalTracker/svg/check.svg" : (root.kind === "info" ? "qrc:/GoalTracker/svg/info.svg" : "qrc:/GoalTracker/svg/warn.svg")
+            size: Theme.px(16)
             color: root.textAccentColor
         }
 
@@ -105,7 +104,15 @@ Surface {
             implicitHeight: Theme.px(26)
             leftPadding: 0
             rightPadding: 0
-            text: "✕"
+
+            AppIcon {
+                anchors.centerIn: parent
+                source: "qrc:/GoalTracker/svg/plus.svg"
+                size: Theme.px(14)
+                color: Theme.textSecondary
+                rotation: 45
+            }
+
             onClicked: root.hide()
         }
     }

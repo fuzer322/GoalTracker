@@ -28,11 +28,13 @@ class ReminderManager : public QObject {
 
     Q_INVOKABLE void start();
 
+    Q_INVOKABLE void setDialogActive(bool active);
+    Q_INVOKABLE void setEditingGoal(bool editing);
+
     Q_INVOKABLE void checkNow();
     Q_INVOKABLE QString postponeTask(int taskId, int addMinutes);
     Q_INVOKABLE bool canCompleteTask(int taskId);
     Q_INVOKABLE void triggerTestReminder();
-    Q_INVOKABLE void setDialogActive(bool active);
 
    signals:
     void reminderTriggered(int taskId, int goalId, const QString& taskTitle, const QString& goalTitle,
@@ -41,5 +43,6 @@ class ReminderManager : public QObject {
    private:
     QTimer m_timer;
     bool m_dialogOpen = false;
+    bool m_editingGoal = false;
     int reminderOffsetMinutes() const;
 };

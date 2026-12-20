@@ -23,12 +23,11 @@ AbstractButton {
             border.width: Theme.px(2)
             border.color: root.checked ? Theme.accent : (root.hovered ? Theme.textSecondary : Theme.border)
 
-            Label {
+            AppIcon {
                 anchors.centerIn: parent
                 visible: root.checked
-                text: "✓"
-                font.pixelSize: Theme.px(12)
-                font.weight: Font.Bold
+                source: "qrc:/GoalTracker/svg/check.svg"
+                size: Theme.px(13)
                 color: Theme.accentText
             }
         }

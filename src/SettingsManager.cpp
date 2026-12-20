@@ -117,6 +117,12 @@ void SettingsManager::loadSettings() {
             m_filterCancelled = obj["filterCancelled"].toBool();
         if (obj.contains("filterArchived") && obj["filterArchived"].isBool())
             m_filterArchived = obj["filterArchived"].toBool();
+        if (obj.contains("windowWidth") && obj["windowWidth"].isDouble())
+            m_windowWidth = qMax(600, obj["windowWidth"].toInt());
+        if (obj.contains("windowHeight") && obj["windowHeight"].isDouble())
+            m_windowHeight = qMax(450, obj["windowHeight"].toInt());
+        if (obj.contains("sidebarCollapsed") && obj["sidebarCollapsed"].isBool())
+            m_sidebarCollapsed = obj["sidebarCollapsed"].toBool();
     }
 }
 
@@ -132,6 +138,9 @@ void SettingsManager::saveSettings() {
     obj["filterCompleted"] = m_filterCompleted;
     obj["filterCancelled"] = m_filterCancelled;
     obj["filterArchived"] = m_filterArchived;
+    obj["windowWidth"] = m_windowWidth;
+    obj["windowHeight"] = m_windowHeight;
+    obj["sidebarCollapsed"] = m_sidebarCollapsed;
 
     QJsonDocument doc(obj);
     QString filePath = getSettingsFilePath();
@@ -184,6 +193,52 @@ void SettingsManager::setFilterArchived(bool value) {
     if (m_filterArchived != value) {
         m_filterArchived = value;
         emit filterArchivedChanged();
+        saveSettings();
+    }
+}
+
+void SettingsManager::setWindowWidth(int w) {
+    if (w > 200 && m_windowWidth != w) {
+        m_windowWidth = w;
+        emit windowWidthChanged();
+        saveSettings();
+    }
+}
+
+void SettingsManager::setWindowHeight(int h) {
+    if (h > 200 && m_windowHeight != h) {
+        m_windowHeight = h;
+        emit windowHeightChanged();
+        saveSettings();
+    }
+}
+
+void SettingsManager::setSidebarCollapsed(bool collapsed) {
+    if (m_sidebarCollapsed != collapsed) {
+        m_sidebarCollapsed = collapsed;
+        emit sidebarCollapsedChanged();
+        saveSettings();
+    }
+}
+
+void SettingsManager::saveWindowState(int w, int h, bool collapsed) {
+    bool changed = false;
+    if (w > 200 && m_windowWidth != w) {
+        m_windowWidth = w;
+        emit windowWidthChanged();
+        changed = true;
+    }
+    if (h > 200 && m_windowHeight != h) {
+        m_windowHeight = h;
+        emit windowHeightChanged();
+        changed = true;
+    }
+    if (m_sidebarCollapsed != collapsed) {
+        m_sidebarCollapsed = collapsed;
+        emit sidebarCollapsedChanged();
+        changed = true;
+    }
+    if (changed) {
         saveSettings();
     }
 }

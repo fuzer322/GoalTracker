@@ -12,6 +12,15 @@ AbstractButton {
     implicitWidth: Math.max(Theme.px(96), defaultLabel.visible ? (defaultLabel.implicitWidth + leftPadding + rightPadding) : Theme.px(96))
     leftPadding: Theme.px(12)
     rightPadding: Theme.px(12)
+
+    scale: root.pressed ? 0.97 : 1.0
+    Behavior on scale {
+        NumberAnimation {
+            duration: 110
+            easing.type: Easing.OutCubic
+        }
+    }
+
     opacity: root.enabled ? 1.0 : 0.45
     Behavior on opacity {
         NumberAnimation {

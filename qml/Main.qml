@@ -1,13 +1,14 @@
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Window
 import GoalTracker
 
 ApplicationWindow {
     id: app
     Component.onCompleted: ReminderManager.start()
 
-    width: Theme.px(850)
-    height: Theme.px(550)
+    width: SettingsManager.windowWidth
+    height: SettingsManager.windowHeight
     visible: true
     title: "GoalTracker"
 
@@ -18,9 +19,23 @@ ApplicationWindow {
         }
     }
 
+    Timer {
+        id: saveWindowTimer
+        interval: 400
+        onTriggered: {
+            if (app.visibility === Window.Windowed) {
+                SettingsManager.saveWindowState(app.width, app.height, sideBar.collapsed);
+            } else {
+                SettingsManager.setSidebarCollapsed(sideBar.collapsed);
+            }
+        }
+    }
+
     onWidthChanged: {
         sideBar.maxExpandedWidth = Math.max(sideBar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35));
+        saveWindowTimer.restart();
     }
+    onHeightChanged: saveWindowTimer.restart()
 
     minimumWidth: sideBar.width + Theme.px(700)
     minimumHeight: sideBar.implicitHeight + Theme.px(24)
@@ -34,7 +49,15 @@ ApplicationWindow {
         dialogTitle: "Выход"
         message: "Вы действительно хотите выйти из приложения?"
         confirmText: "Выйти"
-        onConfirmed: Qt.exit(0)
+        onConfirmed: {
+            saveWindowTimer.stop();
+            if (app.visibility === Window.Windowed) {
+                SettingsManager.saveWindowState(app.width, app.height, sideBar.collapsed);
+            } else {
+                SettingsManager.setSidebarCollapsed(sideBar.collapsed);
+            }
+            Qt.exit(0);
+        }
     }
 
     GoalCompletedDialog {
@@ -100,6 +123,8 @@ ApplicationWindow {
                 goalModel: sharedGoalModel
                 selectedGoalId: goalsPage.selectedGoalId
                 currentIndex: pageStack.currentIndex
+                collapsed: SettingsManager.sidebarCollapsed
+                onCollapsedChanged: saveWindowTimer.restart()
 
                 maxExpandedWidth: Math.max(minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
 
@@ -189,6 +214,8 @@ ApplicationWindow {
                     id: goalsPage
                     goalModel: sharedGoalModel
 
+                    onIsEditingGoalChanged: ReminderManager.setEditingGoal(isEditingGoal)
+
                     opacity: pageStack.currentIndex === 2 ? 1 : 0
                     Behavior on opacity {
                         NumberAnimation {
@@ -256,30 +283,30 @@ ApplicationWindow {
                 }
             }
         }
+    }
 
-        MultiEffect {
-            id: blurEffect
-            anchors.fill: sceneRoot
-            source: sceneRoot
-            opacity: blur > 0.001 ? 1.0 : 0.0
-            blurEnabled: true
-            blurMax: 32
-            blur: Theme.modalCount > 0 ? 0.7 : 0.0
+    MultiEffect {
+        id: blurEffect
+        anchors.fill: sceneRoot
+        source: sceneRoot
+        opacity: blur > 0.001 ? 1.0 : 0.0
+        blurEnabled: true
+        blurMax: 12
+        blur: Theme.modalCount > 0 ? 0.35 : 0.0
 
-            Behavior on blur {
-                NumberAnimation {
-                    duration: 150
-                    easing.type: Easing.OutCubic
-                }
+        Behavior on blur {
+            NumberAnimation {
+                duration: 150
+                easing.type: Easing.OutCubic
             }
         }
+    }
 
-        ToastNotification {
-            id: globalToast
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.px(22)
-            z: 100
-        }
+    ToastNotification {
+        id: globalToast
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theme.px(22)
+        z: 100
     }
 }

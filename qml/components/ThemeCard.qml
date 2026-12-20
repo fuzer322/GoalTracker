@@ -30,7 +30,16 @@ ColumnLayout {
     }
 
     TapHandler {
+        id: cardTap
         onTapped: root.clicked()
+    }
+
+    scale: cardTap.pressed ? 0.97 : 1.0
+    Behavior on scale {
+        NumberAnimation {
+            duration: 110
+            easing.type: Easing.OutCubic
+        }
     }
 
     Rectangle {
@@ -218,6 +227,14 @@ ColumnLayout {
             }
         }
 
+        AppIcon {
+            visible: root.isAddCard
+            anchors.centerIn: parent
+            source: "qrc:/GoalTracker/svg/plus.svg"
+            size: Theme.px(24)
+            color: cardHover.hovered ? Theme.accent : Theme.textSecondary
+        }
+
         Row {
             visible: !root.isAddCard && root.isCustom && (cardHover.hovered || editHover.hovered || delHover.hovered)
             anchors.bottom: parent.bottom
@@ -241,10 +258,11 @@ ColumnLayout {
                     onTapped: root.editClicked()
                 }
 
-                Label {
+                AppIcon {
                     anchors.centerIn: parent
-                    text: "✎"
-                    font.pixelSize: Theme.px(11)
+                    source: "qrc:/GoalTracker/svg/edit.svg"
+                    size: Theme.px(11)
+                    color: Theme.fontColor
                 }
             }
 
@@ -264,11 +282,11 @@ ColumnLayout {
                     onTapped: root.deleteClicked()
                 }
 
-                Label {
+                AppIcon {
                     anchors.centerIn: parent
-                    text: "✕"
-                    font.pixelSize: Theme.px(10)
-                    color: "#ef4444"
+                    source: "qrc:/GoalTracker/svg/delete.svg"
+                    size: Theme.px(11)
+                    color: Theme.dangerText
                 }
             }
         }

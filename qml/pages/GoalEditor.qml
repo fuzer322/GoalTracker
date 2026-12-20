@@ -400,26 +400,31 @@ AppPage {
                                 {
                                     label: "Редактировать",
                                     action: "edit",
+                                    icon: "qrc:/GoalTracker/svg/edit.svg",
                                     danger: false
                                 },
                                 {
                                     label: "Копировать цель",
                                     action: "copy",
+                                    icon: "qrc:/GoalTracker/svg/copy.svg",
                                     danger: false
                                 },
                                 {
                                     label: isArchived ? "Вернуть из архива" : "В архив",
                                     action: "archive",
+                                    icon: "qrc:/GoalTracker/svg/archive.svg",
                                     danger: false
                                 },
                                 {
                                     label: isCancelled ? "Возобновить цель" : "Отменить цель",
                                     action: "cancelToggle",
+                                    icon: "qrc:/GoalTracker/svg/warn.svg",
                                     danger: false
                                 },
                                 {
                                     label: "Удалить цель",
                                     action: "delete",
+                                    icon: "qrc:/GoalTracker/svg/delete.svg",
                                     danger: true
                                 }
                             ];
@@ -451,14 +456,25 @@ AppPage {
                                     color: menuItemBtn.hovered ? (modelData.danger ? Qt.alpha(Theme.danger, 0.14) : Theme.accentSoft) : "transparent"
                                 }
 
-                                contentItem: Label {
-                                    leftPadding: Theme.px(10)
-                                    rightPadding: Theme.px(10)
-                                    text: modelData.label
-                                    font.pixelSize: Theme.px(13)
-                                    font.weight: 500
-                                    color: modelData.danger ? Theme.dangerText : Theme.fontColor
-                                    verticalAlignment: Text.AlignVCenter
+                                contentItem: RowLayout {
+                                    spacing: Theme.px(8)
+
+                                    AppIcon {
+                                        Layout.leftMargin: Theme.px(8)
+                                        source: modelData.icon
+                                        size: Theme.px(14)
+                                        color: modelData.danger ? Theme.dangerText : Theme.fontColor
+                                    }
+
+                                    Label {
+                                        Layout.fillWidth: true
+                                        Layout.rightMargin: Theme.px(8)
+                                        text: modelData.label
+                                        font.pixelSize: Theme.px(13)
+                                        font.weight: 500
+                                        color: modelData.danger ? Theme.dangerText : Theme.fontColor
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
                                 }
 
                                 onClicked: {
@@ -791,6 +807,42 @@ AppPage {
                                 }
 
                                 Rectangle {
+                                    id: pulseRing
+                                    visible: taskRowWrapper.isCurrent && !root.editMode
+                                    x: timelineContainer.axisX - width / 2
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Theme.px(16)
+                                    height: width
+                                    radius: width / 2
+                                    color: "transparent"
+                                    border.width: Theme.px(2)
+                                    border.color: Theme.accent
+
+                                    ParallelAnimation {
+                                        running: pulseRing.visible
+                                        loops: Animation.Infinite
+
+                                        NumberAnimation {
+                                            target: pulseRing
+                                            property: "scale"
+                                            from: 1.0
+                                            to: 1.85
+                                            duration: 1600
+                                            easing.type: Easing.OutCubic
+                                        }
+
+                                        NumberAnimation {
+                                            target: pulseRing
+                                            property: "opacity"
+                                            from: 0.65
+                                            to: 0.0
+                                            duration: 1600
+                                            easing.type: Easing.OutCubic
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
                                     x: timelineContainer.axisX - width / 2
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: taskRowWrapper.isCurrent ? Theme.px(16) : Theme.px(13)
@@ -842,12 +894,11 @@ AppPage {
                                             border.width: Theme.px(2)
                                             border.color: taskRowWrapper.isDone ? Theme.completed : (taskRowWrapper.isCurrent ? Theme.accent : Theme.border)
 
-                                            Label {
+                                            AppIcon {
                                                 anchors.centerIn: parent
                                                 visible: taskRowWrapper.isDone
-                                                text: "✓"
-                                                font.pixelSize: Theme.px(12)
-                                                font.weight: Font.Bold
+                                                source: "qrc:/GoalTracker/svg/check.svg"
+                                                size: Theme.px(13)
                                                 color: Theme.accentText
                                             }
                                         }
@@ -960,7 +1011,14 @@ AppPage {
                     leftPadding: 0
                     rightPadding: 0
                     enabled: !root.isTaskBusy
-                    text: "+"
+
+                    AppIcon {
+                        anchors.centerIn: parent
+                        source: "qrc:/GoalTracker/svg/plus.svg"
+                        size: Theme.px(13)
+                        color: Theme.fontColor
+                    }
+
                     onClicked: root.startCreateTask(plusSlot.afterIdx)
                 }
             }
@@ -978,8 +1036,38 @@ AppPage {
         id: taskFormComponent
 
         RowLayout {
+            id: formRoot
             Layout.fillWidth: true
             spacing: 0
+            opacity: 0.0
+
+            Component.onCompleted: {
+                appearAnim.start();
+            }
+
+            ParallelAnimation {
+                id: appearAnim
+                NumberAnimation {
+                    target: formRoot
+                    property: "opacity"
+                    from: 0.0
+                    to: 1.0
+                    duration: 180
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: formTranslate
+                    property: "y"
+                    from: -Theme.px(8)
+                    to: 0
+                    duration: 180
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            transform: Translate {
+                id: formTranslate
+            }
 
             Item {
                 visible: root.creatingTask
@@ -1106,7 +1194,26 @@ AppPage {
 
                         But {
                             visible: !root.creatingTask && root.editingTaskId !== -1
-                            text: "Копировать"
+                            implicitWidth: copyRow.implicitWidth + leftPadding + rightPadding
+
+                            RowLayout {
+                                id: copyRow
+                                anchors.centerIn: parent
+                                spacing: Theme.px(6)
+
+                                AppIcon {
+                                    source: "qrc:/GoalTracker/svg/copy.svg"
+                                    size: Theme.px(14)
+                                    color: Theme.fontColor
+                                }
+
+                                Label {
+                                    text: "Копировать"
+                                    font.pixelSize: Theme.px(14)
+                                    font.weight: 500
+                                    color: Theme.fontColor
+                                }
+                            }
 
                             onClicked: {
                                 let idToCopy = root.editingTaskId;
@@ -1119,7 +1226,26 @@ AppPage {
 
                         But {
                             visible: !root.creatingTask && root.editingTaskId !== -1
-                            text: "Удалить"
+                            implicitWidth: delRow.implicitWidth + leftPadding + rightPadding
+
+                            RowLayout {
+                                id: delRow
+                                anchors.centerIn: parent
+                                spacing: Theme.px(6)
+
+                                AppIcon {
+                                    source: "qrc:/GoalTracker/svg/delete.svg"
+                                    size: Theme.px(14)
+                                    color: Theme.dangerText
+                                }
+
+                                Label {
+                                    text: "Удалить"
+                                    font.pixelSize: Theme.px(14)
+                                    font.weight: 500
+                                    color: Theme.dangerText
+                                }
+                            }
 
                             onClicked: {
                                 let idToDel = root.editingTaskId;

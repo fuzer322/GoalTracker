@@ -257,9 +257,18 @@ Item {
                 }
 
                 But {
-                    implicitWidth: Theme.px(88)
+                    implicitWidth: Theme.px(38)
                     implicitHeight: Theme.px(38)
-                    text: root.sortAscending ? "↑ ASC" : "↓ DESC"
+                    leftPadding: 0
+                    rightPadding: 0
+
+                    AppIcon {
+                        anchors.centerIn: parent
+                        source: root.sortAscending ? "qrc:/GoalTracker/svg/sort-asc.svg" : "qrc:/GoalTracker/svg/sort-desc.svg"
+                        size: Theme.px(18)
+                        color: Theme.fontColor
+                    }
+
                     onClicked: root.sortAscending = !root.sortAscending
                 }
             }

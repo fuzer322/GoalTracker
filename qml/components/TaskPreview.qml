@@ -48,14 +48,19 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Theme.px(4)
 
-        Label {
+        RowLayout {
             visible: root.summary.lastDone !== null
             Layout.fillWidth: true
-            text: root.summary.lastDone ? "✓ " + root.summary.lastDone.num + ". " + root.summary.lastDone.title : ""
-            font.pixelSize: Theme.px(12)
-            font.strikeout: true
-            color: Theme.textSecondary
-            elide: Text.ElideRight
+            spacing: Theme.px(6)
+
+            Label {
+                Layout.fillWidth: true
+                text: root.summary.lastDone ? root.summary.lastDone.num + ". " + root.summary.lastDone.title : ""
+                font.pixelSize: Theme.px(12)
+                font.strikeout: true
+                color: Theme.textSecondary
+                elide: Text.ElideRight
+            }
         }
 
         RowLayout {
@@ -128,13 +133,13 @@ ColumnLayout {
 
             delegate: RowLayout {
                 Layout.fillWidth: true
-                spacing: Theme.px(8)
+                spacing: Theme.px(6)
 
                 readonly property bool isDone: Boolean(modelData.isCompleted)
                 readonly property bool isCurrent: !isDone && (index === root.firstActiveIndex)
 
                 Label {
-                    text: (isDone ? "✓ " : "") + (index + 1) + ". " + modelData.title
+                    text: (index + 1) + ". " + modelData.title
                     font.pixelSize: Theme.px(13)
                     font.weight: isCurrent ? Font.Bold : Font.Normal
                     font.strikeout: isDone

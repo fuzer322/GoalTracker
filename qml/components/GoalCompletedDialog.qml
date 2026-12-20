@@ -8,12 +8,12 @@ Dialog {
     property string goalTitle: ""
 
     anchors.centerIn: Overlay.overlay
-    width: Theme.px(380)
+    width: Theme.px(400)
     padding: Theme.px(24)
 
     modal: true
     Overlay.modal: Rectangle {
-        color: Qt.alpha("#000000", 0.38)
+        color: Qt.alpha("#000000", 0.3)
         Behavior on color {
             ColorAnimation {
                 duration: 180
@@ -26,9 +26,13 @@ Dialog {
 
     onAboutToShow: {
         Theme.modalCount++;
-        confettiLayer.launch();
+        ReminderManager.setDialogActive(true);
     }
-    onClosed: Theme.modalCount = Math.max(0, Theme.modalCount - 1)
+
+    onClosed: {
+        Theme.modalCount = Math.max(0, Theme.modalCount - 1);
+        ReminderManager.setDialogActive(false);
+    }
 
     enter: Transition {
         NumberAnimation {
@@ -115,11 +119,10 @@ Dialog {
             border.width: Theme.px(2)
             border.color: Theme.completed
 
-            Label {
+            AppIcon {
                 anchors.centerIn: parent
-                text: "✓"
-                font.pixelSize: Theme.px(24)
-                font.weight: Font.Bold
+                source: "qrc:/GoalTracker/svg/award.svg"
+                size: Theme.px(26)
                 color: Theme.completedText
             }
         }

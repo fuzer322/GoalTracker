@@ -13,10 +13,10 @@ Dialog {
     anchors.centerIn: Overlay.overlay
     width: Theme.px(360)
     padding: Theme.px(20)
-    modal: true
 
+    modal: true
     Overlay.modal: Rectangle {
-        color: Qt.alpha("#000000", 0.35)
+        color: Qt.alpha("#000000", 0.52)
         Behavior on color {
             ColorAnimation {
                 duration: 180

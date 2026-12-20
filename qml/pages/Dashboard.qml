@@ -284,6 +284,12 @@ AppPage {
                     Layout.fillWidth: true
                     spacing: Theme.px(8)
 
+                    AppIcon {
+                        source: "qrc:/GoalTracker/svg/clock.svg"
+                        size: Theme.px(15)
+                        color: Theme.textSecondary
+                    }
+
                     Label {
                         text: "Ближайший дедлайн"
                         font.pixelSize: Theme.px(13)
@@ -367,60 +373,54 @@ AppPage {
         }
     }
 
-    GridLayout {
+    RowLayout {
         Layout.fillWidth: true
-        Layout.topMargin: Theme.px(4)
-        columns: parent.width > Theme.px(700) ? 2 : 1
-        columnSpacing: Theme.px(12)
-        rowSpacing: Theme.px(8)
+        Layout.topMargin: Theme.px(8)
+        spacing: Theme.px(8)
 
         Label {
             text: "Динамика достижения целей"
             font.pixelSize: Theme.px(16)
-            font.weight: Font.Bold
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
+            font.weight: 600
+            elide: Text.ElideRight
+            Layout.rightMargin: Theme.px(12)
+            Layout.maximumWidth: implicitWidth
+            Layout.minimumWidth: Theme.px(120)
         }
 
-        Flow {
-            Layout.fillWidth: parent.width <= Theme.px(700)
-            Layout.alignment: parent.width > Theme.px(700) ? Qt.AlignRight : Qt.AlignLeft
-            spacing: Theme.px(8)
+        ComboBox {
+            id: goalFilterCombo
+            Layout.fillWidth: true
+            Layout.minimumWidth: Theme.px(140)
+            model: root.goalFilterOptions
+            textRole: "title"
+            valueRole: "id"
+            onActivated: root.selectedGoalFilterId = currentValue
+        }
 
-            ComboBox {
-                implicitWidth: Theme.px(260)
-                model: root.goalFilterOptions
-                textRole: "title"
+        ComboBox {
+            id: sortCombo
+            Layout.preferredWidth: Theme.px(135)
+            Layout.minimumWidth: Theme.px(110)
+            model: ["По сроку", "По прогрессу", "По названию"]
+            currentIndex: root.sortMode
+            onActivated: root.sortMode = currentIndex
+        }
 
-                currentIndex: {
-                    for (var i = 0; i < root.goalFilterOptions.length; i++) {
-                        if (root.goalFilterOptions[i].id === root.selectedGoalFilterId)
-                            return i;
-                    }
-                    return 0;
-                }
+        But {
+            implicitWidth: Theme.px(38)
+            implicitHeight: Theme.px(38)
+            leftPadding: 0
+            rightPadding: 0
 
-                onActivated: function (idx) {
-                    root.selectedGoalFilterId = root.goalFilterOptions[idx].id;
-                }
+            AppIcon {
+                anchors.centerIn: parent
+                source: root.sortAscending ? "qrc:/GoalTracker/svg/sort-asc.svg" : "qrc:/GoalTracker/svg/sort-desc.svg"
+                size: Theme.px(18)
+                color: Theme.fontColor
             }
 
-            ComboBox {
-                implicitWidth: Theme.px(145)
-                model: ["По сроку", "По прогрессу", "По названию"]
-                currentIndex: root.sortMode
-
-                onActivated: function (idx) {
-                    root.sortMode = idx;
-                }
-            }
-
-            But {
-                implicitWidth: Theme.px(82)
-                implicitHeight: Theme.px(38)
-                text: root.sortAscending ? "↑ ASC" : "↓ DESC"
-                onClicked: root.sortAscending = !root.sortAscending
-            }
+            onClicked: root.sortAscending = !root.sortAscending
         }
     }
 

@@ -43,8 +43,15 @@ void ReminderManager::setDialogActive(bool active) {
     }
 }
 
+void ReminderManager::setEditingGoal(bool editing) {
+    m_editingGoal = editing;
+    if (!editing && !m_dialogOpen) {
+        QTimer::singleShot(500, this, &ReminderManager::checkNow);
+    }
+}
+
 void ReminderManager::checkNow() {
-    if (m_dialogOpen) return;
+    if (m_dialogOpen || m_editingGoal) return;
 
     SettingsManager* settings = SettingsManager::instance();
     if (settings && !settings->notifications()) return;

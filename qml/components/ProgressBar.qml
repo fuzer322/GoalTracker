@@ -15,9 +15,10 @@ ColumnLayout {
     property color dangerColor: Theme.danger
     property color neutralColor: Theme.border
 
-    property var now: new Date()
+    property var now: Theme.currentTime
     property var startDate: root.now
     property var endDate: root.now
+    onNowChanged: recalculate()
 
     property real taskProgress: 0.0
     property real timeProgress: 0.0
@@ -202,9 +203,26 @@ ColumnLayout {
             radius: width / 2
             anchors.verticalCenter: parent.verticalCenter
             x: Math.max(0, Math.min(parent.width - width, root.timeProgress * parent.width - width / 2))
-            color: Qt.alpha(Theme.fontColor, 0.55)
+            color: Qt.alpha(Theme.fontColor, 0.7)
             border.width: Theme.px(1)
             border.color: Theme.surface
+
+            SequentialAnimation on opacity {
+                running: root.visible && root.timeProgress > 0.0 && root.timeProgress < 1.0
+                loops: Animation.Infinite
+                NumberAnimation {
+                    from: 0.95
+                    to: 0.45
+                    duration: 1400
+                    easing.type: Easing.InOutSine
+                }
+                NumberAnimation {
+                    from: 0.45
+                    to: 0.95
+                    duration: 1400
+                    easing.type: Easing.InOutSine
+                }
+            }
         }
     }
 }

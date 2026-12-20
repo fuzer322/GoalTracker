@@ -39,6 +39,15 @@ QtObject {
 
     property int modalCount: 0
 
+    property var currentTime: new Date()
+
+    property Timer clockTimer: Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: root.currentTime = new Date()
+    }
+
     signal toastRequested(string message, string kind)
 
     function showToast(msg, kind) {

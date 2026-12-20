@@ -14,11 +14,16 @@ class SettingsManager : public QObject {
     Q_PROPERTY(double windowScale READ windowScale WRITE setWindowScale NOTIFY windowScaleChanged)
     Q_PROPERTY(bool notifications READ notifications WRITE setNotifications NOTIFY notificationsChanged)
     Q_PROPERTY(int reminderIndex READ reminderIndex WRITE setReminderIndex NOTIFY reminderIndexChanged)
+
     Q_PROPERTY(bool filterActive READ filterActive WRITE setFilterActive NOTIFY filterActiveChanged)
     Q_PROPERTY(bool filterCreated READ filterCreated WRITE setFilterCreated NOTIFY filterCreatedChanged)
     Q_PROPERTY(bool filterCompleted READ filterCompleted WRITE setFilterCompleted NOTIFY filterCompletedChanged)
     Q_PROPERTY(bool filterCancelled READ filterCancelled WRITE setFilterCancelled NOTIFY filterCancelledChanged)
     Q_PROPERTY(bool filterArchived READ filterArchived WRITE setFilterArchived NOTIFY filterArchivedChanged)
+
+    Q_PROPERTY(int windowWidth READ windowWidth WRITE setWindowWidth NOTIFY windowWidthChanged)
+    Q_PROPERTY(int windowHeight READ windowHeight WRITE setWindowHeight NOTIFY windowHeightChanged)
+    Q_PROPERTY(bool sidebarCollapsed READ sidebarCollapsed WRITE setSidebarCollapsed NOTIFY sidebarCollapsedChanged)
 
    public:
     static SettingsManager* instance() {
@@ -67,6 +72,15 @@ class SettingsManager : public QObject {
     bool filterCancelled() const;
     bool filterArchived() const;
 
+    int windowWidth() const { return m_windowWidth; }
+    int windowHeight() const { return m_windowHeight; }
+    bool sidebarCollapsed() const { return m_sidebarCollapsed; }
+
+    Q_INVOKABLE void setWindowWidth(int w);
+    Q_INVOKABLE void setWindowHeight(int h);
+    Q_INVOKABLE void setSidebarCollapsed(bool collapsed);
+    Q_INVOKABLE void saveWindowState(int w, int h, bool collapsed);
+
    signals:
     void themeNameChanged();
     void startPageChanged();
@@ -79,6 +93,10 @@ class SettingsManager : public QObject {
     void filterCompletedChanged();
     void filterCancelledChanged();
     void filterArchivedChanged();
+
+    void windowWidthChanged();
+    void windowHeightChanged();
+    void sidebarCollapsedChanged();
 
    private:
     explicit SettingsManager(QObject* parent = nullptr);
@@ -94,6 +112,10 @@ class SettingsManager : public QObject {
     bool m_filterCompleted = true;
     bool m_filterCancelled = true;
     bool m_filterArchived = false;
+
+    int m_windowWidth = 960;
+    int m_windowHeight = 640;
+    bool m_sidebarCollapsed = false;
 
     QString getSettingsFilePath() const;
 };

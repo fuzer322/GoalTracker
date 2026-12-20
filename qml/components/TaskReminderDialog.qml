@@ -20,7 +20,7 @@ Dialog {
 
     modal: true
     Overlay.modal: Rectangle {
-        color: Qt.alpha("#000000", 0.38)
+        color: Qt.alpha("#000000", 0.52)
         Behavior on color {
             ColorAnimation {
                 duration: 180
@@ -97,10 +97,11 @@ Dialog {
                 border.width: Theme.px(1.5)
                 border.color: Theme.deadline
 
-                Label {
+                AppIcon {
                     anchors.centerIn: parent
-                    text: "⏰"
-                    font.pixelSize: Theme.px(18)
+                    source: "qrc:/GoalTracker/svg/clock.svg"
+                    size: Theme.px(20)
+                    color: Theme.deadlineText
                 }
             }
 
@@ -169,7 +170,25 @@ Dialog {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 primary: true
-                text: "✓ Выполнить"
+
+                RowLayout {
+                    anchors.centerIn: parent
+                    spacing: Theme.px(6)
+
+                    AppIcon {
+                        source: "qrc:/GoalTracker/svg/check.svg"
+                        size: Theme.px(15)
+                        color: Theme.accentText
+                    }
+
+                    Label {
+                        text: "Выполнить"
+                        font.pixelSize: Theme.px(14)
+                        font.weight: 600
+                        color: Theme.accentText
+                    }
+                }
+
                 onClicked: {
                     let tId = root.taskId;
                     if (!ReminderManager.canCompleteTask(tId)) {

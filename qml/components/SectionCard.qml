@@ -25,8 +25,17 @@ Surface {
     }
 
     TapHandler {
+        id: cardTap
         enabled: root.clickable
         onTapped: root.clicked()
+    }
+
+    scale: root.clickable && cardTap.pressed ? 0.985 : 1.0
+    Behavior on scale {
+        NumberAnimation {
+            duration: 110
+            easing.type: Easing.OutCubic
+        }
     }
 
     ColumnLayout {
