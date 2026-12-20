@@ -36,14 +36,9 @@ Item {
     }
 
     function createNewGoalAndEdit() {
-        if (!root.goalModel)
-            return;
-        var nextYear = new Date().getFullYear() + 1;
-        let newId = root.goalModel.addNewGoal("Новая цель", "", nextYear + ".12.31 23:59");
-        if (newId !== -1) {
-            root.openEditor(newId);
-            goalEditor.enterEditMode();
-        }
+        root.selectedGoalId = -1;
+        root.editorOpen = true;
+        goalEditor.startNewGoal();
     }
 
     function rebuildGroups() {
@@ -319,6 +314,10 @@ Item {
         anchors.fill: parent
         goalModel: root.goalModel
         goalId: root.selectedGoalId
+
+        onGoalCreated: function (newId) {
+            root.selectedGoalId = newId;
+        }
 
         opacity: root.editorOpen ? 1 : 0
         visible: opacity > 0

@@ -124,7 +124,7 @@ Surface {
                 id: goalsTreeContainer
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.treeExpanded ? (treeCol.implicitHeight + Theme.px(10)) : 0
-                opacity: root.treeExpanded ? 1.0 : 0.0
+                opacity: root.treeExpanded ? (root.navigationLocked ? 0.45 : 1.0) : 0.0
                 visible: Layout.preferredHeight > 0.5
                 clip: true
                 radius: Theme.px(8)
@@ -145,155 +145,127 @@ Surface {
                     }
                 }
 
-                ColumnLayout {
-                    id: treeCol
+                Item {
+                    id: treeWrapper
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: Theme.px(5)
-                    spacing: Theme.px(2)
+                    implicitHeight: treeCol.implicitHeight
 
-                    Repeater {
-                        model: root.activeGoalsList
+                    readonly property real stemX: Math.round(Theme.px(7))
+                    readonly property real lineW: Math.max(1.5, Theme.px(1.5))
+                    readonly property real curveR: Math.round(Theme.px(5))
+                    readonly property real branchEndX: Math.round(Theme.px(18))
 
-                        delegate: Item {
-                            id: treeItem
-                            Layout.fillWidth: true
-                            implicitHeight: Theme.px(30)
+                    readonly property color branchColor: Qt.rgba(Theme.elevated.r * 0.76 + Theme.fontColor.r * 0.24, Theme.elevated.g * 0.76 + Theme.fontColor.g * 0.24, Theme.elevated.b * 0.76 + Theme.fontColor.b * 0.24, 1.0)
 
-                            readonly property bool isCurrentGoal: root.selectedGoalId === modelData.id
-
-                            HoverHandler {
-                                id: itemHover
-                                cursorShape: root.navigationLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
-                            }
-
-                            TapHandler {
-                                enabled: !root.navigationLocked
-                                onTapped: root.goalSelected(modelData.id)
-                            }
-
-                            Canvas {
-                                id: branchCanvas
-                                anchors.left: parent.left
-                                anchors.top: parent.top
-                                anchors.bottom: parent.bottom
-                                width: Theme.px(18)
-
-                                property color lineColor: treeItem.isCurrentGoal ? Theme.accent : Qt.alpha(Theme.fontColor, 0.25)
-                                onLineColorChanged: requestPaint()
-                                onWidthChanged: requestPaint()
-                                onHeightChanged: requestPaint()
-
-                                onPaint: {
-                                    var ctx = getContext("2d");
-                                    ctx.clearRect(0, 0, width, height);
-                                    ctx.strokeStyle = lineColor;
-                                    ctx.lineWidth = Math.max(1.5, Theme.px(1.5));
-                                    ctx.lineCap = "round";
-
-                                    var x = Math.round(width * 0.45);
-                                    var midY = Math.round(height * 0.5);
-                                    var r = Math.min(Theme.px(5), width - x - 2, height * 0.4);
-
-                                    ctx.beginPath();
-                                    ctx.moveTo(x, 0);
-                                    ctx.lineTo(x, height);
-                                    ctx.stroke();
-
-                                    ctx.beginPath();
-                                    ctx.moveTo(x, midY - r);
-                                    ctx.quadraticCurveTo(x, midY, x + r, midY);
-                                    ctx.lineTo(width - Theme.px(2), midY);
-                                    ctx.stroke();
-                                }
-                            }
-
-                            Surface {
-                                anchors.left: branchCanvas.right
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                height: Theme.px(26)
-                                radius: Theme.px(6)
-                                color: treeItem.isCurrentGoal ? Theme.accentSoft : (itemHover.hovered && !root.navigationLocked ? Qt.alpha(Theme.fontColor, 0.06) : "transparent")
-
-                                Label {
-                                    anchors.fill: parent
-                                    leftPadding: Theme.px(6)
-                                    rightPadding: Theme.px(6)
-                                    text: modelData.title
-                                    font.pixelSize: Theme.px(12)
-                                    font.weight: treeItem.isCurrentGoal ? 600 : 400
-                                    color: treeItem.isCurrentGoal ? Theme.accent : Theme.fontColor
-                                    verticalAlignment: Text.AlignVCenter
-                                    elide: Text.ElideRight
-                                }
-                            }
-                        }
+                    Rectangle {
+                        visible: root.activeGoalsList.length > 0
+                        x: treeWrapper.stemX
+                        y: 0
+                        width: treeWrapper.lineW
+                        height: Math.max(0, treeCol.height - Theme.px(32) - Theme.px(15) - treeWrapper.curveR)
+                        color: treeWrapper.branchColor
                     }
 
-                    Item {
-                        id: createTreeItem
-                        Layout.fillWidth: true
-                        implicitHeight: Theme.px(30)
+                    ColumnLayout {
+                        id: treeCol
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        spacing: Theme.px(2)
 
-                        HoverHandler {
-                            id: createHover
-                            cursorShape: root.navigationLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
-                        }
-
-                        TapHandler {
-                            enabled: !root.navigationLocked
-                            onTapped: root.createGoalRequested()
-                        }
-
-                        Canvas {
-                            id: lastBranchCanvas
-                            anchors.left: parent.left
-                            anchors.top: parent.top
-                            anchors.bottom: parent.bottom
-                            width: Theme.px(18)
-                            property color lineColor: Qt.alpha(Theme.accent, 0.75)
-                            onLineColorChanged: requestPaint()
-                            onWidthChanged: requestPaint()
-                            onHeightChanged: requestPaint()
-
-                            onPaint: {
-                                var ctx = getContext("2d");
-                                ctx.clearRect(0, 0, width, height);
-                                ctx.strokeStyle = lineColor;
-                                ctx.lineWidth = Math.max(1.5, Theme.px(1.5));
-                                ctx.lineCap = "round";
-                                var x = Math.round(width * 0.45);
-                                var midY = Math.round(height * 0.5);
-                                var r = Math.min(Theme.px(5), width - x - 2, height * 0.4);
-                                ctx.beginPath();
-                                ctx.moveTo(x, 0);
-                                ctx.lineTo(x, midY - r);
-                                ctx.quadraticCurveTo(x, midY, x + r, midY);
-                                ctx.lineTo(width - Theme.px(2), midY);
-                                ctx.stroke();
+                        Repeater {
+                            model: {
+                                var items = [];
+                                for (var i = 0; i < root.activeGoalsList.length; i++) {
+                                    items.push({
+                                        id: root.activeGoalsList[i].id,
+                                        title: root.activeGoalsList[i].title,
+                                        isCreate: false
+                                    });
+                                }
+                                items.push({
+                                    id: -1,
+                                    title: "+ Создать цель",
+                                    isCreate: true
+                                });
+                                return items;
                             }
-                        }
 
-                        Surface {
-                            anchors.left: lastBranchCanvas.right
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            height: Theme.px(26)
-                            radius: Theme.px(6)
-                            color: createHover.hovered && !root.navigationLocked ? Theme.accentSoft : "transparent"
+                            delegate: Item {
+                                id: treeItem
+                                Layout.fillWidth: true
+                                implicitHeight: Theme.px(30)
 
-                            Label {
-                                anchors.fill: parent
-                                leftPadding: Theme.px(6)
-                                rightPadding: Theme.px(6)
-                                text: "+ Создать цель"
-                                font.pixelSize: Theme.px(12)
-                                font.weight: 600
-                                color: Theme.accent
-                                verticalAlignment: Text.AlignVCenter
-                                elide: Text.ElideRight
+                                readonly property bool isCurrentGoal: !modelData.isCreate && root.selectedGoalId === modelData.id
+
+                                HoverHandler {
+                                    id: itemHover
+                                    cursorShape: root.navigationLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
+                                }
+
+                                TapHandler {
+                                    id: itemTap
+                                    enabled: !root.navigationLocked
+                                    onTapped: {
+                                        if (modelData.isCreate)
+                                            root.createGoalRequested();
+                                        else
+                                            root.goalSelected(modelData.id);
+                                    }
+                                }
+
+                                Item {
+                                    id: branchCurve
+                                    visible: !modelData.isCreate
+                                    x: treeWrapper.stemX
+                                    y: Math.round(parent.height * 0.5) - treeWrapper.curveR
+                                    width: treeWrapper.branchEndX - x
+                                    height: treeWrapper.curveR + treeWrapper.lineW
+                                    clip: true
+
+                                    Rectangle {
+                                        anchors.left: parent.left
+                                        anchors.bottom: parent.bottom
+                                        width: parent.width + treeWrapper.curveR
+                                        height: parent.height + treeWrapper.curveR
+                                        radius: treeWrapper.curveR
+                                        color: "transparent"
+                                        border.width: treeWrapper.lineW
+                                        border.color: treeWrapper.branchColor
+                                    }
+                                }
+
+                                Surface {
+                                    anchors.left: branchCurve.right
+                                    anchors.leftMargin: Theme.px(4)
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    height: Theme.px(26)
+                                    radius: Theme.px(6)
+                                    color: treeItem.isCurrentGoal ? Theme.accentSoft : (itemTap.pressed && !root.navigationLocked ? Qt.alpha(Theme.fontColor, 0.12) : (itemHover.hovered && !root.navigationLocked ? (modelData.isCreate ? Theme.accentSoft : Qt.alpha(Theme.fontColor, 0.06)) : "transparent"))
+
+                                    scale: itemTap.pressed && !root.navigationLocked ? 0.97 : 1.0
+                                    Behavior on scale {
+                                        NumberAnimation {
+                                            duration: 110
+                                            easing.type: Easing.OutCubic
+                                        }
+                                    }
+
+                                    Label {
+                                        anchors.fill: parent
+                                        leftPadding: Theme.px(6)
+                                        rightPadding: Theme.px(6)
+                                        text: modelData.title
+                                        font.pixelSize: Theme.px(12)
+                                        font.weight: (treeItem.isCurrentGoal || modelData.isCreate) ? 600 : 400
+                                        color: (treeItem.isCurrentGoal || modelData.isCreate) ? Theme.accent : Theme.fontColor
+                                        verticalAlignment: Text.AlignVCenter
+                                        elide: Text.ElideRight
+                                    }
+                                }
                             }
                         }
                     }

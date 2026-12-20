@@ -7,12 +7,23 @@ Surface {
     default property alias content: contentLayout.data
     property alias headerActions: actionsRow.data
     property alias floatingFooter: footerLayer.data
+    property alias overlayContent: overlayLayer.data
+    property bool contentLocked: false
     property string title: ""
     property string subTitle: ""
 
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
+        enabled: !root.contentLocked
+        opacity: root.contentLocked ? 0.45 : 1.0
+        layer.enabled: opacity < 1.0
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 150
+            }
+        }
 
         RowLayout {
             Layout.fillWidth: true
@@ -135,5 +146,10 @@ Surface {
         anchors.bottom: parent.bottom
         anchors.margins: Theme.px(16)
         height: childrenRect.height
+    }
+
+    Item {
+        id: overlayLayer
+        anchors.fill: parent
     }
 }

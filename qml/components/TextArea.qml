@@ -22,7 +22,6 @@ QQC.ScrollView {
 
     QQC.TextArea {
         id: area
-        width: root.availableWidth
         wrapMode: TextEdit.Wrap
         padding: Theme.px(12)
         font.pixelSize: Theme.px(13)

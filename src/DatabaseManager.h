@@ -51,6 +51,9 @@ class DatabaseManager : public QObject {
     Q_INVOKABLE QVariantList getAllGoals() const;
     Q_INVOKABLE QVariantList getTasksForGoal(int goalId) const;
 
+    Q_INVOKABLE bool saveGoalWithTasks(int goalId, const QString& title, const QString& desc, const QString& deadline,
+                                       const QString& status, const QString& startDate, const QVariantList& tasks);
+
    signals:
     void goalsChanged();
     void tasksChanged(int goalId);

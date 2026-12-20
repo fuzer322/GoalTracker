@@ -2,6 +2,7 @@
 
 #include <QDate>
 #include <QDir>
+#include <QSet>
 #include <QStandardPaths>
 
 DatabaseManager::DatabaseManager(QObject* parent) : QObject(parent) {}
@@ -117,16 +118,13 @@ void DatabaseManager::recalculateGoalStatus(int goalId, bool triggeredByTaskAdd)
 
 int DatabaseManager::addGoal(const QString& title, const QString& desc, const QString& deadline,
                              const QString& startDate) {
-    QString actualStart = startDate.isEmpty() ? QDateTime::currentDateTime().toString("yyyy.MM.dd HH:mm") : startDate;
-
     QSqlQuery query(m_db);
     query.prepare(
         "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) "
         "VALUES (?, ?, ?, ?, 'Создана', 0)");
-
     query.addBindValue(title);
     query.addBindValue(desc);
-    query.addBindValue(actualStart);
+    query.addBindValue(startDate);
     query.addBindValue(deadline);
 
     if (query.exec()) {
@@ -408,6 +406,91 @@ QVariantList DatabaseManager::getTasksForGoal(int goalId) const {
         list.append(map);
     }
     return list;
+}
+
+bool DatabaseManager::saveGoalWithTasks(int goalId, const QString& title, const QString& desc, const QString& deadline,
+                                        const QString& status, const QString& startDate, const QVariantList& tasks) {
+    m_db.transaction();
+
+    QSqlQuery goalQ(m_db);
+    goalQ.prepare(
+        "UPDATE goals "
+        "SET title = ?, desc = ?, start_date = ?, deadline = ?, status = ? "
+        "WHERE id = ?");
+    goalQ.addBindValue(title);
+    goalQ.addBindValue(desc);
+    goalQ.addBindValue(startDate);
+    goalQ.addBindValue(deadline);
+    goalQ.addBindValue(status);
+    goalQ.addBindValue(goalId);
+
+    if (!goalQ.exec()) {
+        m_db.rollback();
+        return false;
+    }
+
+    QSet<int> keptIds;
+    for (const QVariant& taskV : tasks) {
+        QVariantMap t = taskV.toMap();
+        int tId = t["id"].toInt();
+        QString tTitle = t["title"].toString();
+        QString tDesc = t["desc"].toString();
+        QString tDeadline = t["deadline"].toString();
+        bool tDone = t["isCompleted"].toBool();
+
+        if (tId > 0) {
+            keptIds.insert(tId);
+            QSqlQuery updQ(m_db);
+            updQ.prepare(
+                "UPDATE tasks "
+                "SET title = ?, desc = ?, deadline = ?, is_completed = ?, "
+                "notified = CASE WHEN deadline != ? THEN 0 ELSE notified END "
+                "WHERE id = ? AND goal_id = ?");
+            updQ.addBindValue(tTitle);
+            updQ.addBindValue(tDesc);
+            updQ.addBindValue(tDeadline);
+            updQ.addBindValue(tDone ? 1 : 0);
+            updQ.addBindValue(tDeadline);
+            updQ.addBindValue(tId);
+            updQ.addBindValue(goalId);
+            updQ.exec();
+        } else {
+            QSqlQuery insQ(m_db);
+            insQ.prepare(
+                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) "
+                "VALUES (?, ?, ?, ?, ?, 0)");
+            insQ.addBindValue(goalId);
+            insQ.addBindValue(tTitle);
+            insQ.addBindValue(tDesc);
+            insQ.addBindValue(tDeadline);
+            insQ.addBindValue(tDone ? 1 : 0);
+            if (insQ.exec()) {
+                keptIds.insert(insQ.lastInsertId().toInt());
+            }
+        }
+    }
+
+    QSqlQuery selQ(m_db);
+    selQ.prepare("SELECT id FROM tasks WHERE goal_id = ?");
+    selQ.addBindValue(goalId);
+    if (selQ.exec()) {
+        while (selQ.next()) {
+            int existingId = selQ.value(0).toInt();
+            if (!keptIds.contains(existingId)) {
+                QSqlQuery delQ(m_db);
+                delQ.prepare("DELETE FROM tasks WHERE id = ?");
+                delQ.addBindValue(existingId);
+                delQ.exec();
+            }
+        }
+    }
+
+    m_db.commit();
+
+    recalculateGoalStatus(goalId, status == "Создана" && !tasks.isEmpty());
+    emit goalsChanged();
+    emit tasksChanged(goalId);
+    return true;
 }
 
 void DatabaseManager::seedDemoData() {
