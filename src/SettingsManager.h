@@ -23,6 +23,19 @@ class SettingsManager : public QObject {
    public:
     explicit SettingsManager(QObject* parent = nullptr);
 
+    static SettingsManager* instance() {
+        static SettingsManager manager;
+        return &manager;
+    }
+
+    static SettingsManager* create(QQmlEngine* qmlEngine, QJSEngine* jsEngine) {
+        Q_UNUSED(qmlEngine)
+        Q_UNUSED(jsEngine)
+        SettingsManager* inst = instance();
+        QQmlEngine::setObjectOwnership(inst, QQmlEngine::CppOwnership);
+        return inst;
+    }
+
     QString themeName() const;
     int startPage() const;
     double windowScale() const;

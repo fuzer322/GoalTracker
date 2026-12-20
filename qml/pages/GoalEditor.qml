@@ -161,6 +161,16 @@ AppPage {
         root.editMode = true;
     }
 
+    function openTaskForEditById(targetTaskId) {
+        root.enterEditMode();
+        for (var i = 0; i < root.taskList.length; i++) {
+            if (root.taskList[i].id === targetTaskId) {
+                root.startEditTask(i);
+                return;
+            }
+        }
+    }
+
     function saveGoalChanges() {
         if (!root.editMode || !root.currentGoal)
             return;

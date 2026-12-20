@@ -268,7 +268,7 @@ bool DatabaseManager::updateTask(int taskId, const QString& title, const QString
     QSqlQuery query(m_db);
     query.prepare(
         "UPDATE tasks "
-        "SET title = ?, desc = ?, deadline = ? "
+        "SET title = ?, desc = ?, deadline = ?, notified = 0  "
         "WHERE id = ?");
     query.addBindValue(title);
     query.addBindValue(desc);
@@ -375,6 +375,13 @@ bool DatabaseManager::setTaskCompleted(int taskId, bool completed) {
         return true;
     }
     return false;
+}
+
+bool DatabaseManager::markTaskNotified(int taskId) {
+    QSqlQuery query(m_db);
+    query.prepare("UPDATE tasks SET notified = 1 WHERE id = ?");
+    query.addBindValue(taskId);
+    return query.exec();
 }
 
 QVariantList DatabaseManager::getTasksForGoal(int goalId) const {

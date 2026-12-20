@@ -5,9 +5,18 @@ AppPage {
     title: "Дашборд"
     subTitle: "Сводка и динамика достижения активных целей"
 
-    headerActions: But {
-        text: "Заполнить данными"
-        onClicked: seedConfirmDialog.open()
+    headerActions: RowLayout {
+        spacing: Theme.px(8)
+
+        But {
+            text: "Тест напоминания"
+            onClicked: ReminderManager.triggerTestReminder()
+        }
+
+        But {
+            text: "Заполнить данными"
+            onClicked: seedConfirmDialog.open()
+        }
     }
 
     ConfirmDialog {

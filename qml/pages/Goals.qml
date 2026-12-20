@@ -30,6 +30,11 @@ Item {
         root.selectedGoalId = -1;
     }
 
+    function openGoalAndTask(goalId, taskId) {
+        root.openEditor(goalId);
+        goalEditor.openTaskForEditById(taskId);
+    }
+
     function createNewGoalAndEdit() {
         if (!root.goalModel)
             return;

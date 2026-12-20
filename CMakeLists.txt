@@ -54,6 +54,8 @@ qt_add_qml_module(appGoalTracker
     SOURCES
         src/SettingsManager.h
         src/SettingsManager.cpp
+        src/ReminderManager.h
+        src/ReminderManager.cpp
         src/DatabaseManager.h
         src/DatabaseManager.cpp
         src/GoalModel.h
@@ -74,6 +76,7 @@ qt_add_qml_module(appGoalTracker
         qml/components/NavButton.qml
         qml/components/ConfirmDialog.qml
         qml/components/GoalCompletedDialog.qml
+        qml/components/TaskReminderDialog.qml
         qml/components/ToastNotification.qml
         qml/components/DateTimeField.qml
         qml/components/Divider.qml

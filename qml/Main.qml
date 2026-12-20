@@ -39,11 +39,41 @@ ApplicationWindow {
         id: goalCompletedDialog
     }
 
+    Timer {
+        id: congratsTimer
+        interval: 200
+        property string targetTitle: ""
+        onTriggered: {
+            goalCompletedDialog.goalTitle = targetTitle;
+            goalCompletedDialog.open();
+        }
+    }
+
     Connections {
         target: DatabaseManager
         function onGoalCompleted(goalId, goalTitle) {
-            goalCompletedDialog.goalTitle = goalTitle;
-            goalCompletedDialog.open();
+            congratsTimer.targetTitle = goalTitle;
+            congratsTimer.restart();
+        }
+    }
+
+    TaskReminderDialog {
+        id: taskReminderDialog
+        onOpenTaskRequested: function (goalId, taskId) {
+            pageStack.currentIndex = 2;
+            goalsPage.openGoalAndTask(goalId, taskId);
+        }
+    }
+
+    Connections {
+        target: ReminderManager
+        function onReminderTriggered(taskId, goalId, taskTitle, goalTitle, deadline) {
+            taskReminderDialog.taskId = taskId;
+            taskReminderDialog.goalId = goalId;
+            taskReminderDialog.taskTitle = taskTitle;
+            taskReminderDialog.goalTitle = goalTitle;
+            taskReminderDialog.deadline = deadline;
+            taskReminderDialog.open();
         }
     }
 

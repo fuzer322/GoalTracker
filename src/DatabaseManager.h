@@ -46,6 +46,7 @@ class DatabaseManager : public QObject {
     Q_INVOKABLE bool deleteTask(int taskId);
     Q_INVOKABLE int copyTask(int taskId);
     Q_INVOKABLE bool setTaskCompleted(int taskId, bool completed);
+    Q_INVOKABLE bool markTaskNotified(int taskId);
 
     Q_INVOKABLE QVariantList getAllGoals() const;
     Q_INVOKABLE QVariantList getTasksForGoal(int goalId) const;
