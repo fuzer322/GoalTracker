@@ -5,7 +5,7 @@ project(GoalTracker VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.12 COMPONENTS Quick QuickControls2 Core Svg Sql Widgets REQUIRED)
+find_package(Qt6 6.12 COMPONENTS Quick QuickControls2 Core Svg Sql REQUIRED)
 
 qt_policy(SET QTP0001 NEW)
 qt_policy(SET QTP0004 NEW)
@@ -104,7 +104,6 @@ qt_add_qml_module(appGoalTracker
 # If you are developing for iOS or macOS you should consider setting an
 # explicit, fixed bundle identifier manually though.
 set_target_properties(appGoalTracker PROPERTIES
-    #    MACOSX_BUNDLE_GUI_IDENTIFIER com.example.appGoalTracker
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     MACOSX_BUNDLE TRUE
@@ -117,10 +116,10 @@ target_link_libraries(appGoalTracker
         Qt6::QuickControls2
         Qt6::Core
         Qt6::Sql
-        Qt6::Widgets
 )
 
 target_include_directories(appGoalTracker PRIVATE src)
+
 
 include(GNUInstallDirs)
 install(TARGETS appGoalTracker

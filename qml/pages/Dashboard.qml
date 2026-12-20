@@ -51,15 +51,6 @@ AppPage {
     property int weekTasksTotal: 0
     property int weekTasksDone: 0
 
-    function parseDate(str) {
-        if (!str)
-            return null;
-        var parts = str.split(/[.\s:]/);
-        if (parts.length < 3)
-            return null;
-        return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), parts[3] ? parseInt(parts[3]) : 23, parts[4] ? parseInt(parts[4]) : 59);
-    }
-
     function rebuildDashboard() {
         if (!root.goalModel)
             return;
@@ -106,7 +97,7 @@ AppPage {
             });
             progressSum += g.progress;
 
-            var gDate = parseDate(g.deadline);
+            var gDate = Theme.parseDate(g.deadline);
             if (gDate && (!bestNearest || gDate < bestNearest.date)) {
                 bestNearest = {
                     goalId: g.id,
@@ -119,7 +110,7 @@ AppPage {
 
             for (var j = 0; j < g.tasks.length; j++) {
                 var t = g.tasks[j];
-                var tDate = parseDate(t.deadline);
+                var tDate = Theme.parseDate(t.deadline);
                 if (!tDate)
                     continue;
                 if (!t.isCompleted && (!bestNearest || tDate < bestNearest.date)) {
@@ -161,7 +152,7 @@ AppPage {
     }
 
     function applyFiltersAndSort() {
-        var list = root.activeGoals.slice();
+        var list = root.activeGoals;
 
         if (root.selectedGoalFilterId !== -1) {
             list = list.filter(function (item) {
@@ -169,22 +160,7 @@ AppPage {
             });
         }
 
-        var dir = root.sortAscending ? 1 : -1;
-        list.sort(function (a, b) {
-            if (root.sortMode === 0) {
-                var da = parseDate(a.deadline);
-                var db = parseDate(b.deadline);
-                var ta = da ? da.getTime() : 0;
-                var tb = db ? db.getTime() : 0;
-                return (ta - tb) * dir;
-            } else if (root.sortMode === 1) {
-                return (a.progress - b.progress) * dir;
-            } else {
-                return a.title.localeCompare(b.title) * dir;
-            }
-        });
-
-        root.filteredGoals = list;
+        root.filteredGoals = Theme.sortGoals(list, root.sortMode, root.sortAscending);
     }
 
     Component.onCompleted: rebuildDashboard()

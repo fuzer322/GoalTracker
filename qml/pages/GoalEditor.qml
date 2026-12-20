@@ -45,7 +45,7 @@ AppPage {
 
     readonly property var effectiveStartDate: {
         if (!root.editMode)
-            return Theme.formatDate(root.currentGoal ? root.currentGoal.startDate : "");
+            return Theme.parseDate(root.currentGoal ? root.currentGoal.startDate : "");
         if (goalStartField.text.trim() === "")
             return new Date();
         return goalStartField.parsedDate;
@@ -69,12 +69,12 @@ AppPage {
         }
 
         if (root.taskList.length > 0) {
-            var firstTaskDt = Theme.formatDate(root.taskList[0].deadline);
+            var firstTaskDt = Theme.parseDate(root.taskList[0].deadline);
             if (startDt && firstTaskDt && startDt.getTime() >= firstTaskDt.getTime()) {
                 return "Старт цели должен быть строго раньше первой задачи (" + Theme.formatDate(root.taskList[0].deadline) + ")";
             }
 
-            var lastTaskDt = Theme.formatDate(root.taskList[root.taskList.length - 1].deadline);
+            var lastTaskDt = Theme.parseDate(root.taskList[root.taskList.length - 1].deadline);
             if (endDt && lastTaskDt && endDt.getTime() <= lastTaskDt.getTime()) {
                 return "Дедлайн цели должен быть строго позже последней задачи (" + Theme.formatDate(root.taskList[root.taskList.length - 1].deadline) + ")";
             }
@@ -145,8 +145,8 @@ AppPage {
             Theme.showToast(root.goalValidationError, "warning");
             return;
         }
-        var startToSave = goalStartField.text.trim() === "" ? Theme.formatDate(new Date()) : Theme.formatDate(goalStartField.parsedDate);
-        var deadlineToSave = Theme.formatDate(goalDeadlineField.parsedDate);
+        var startToSave = goalStartField.text.trim() === "" ? Theme.formatDate(new Date(), true) : Theme.formatDate(goalStartField.parsedDate, true);
+        var deadlineToSave = Theme.formatDate(goalDeadlineField.parsedDate, true);
 
         root.goalModel.editGoal(root.currentGoal.id, root.draftTitle.trim(), root.draftDesc.trim(), deadlineToSave, root.currentGoal.status, startToSave);
         root.editMode = false;
@@ -175,8 +175,8 @@ AppPage {
     }
 
     function getGoalBoundaryMs() {
-        var startDt = root.editMode ? root.effectiveStartDate : Theme.formatDate(root.currentGoal.startDate);
-        var endDt = (root.editMode && goalDeadlineField.parsedDate) ? goalDeadlineField.parsedDate : Theme.formatDate(root.currentGoal.deadline);
+        var startDt = root.editMode ? root.effectiveStartDate : Theme.parseDate(root.currentGoal ? root.currentGoal.startDate : "");
+        var endDt = (root.editMode && goalDeadlineField.parsedDate) ? goalDeadlineField.parsedDate : Theme.parseDate(root.currentGoal ? root.currentGoal.deadline : "");
         return {
             startMs: startDt ? startDt.getTime() : Date.now(),
             endMs: endDt ? endDt.getTime() : (Date.now() + 86400000)
@@ -187,8 +187,8 @@ AppPage {
         if (root.isTaskBusy || !root.currentGoal)
             return;
         var goalBounds = getGoalBoundaryMs();
-        var leftMs = afterIndex >= 0 ? Theme.formatDate(root.taskList[afterIndex].deadline).getTime() : goalBounds.startMs;
-        var rightMs = (afterIndex + 1 < root.taskList.length) ? Theme.formatDate(root.taskList[afterIndex + 1].deadline).getTime() : goalBounds.endMs;
+        var leftMs = afterIndex >= 0 ? Theme.parseDate(root.taskList[afterIndex].deadline).getTime() : goalBounds.startMs;
+        var rightMs = (afterIndex + 1 < root.taskList.length) ? Theme.parseDate(root.taskList[afterIndex + 1].deadline).getTime() : goalBounds.endMs;
 
         var bounds = computeStrictHourBounds(leftMs, rightMs);
         if (!bounds) {
@@ -213,10 +213,10 @@ AppPage {
         var task = root.taskList[taskIndex];
         var goalBounds = getGoalBoundaryMs();
 
-        var leftMs = taskIndex > 0 ? Theme.formatDate(root.taskList[taskIndex - 1].deadline).getTime() : goalBounds.startMs;
-        var rightMs = (taskIndex + 1 < root.taskList.length) ? Theme.formatDate(root.taskList[taskIndex + 1].deadline).getTime() : goalBounds.endMs;
+        var leftMs = taskIndex > 0 ? Theme.parseDate(root.taskList[taskIndex - 1].deadline).getTime() : goalBounds.startMs;
+        var rightMs = (taskIndex + 1 < root.taskList.length) ? Theme.parseDate(root.taskList[taskIndex + 1].deadline).getTime() : goalBounds.endMs;
 
-        var curMs = Theme.formatDate(task.deadline).getTime();
+        var curMs = Theme.parseDate(task.deadline).getTime();
         var bounds = computeStrictHourBounds(leftMs, rightMs);
 
         if (!bounds) {
@@ -237,7 +237,7 @@ AppPage {
     function saveTaskDraft() {
         if (root.taskDraftTitle.trim().length === 0)
             return;
-        var deadlineDb = Theme.formatDate(new Date(root.taskDraftTimestamp));
+        var deadlineDb = Theme.formatDate(new Date(root.taskDraftTimestamp), true);
         if (root.creatingTask) {
             DatabaseManager.addTask(root.goalId, root.taskDraftTitle.trim(), root.taskDraftDesc.trim(), deadlineDb);
         } else if (root.editingTaskId !== -1) {
@@ -270,15 +270,11 @@ AppPage {
         target: DatabaseManager
 
         function onGoalsChanged() {
-            if (root.goalModel)
-                root.goalModel.refreshGoals();
             root.loadGoalFromModel();
         }
 
         function onTasksChanged(changedGoalId) {
             if (changedGoalId === root.goalId) {
-                if (root.goalModel)
-                    root.goalModel.refreshGoals();
                 root.loadGoalFromModel();
             }
         }

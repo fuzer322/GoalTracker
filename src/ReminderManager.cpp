@@ -30,10 +30,8 @@ void ReminderManager::start() {
 }
 
 int ReminderManager::reminderOffsetMinutes() const {
-    static const int offsets[] = {10, 30, 60, 360, 720, 1440, 2880, 10080, 20160};
     SettingsManager* settings = SettingsManager::instance();
-    int idx = settings ? qBound(0, settings->reminderIndex(), 8) : 1;
-    return offsets[idx];
+    return settings ? settings->reminderOffsetMinutes() : 30;
 }
 
 void ReminderManager::setDialogActive(bool active) {

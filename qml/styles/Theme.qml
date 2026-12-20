@@ -85,13 +85,13 @@ QtObject {
         return isNaN(date.getTime()) ? null : date;
     }
 
-    function formatDate(val) {
+    function formatDate(val, toIso) {
         if (!val)
             return "";
 
         var isDateObj = val instanceof Date;
         var str = isDateObj ? "" : String(val).trim();
-        var isIso = !isDateObj && str.split(/[.\s:]/)[0].length === 4;
+        var isInputIso = !isDateObj && str.split(/[.\s:]/)[0].length === 4;
 
         var d = isDateObj ? val : parseDate(str);
         if (!d || isNaN(d.getTime()))
@@ -103,8 +103,27 @@ QtObject {
         var hh = String(d.getHours()).padStart(2, "0");
         var mm = String(d.getMinutes()).padStart(2, "0");
 
-        if (isIso)
-            return day + "." + month + "." + year + " " + hh + ":" + mm;
-        return isDateObj ? (day + "." + month + "." + year + " " + hh + ":" + mm) : (year + "." + month + "." + day + " " + hh + ":" + mm);
+        var outputIso = (toIso !== undefined) ? toIso : !isInputIso;
+        if (isDateObj && toIso === undefined)
+            outputIso = false;
+
+        return outputIso ? (year + "." + month + "." + day + " " + hh + ":" + mm) : (day + "." + month + "." + year + " " + hh + ":" + mm);
+    }
+
+    function sortGoals(list, sortMode, sortAscending) {
+        var dir = sortAscending ? 1 : -1;
+        return list.slice().sort(function (a, b) {
+            if (sortMode === 0) {
+                var da = parseDate(a.deadline);
+                var db = parseDate(b.deadline);
+                var ta = da ? da.getTime() : 0;
+                var tb = db ? db.getTime() : 0;
+                return (ta - tb) * dir;
+            } else if (sortMode === 1) {
+                return (a.progress - b.progress) * dir;
+            } else {
+                return a.title.localeCompare(b.title) * dir;
+            }
+        });
     }
 }

@@ -46,32 +46,6 @@ Item {
         }
     }
 
-    function parseDate(str) {
-        if (!str)
-            return null;
-        var parts = str.split(/[.\s:]/);
-        if (parts.length < 3)
-            return null;
-        return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), parts[3] ? parseInt(parts[3]) : 23, parts[4] ? parseInt(parts[4]) : 59);
-    }
-
-    function sortGoalList(list) {
-        var dir = root.sortAscending ? 1 : -1;
-        return list.slice().sort(function (a, b) {
-            if (root.sortMode === 0) {
-                var da = parseDate(a.deadline);
-                var db = parseDate(b.deadline);
-                var ta = da ? da.getTime() : 0;
-                var tb = db ? db.getTime() : 0;
-                return (ta - tb) * dir;
-            } else if (root.sortMode === 1) {
-                return (a.progress - b.progress) * dir;
-            } else {
-                return a.title.localeCompare(b.title) * dir;
-            }
-        });
-    }
-
     function rebuildGroups() {
         if (!root.goalModel)
             return;
@@ -118,35 +92,35 @@ Item {
             sections.push({
                 key: "active",
                 label: "Активные",
-                items: sortGoalList(activeList)
+                items: Theme.sortGoals(activeList, root.sortMode, root.sortAscending)
             });
         }
         if (root.showCreated) {
             sections.push({
                 key: "created",
                 label: "Созданные",
-                items: sortGoalList(createdList)
+                items: Theme.sortGoals(createdList, root.sortMode, root.sortAscending)
             });
         }
         if (root.showCompleted) {
             sections.push({
                 key: "completed",
                 label: "Завершённые",
-                items: sortGoalList(completedList)
+                items: Theme.sortGoals(completedList, root.sortMode, root.sortAscending)
             });
         }
         if (root.showCancelled) {
             sections.push({
                 key: "cancelled",
                 label: "Отменённые",
-                items: sortGoalList(cancelledList)
+                items: Theme.sortGoals(cancelledList, root.sortMode, root.sortAscending)
             });
         }
         if (root.showArchived) {
             sections.push({
                 key: "archived",
                 label: "Архивированные",
-                items: sortGoalList(archivedList)
+                items: Theme.sortGoals(archivedList, root.sortMode, root.sortAscending)
             });
         }
 

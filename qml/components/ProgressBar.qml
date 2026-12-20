@@ -160,6 +160,7 @@ ColumnLayout {
                 height: parent.height
                 radius: height / 2
                 color: root.statusColor
+
                 Behavior on width {
                     NumberAnimation {
                         duration: 200
@@ -173,7 +174,7 @@ ColumnLayout {
             model: root.tasks
 
             Rectangle {
-                readonly property var taskDate: root.Theme.parseDate(modelData.deadline)
+                readonly property var taskDate: Theme.parseDate(modelData.deadline)
                 readonly property real span: root.endDate - root.startDate
                 readonly property real norm: (taskDate && span > 0) ? Math.max(0.0, Math.min(1.0, (taskDate - root.startDate) / span)) : 0.0
 

@@ -211,7 +211,6 @@ AppPage {
                 stepSize: 5
                 snapMode: Slider.SnapAlways
                 value: SettingsManager.windowScale * 100
-                onMoved: {}
 
                 onValueChanged: {
                     if (!scaleSlider.pressed) {
