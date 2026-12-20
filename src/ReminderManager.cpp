@@ -8,8 +8,18 @@
 #include "SettingsManager.h"
 
 ReminderManager::ReminderManager(QObject* parent) : QObject(parent) {
-    m_timer.setInterval(10000);
+    m_timer.setInterval(5000);
     connect(&m_timer, &QTimer::timeout, this, &ReminderManager::checkNow);
+
+    auto scheduleCheck = [this]() { QTimer::singleShot(300, this, &ReminderManager::checkNow); };
+
+    SettingsManager* settings = SettingsManager::instance();
+    connect(settings, &SettingsManager::reminderIndexChanged, this, scheduleCheck);
+    connect(settings, &SettingsManager::notificationsChanged, this, scheduleCheck);
+
+    DatabaseManager* db = DatabaseManager::instance();
+    connect(db, &DatabaseManager::tasksChanged, this, scheduleCheck);
+    connect(db, &DatabaseManager::goalsChanged, this, scheduleCheck);
 }
 
 void ReminderManager::start() {

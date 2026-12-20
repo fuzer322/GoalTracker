@@ -6,7 +6,6 @@
 #include <QQuickStyle>
 
 #include "DatabaseManager.h"
-#include "ReminderManager.h"
 
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
@@ -15,7 +14,6 @@ int main(int argc, char* argv[]) {
     app.setApplicationName("GoalTracker");
 
     DatabaseManager::instance()->initDatabase();
-    ReminderManager::instance()->start();
 
     QQuickStyle::setStyle("Basic");
     QDirIterator it(":/GoalTracker/fonts", {"*.ttf"}, QDir::Files);

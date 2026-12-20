@@ -29,7 +29,7 @@ Dialog {
     }
 
     focus: true
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    closePolicy: Popup.NoAutoClose
 
     onAboutToShow: {
         Theme.modalCount++;
@@ -278,13 +278,14 @@ Dialog {
                                 }
 
                                 onClicked: {
+                                    postponeMenu.close();
                                     let tId = root.taskId;
-                                    let ok = ReminderManager.completeTask(tId);
-                                    root.close();
-                                    if (ok) {
-                                        Theme.showToast("Задача отмечена выполненной.", "success");
+                                    let newStr = ReminderManager.postponeTask(tId, modelData.minutes);
+                                    if (newStr !== "") {
+                                        root.close();
+                                        Theme.showToast("Срок перенесён на " + Theme.formatRuDateTime(newStr), "info");
                                     } else {
-                                        Theme.showToast("Нельзя выполнить этот этап раньше предыдущего.", "warning");
+                                        Theme.showToast("Нельзя сдвинуть так далеко: мешает следующий этап или дедлайн цели.", "warning");
                                     }
                                 }
                             }

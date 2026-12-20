@@ -21,8 +21,6 @@ class SettingsManager : public QObject {
     Q_PROPERTY(bool filterArchived READ filterArchived WRITE setFilterArchived NOTIFY filterArchivedChanged)
 
    public:
-    explicit SettingsManager(QObject* parent = nullptr);
-
     static SettingsManager* instance() {
         static SettingsManager manager;
         return &manager;
@@ -34,6 +32,11 @@ class SettingsManager : public QObject {
         SettingsManager* inst = instance();
         QQmlEngine::setObjectOwnership(inst, QQmlEngine::CppOwnership);
         return inst;
+    }
+
+    int reminderOffsetMinutes() const {
+        static const int offsets[] = {10, 30, 60, 360, 720, 1440, 2880, 10080, 20160};
+        return offsets[qBound(0, m_reminderIndex, 8)];
     }
 
     QString themeName() const;
@@ -78,6 +81,8 @@ class SettingsManager : public QObject {
     void filterArchivedChanged();
 
    private:
+    explicit SettingsManager(QObject* parent = nullptr);
+
     QString m_themeName = "light";
     int m_startPage = 0;
     double m_windowScale = 1.0;

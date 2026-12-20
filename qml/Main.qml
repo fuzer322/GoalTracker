@@ -4,6 +4,8 @@ import GoalTracker
 
 ApplicationWindow {
     id: app
+    Component.onCompleted: ReminderManager.start()
+
     width: Theme.px(850)
     height: Theme.px(550)
     visible: true

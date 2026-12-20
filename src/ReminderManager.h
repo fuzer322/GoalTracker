@@ -26,7 +26,7 @@ class ReminderManager : public QObject {
         return inst;
     }
 
-    void start();
+    Q_INVOKABLE void start();
 
     Q_INVOKABLE void checkNow();
     Q_INVOKABLE QString postponeTask(int taskId, int addMinutes);
