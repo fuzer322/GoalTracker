@@ -50,6 +50,7 @@ AppPage {
         text: "По умолчанию"
         onClicked: {
             SettingsManager.resetToDefaults();
+            Theme.showToast("Настройки сброшены по умолчанию.", "info");
         }
     }
 

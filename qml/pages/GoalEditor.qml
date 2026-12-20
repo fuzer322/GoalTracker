@@ -162,14 +162,23 @@ AppPage {
     }
 
     function saveGoalChanges() {
-        if (!root.canSaveGoal || !root.currentGoal)
+        if (!root.editMode || !root.currentGoal)
             return;
+        if (root.isTaskBusy) {
+            Theme.showToast("Сначала завершите или отмените редактирование текущего этапа.", "warning");
+            return;
+        }
+        if (root.goalValidationError !== "") {
+            Theme.showToast(root.goalValidationError, "warning");
+            return;
+        }
         var startToSave = goalStartField.text.trim() === "" ? toDbDateTime(new Date()) : toDbDateTime(goalStartField.parsedDate);
         var deadlineToSave = toDbDateTime(goalDeadlineField.parsedDate);
 
         root.goalModel.editGoal(root.currentGoal.id, root.draftTitle.trim(), root.draftDesc.trim(), deadlineToSave, root.currentGoal.status, startToSave);
         root.editMode = false;
         root.cancelTaskEdit();
+        Theme.showToast("Изменения цели сохранены.", "success");
     }
 
     function cancelTaskEdit() {
@@ -452,7 +461,9 @@ AppPage {
                                         root.goalModel.duplicateGoal(root.currentGoal.id);
                                         Theme.showToast("Создана копия цели в общем списке.", "info");
                                     } else if (modelData.action === "archive") {
-                                        root.goalModel.toggleArchive(root.currentGoal.id, !root.currentGoal.isArchived);
+                                        var wasArchived = root.currentGoal.isArchived;
+                                        root.goalModel.toggleArchive(root.currentGoal.id, !wasArchived);
+                                        Theme.showToast(wasArchived ? "Цель возвращена из архива." : "Цель перенесена в архив.", "info");
                                     } else if (modelData.action === "cancelToggle") {
                                         var nextStatus = "Отменена";
                                         if (root.currentGoal.status === "Отменена") {
@@ -467,6 +478,7 @@ AppPage {
                                             }
                                         }
                                         root.goalModel.editGoal(root.currentGoal.id, root.currentGoal.title, root.currentGoal.desc, root.currentGoal.deadline, nextStatus, root.currentGoal.startDate);
+                                        Theme.showToast(nextStatus === "Отменена" ? "Цель отменена." : "Цель возобновлена.", "info");
                                     } else if (modelData.action === "delete") {
                                         deleteGoalDialog.open();
                                     }
@@ -481,7 +493,6 @@ AppPage {
         But {
             visible: root.editMode
             primary: true
-            enabled: root.canSaveGoal
             text: "Сохранить"
             onClicked: root.saveGoalChanges()
         }
@@ -498,6 +509,7 @@ AppPage {
                 let idToRemove = root.currentGoal.id;
                 root.backRequested();
                 root.goalModel.removeGoal(idToRemove);
+                Theme.showToast("Цель удалена.", "info");
             }
         }
     }

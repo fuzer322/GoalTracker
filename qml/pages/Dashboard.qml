@@ -15,7 +15,10 @@ AppPage {
         dialogTitle: "Заполнение тестовыми данными"
         message: "Все текущие цели и задачи будут удалены и заменены демонстрационным набором из 8 целей. Продолжить?"
         confirmText: "Заменить"
-        onConfirmed: DatabaseManager.seedDemoData()
+        onConfirmed: {
+            DatabaseManager.seedDemoData();
+            Theme.showToast("Демонстрационные цели успешно загружены.", "success");
+        }
     }
 
     property var goalModel
