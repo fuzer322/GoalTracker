@@ -374,29 +374,12 @@ AppPage {
             onActivated: root.selectedGoalFilterId = currentValue
         }
 
-        ComboBox {
-            id: sortCombo
-            Layout.preferredWidth: Theme.px(135)
-            Layout.minimumWidth: Theme.px(110)
-            model: ["По сроку", "По прогрессу", "По названию"]
-            currentIndex: root.sortMode
-            onActivated: root.sortMode = currentIndex
-        }
-
-        But {
-            implicitWidth: Theme.px(38)
-            implicitHeight: Theme.px(38)
-            leftPadding: 0
-            rightPadding: 0
-
-            AppIcon {
-                anchors.centerIn: parent
-                source: root.sortAscending ? "qrc:/GoalTracker/svg/sort-asc.svg" : "qrc:/GoalTracker/svg/sort-desc.svg"
-                size: Theme.px(18)
-                color: Theme.fontColor
-            }
-
-            onClicked: root.sortAscending = !root.sortAscending
+        SortControl {
+            comboWidth: Theme.px(135)
+            sortMode: root.sortMode
+            sortAscending: root.sortAscending
+            onSortModeChanged: root.sortMode = sortMode
+            onSortAscendingChanged: root.sortAscending = sortAscending
         }
     }
 

@@ -37,7 +37,7 @@ ApplicationWindow {
     }
     onHeightChanged: saveWindowTimer.restart()
 
-    minimumWidth: sideBar.minExpandedWidth + Theme.px(700)
+    minimumWidth: sideBar.minExpandedWidth + Theme.px(800)
     minimumHeight: sideBar.implicitHeight + Theme.px(24)
 
     GoalModel {

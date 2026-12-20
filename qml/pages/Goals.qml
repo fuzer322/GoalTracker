@@ -217,34 +217,12 @@ Item {
                 color: Theme.border
             }
 
-            Flow {
-                Layout.fillWidth: true
-                spacing: Theme.px(8)
-
-                ComboBox {
-                    implicitWidth: Theme.px(165)
-                    model: ["По сроку", "По прогрессу", "По названию"]
-                    currentIndex: root.sortMode
-                    onActivated: function (idx) {
-                        root.sortMode = idx;
-                    }
-                }
-
-                But {
-                    implicitWidth: Theme.px(38)
-                    implicitHeight: Theme.px(38)
-                    leftPadding: 0
-                    rightPadding: 0
-
-                    AppIcon {
-                        anchors.centerIn: parent
-                        source: root.sortAscending ? "qrc:/GoalTracker/svg/sort-asc.svg" : "qrc:/GoalTracker/svg/sort-desc.svg"
-                        size: Theme.px(18)
-                        color: Theme.fontColor
-                    }
-
-                    onClicked: root.sortAscending = !root.sortAscending
-                }
+            SortControl {
+                comboWidth: Theme.px(165)
+                sortMode: root.sortMode
+                sortAscending: root.sortAscending
+                onSortModeChanged: root.sortMode = sortMode
+                onSortAscendingChanged: root.sortAscending = sortAscending
             }
         }
 

@@ -94,6 +94,8 @@ qt_add_qml_module(appGoalTracker
         qml/components/TextField.qml
         qml/components/ComboBox.qml
         qml/components/Switch.qml
+        qml/components/ActionMenu.qml
+        qml/components/SortControl.qml
     RESOURCES
         README.md
         ${FONT_FILES}

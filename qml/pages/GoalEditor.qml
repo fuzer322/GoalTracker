@@ -306,170 +306,74 @@ AppPage {
             text: "⋯"
             onClicked: actionsMenu.open()
 
-            QQC.Popup {
+            ActionMenu {
                 id: actionsMenu
                 x: parent.width - width
-                y: parent.height + Theme.px(4)
                 width: Theme.px(210)
-                padding: Theme.px(6)
+                anchorHeight: moreBtn.height
 
-                background: Surface {
-                    radius: Theme.px(10)
-                    color: Theme.elevated
-                    border.width: Theme.px(1)
-                    border.color: Theme.border
-                }
-
-                enter: Transition {
-                    NumberAnimation {
-                        property: "opacity"
-                        from: 0.0
-                        to: 1.0
-                        duration: 140
-                        easing.type: Easing.OutCubic
-                    }
-
-                    NumberAnimation {
-                        property: "y"
-                        from: moreBtn.height - Theme.px(4)
-                        to: moreBtn.height + Theme.px(4)
-                        duration: 150
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                exit: Transition {
-                    NumberAnimation {
-                        property: "opacity"
-                        from: 1.0
-                        to: 0.0
-                        duration: 110
-                        easing.type: Easing.InCubic
-                    }
-                }
-
-                contentItem: ColumnLayout {
-                    spacing: Theme.px(4)
-
-                    Repeater {
-                        model: {
-                            var isCancelled = root.currentGoal && root.currentGoal.status === "Отменена";
-                            var isArchived = root.currentGoal && root.currentGoal.isArchived;
-                            return [
-                                {
-                                    label: "Редактировать",
-                                    action: "edit",
-                                    icon: "qrc:/GoalTracker/svg/edit.svg",
-                                    danger: false
-                                },
-                                {
-                                    label: "Копировать цель",
-                                    action: "copy",
-                                    icon: "qrc:/GoalTracker/svg/copy.svg",
-                                    danger: false
-                                },
-                                {
-                                    label: isArchived ? "Вернуть из архива" : "В архив",
-                                    action: "archive",
-                                    icon: "qrc:/GoalTracker/svg/archive.svg",
-                                    danger: false
-                                },
-                                {
-                                    label: isCancelled ? "Возобновить цель" : "Отменить цель",
-                                    action: "cancelToggle",
-                                    icon: "qrc:/GoalTracker/svg/warn.svg",
-                                    danger: false
-                                },
-                                {
-                                    label: "Удалить цель",
-                                    action: "delete",
-                                    icon: "qrc:/GoalTracker/svg/delete.svg",
-                                    danger: true
-                                }
-                            ];
+                items: {
+                    var isCancelled = root.currentGoal && root.currentGoal.status === "Отменена";
+                    var isArchived = root.currentGoal && root.currentGoal.isArchived;
+                    return [
+                        {
+                            label: "Редактировать",
+                            action: "edit",
+                            icon: "qrc:/GoalTracker/svg/edit.svg"
+                        },
+                        {
+                            label: "Копировать цель",
+                            action: "copy",
+                            icon: "qrc:/GoalTracker/svg/copy.svg"
+                        },
+                        {
+                            label: isArchived ? "Вернуть из архива" : "В архив",
+                            action: "archive",
+                            icon: "qrc:/GoalTracker/svg/archive.svg"
+                        },
+                        {
+                            label: isCancelled ? "Возобновить цель" : "Отменить цель",
+                            action: "cancelToggle",
+                            icon: "qrc:/GoalTracker/svg/warn.svg"
+                        },
+                        {
+                            label: "Удалить цель",
+                            action: "delete",
+                            icon: "qrc:/GoalTracker/svg/delete.svg",
+                            danger: true
                         }
+                    ];
+                }
 
-                        delegate: ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: Theme.px(4)
-
-                            Surface {
-                                visible: modelData.danger
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: Theme.px(1)
-                                radius: 0
-                                color: Theme.border
-                            }
-
-                            QQC.AbstractButton {
-                                id: menuItemBtn
-                                Layout.fillWidth: true
-                                implicitHeight: Theme.px(34)
-
-                                HoverHandler {
-                                    cursorShape: Qt.PointingHandCursor
-                                }
-
-                                background: Surface {
-                                    radius: Theme.px(6)
-                                    color: menuItemBtn.hovered ? (modelData.danger ? Qt.alpha(Theme.danger, 0.14) : Theme.accentSoft) : "transparent"
-                                }
-
-                                contentItem: RowLayout {
-                                    spacing: Theme.px(8)
-
-                                    AppIcon {
-                                        Layout.leftMargin: Theme.px(8)
-                                        source: modelData.icon
-                                        size: Theme.px(14)
-                                        color: modelData.danger ? Theme.dangerText : Theme.fontColor
-                                    }
-
-                                    Label {
-                                        Layout.fillWidth: true
-                                        Layout.rightMargin: Theme.px(8)
-                                        text: modelData.label
-                                        font.pixelSize: Theme.px(13)
-                                        font.weight: 500
-                                        color: modelData.danger ? Theme.dangerText : Theme.fontColor
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                }
-
-                                onClicked: {
-                                    actionsMenu.close();
-                                    if (!root.currentGoal)
-                                        return;
-                                    if (modelData.action === "edit") {
-                                        root.enterEditMode();
-                                    } else if (modelData.action === "copy") {
-                                        root.goalModel.duplicateGoal(root.currentGoal.id);
-                                        Theme.showToast("Создана копия цели в общем списке.", "info");
-                                    } else if (modelData.action === "archive") {
-                                        var wasArchived = root.currentGoal.isArchived;
-                                        root.goalModel.toggleArchive(root.currentGoal.id, !wasArchived);
-                                        Theme.showToast(wasArchived ? "Цель возвращена из архива." : "Цель перенесена в архив.", "info");
-                                    } else if (modelData.action === "cancelToggle") {
-                                        var nextStatus = "Отменена";
-                                        if (root.currentGoal.status === "Отменена") {
-                                            var tasks = root.taskList;
-                                            if (tasks.length === 0) {
-                                                nextStatus = "Создана";
-                                            } else {
-                                                var allDone = tasks.every(function (t) {
-                                                    return Boolean(t.isCompleted);
-                                                });
-                                                nextStatus = allDone ? "Завершена" : "Активна";
-                                            }
-                                        }
-                                        root.goalModel.editGoal(root.currentGoal.id, root.currentGoal.title, root.currentGoal.desc, root.currentGoal.deadline, nextStatus, root.currentGoal.startDate);
-                                        Theme.showToast(nextStatus === "Отменена" ? "Цель отменена." : "Цель возобновлена.", "info");
-                                    } else if (modelData.action === "delete") {
-                                        deleteGoalDialog.open();
-                                    }
-                                }
+                onTriggered: function (itemData) {
+                    if (!root.currentGoal)
+                        return;
+                    if (itemData.action === "edit") {
+                        root.enterEditMode();
+                    } else if (itemData.action === "copy") {
+                        root.goalModel.duplicateGoal(root.currentGoal.id);
+                        Theme.showToast("Создана копия цели в общем списке.", "info");
+                    } else if (itemData.action === "archive") {
+                        var wasArchived = root.currentGoal.isArchived;
+                        root.goalModel.toggleArchive(root.currentGoal.id, !wasArchived);
+                        Theme.showToast(wasArchived ? "Цель возвращена из архива." : "Цель перенесена в архив.", "info");
+                    } else if (itemData.action === "cancelToggle") {
+                        var nextStatus = "Отменена";
+                        if (root.currentGoal.status === "Отменена") {
+                            var tasks = root.taskList;
+                            if (tasks.length === 0) {
+                                nextStatus = "Создана";
+                            } else {
+                                var allDone = tasks.every(function (t) {
+                                    return Boolean(t.isCompleted);
+                                });
+                                nextStatus = allDone ? "Завершена" : "Активна";
                             }
                         }
+                        root.goalModel.editGoal(root.currentGoal.id, root.currentGoal.title, root.currentGoal.desc, root.currentGoal.deadline, nextStatus, root.currentGoal.startDate);
+                        Theme.showToast(nextStatus === "Отменена" ? "Цель отменена." : "Цель возобновлена.", "info");
+                    } else if (itemData.action === "delete") {
+                        deleteGoalDialog.open();
                     }
                 }
             }

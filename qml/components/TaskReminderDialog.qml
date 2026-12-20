@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls as QQC
 import QtQuick.Layouts
 import GoalTracker
 
@@ -209,105 +208,39 @@ Dialog {
                 text: "Перенести ▾"
                 onClicked: postponeMenu.open()
 
-                QQC.Popup {
+                ActionMenu {
                     id: postponeMenu
                     x: 0
-                    y: parent.height + Theme.px(4)
                     width: parent.width
-                    padding: Theme.px(4)
+                    anchorHeight: postponeBtn.height
 
-                    background: Surface {
-                        radius: Theme.px(10)
-                        color: Theme.elevated
-                        border.width: Theme.px(1)
-                        border.color: Theme.border
-                    }
-
-                    enter: Transition {
-                        NumberAnimation {
-                            property: "opacity"
-                            from: 0.0
-                            to: 1.0
-                            duration: 140
-                            easing.type: Easing.OutCubic
+                    items: [
+                        {
+                            label: "+ 1 час",
+                            minutes: 60
+                        },
+                        {
+                            label: "+ 3 часа",
+                            minutes: 180
+                        },
+                        {
+                            label: "+ 1 день",
+                            minutes: 1440
+                        },
+                        {
+                            label: "+ 3 дня",
+                            minutes: 4320
                         }
-                        NumberAnimation {
-                            property: "y"
-                            from: postponeBtn.height - Theme.px(4)
-                            to: postponeBtn.height + Theme.px(4)
-                            duration: 150
-                            easing.type: Easing.OutCubic
-                        }
-                    }
+                    ]
 
-                    exit: Transition {
-                        NumberAnimation {
-                            property: "opacity"
-                            from: 1.0
-                            to: 0.0
-                            duration: 110
-                            easing.type: Easing.InCubic
-                        }
-                    }
-
-                    contentItem: ColumnLayout {
-                        spacing: Theme.px(2)
-
-                        Repeater {
-                            model: [
-                                {
-                                    label: "+ 1 час",
-                                    minutes: 60
-                                },
-                                {
-                                    label: "+ 3 часа",
-                                    minutes: 180
-                                },
-                                {
-                                    label: "+ 1 день",
-                                    minutes: 1440
-                                },
-                                {
-                                    label: "+ 3 дня",
-                                    minutes: 4320
-                                }
-                            ]
-
-                            delegate: QQC.AbstractButton {
-                                id: optBtn
-                                Layout.fillWidth: true
-                                implicitHeight: Theme.px(32)
-
-                                HoverHandler {
-                                    cursorShape: Qt.PointingHandCursor
-                                }
-
-                                background: Surface {
-                                    radius: Theme.px(6)
-                                    color: optBtn.hovered ? Theme.accentSoft : "transparent"
-                                }
-
-                                contentItem: Label {
-                                    leftPadding: Theme.px(10)
-                                    rightPadding: Theme.px(10)
-                                    text: modelData.label
-                                    font.pixelSize: Theme.px(13)
-                                    font.weight: 500
-                                    verticalAlignment: Text.AlignVCenter
-                                }
-
-                                onClicked: {
-                                    postponeMenu.close();
-                                    let tId = root.taskId;
-                                    let newStr = ReminderManager.postponeTask(tId, modelData.minutes);
-                                    if (newStr !== "") {
-                                        root.close();
-                                        Theme.showToast("Срок перенесён на " + Theme.formatDate(newStr), "info");
-                                    } else {
-                                        Theme.showToast("Нельзя сдвинуть так далеко: мешает следующий этап или дедлайн цели.", "warning");
-                                    }
-                                }
-                            }
+                    onTriggered: function (itemData) {
+                        let tId = root.taskId;
+                        let newStr = ReminderManager.postponeTask(tId, itemData.minutes);
+                        if (newStr !== "") {
+                            root.close();
+                            Theme.showToast("Срок перенесён на " + Theme.formatDate(newStr), "info");
+                        } else {
+                            Theme.showToast("Нельзя сдвинуть так далеко: мешает следующий этап или дедлайн цели.", "warning");
                         }
                     }
                 }
