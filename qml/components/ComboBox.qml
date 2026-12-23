@@ -32,13 +32,21 @@ QQC.ComboBox {
         }
     }
 
-    indicator: Label {
+    indicator: AppIcon {
         anchors.right: parent.right
         anchors.rightMargin: Theme.px(12)
         anchors.verticalCenter: parent.verticalCenter
-        text: "▾"
-        font.pixelSize: Theme.px(14)
-        color: Theme.textSecondary
+        source: "qrc:/GoalTracker/svg/chevron-down.svg"
+        size: Theme.px(14)
+        color: root.popup.visible ? Theme.accent : Theme.textSecondary
+        rotation: root.popup.visible ? 180 : 0
+
+        Behavior on rotation {
+            NumberAnimation {
+                duration: 160
+                easing.type: Easing.OutCubic
+            }
+        }
     }
 
     contentItem: Label {

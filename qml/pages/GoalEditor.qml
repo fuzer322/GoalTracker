@@ -147,9 +147,10 @@ AppPage {
 
     function startNewGoal() {
         root.cancelTaskEdit();
-        var nextYear = new Date().getFullYear() + 1;
-        var defaultStart = Theme.formatDate(new Date(), true);
-        var defaultEnd = nextYear + ".12.31 23:59";
+        var now = new Date();
+        var nextWeek = new Date(now.getTime() + 7 * 24 * 3600 * 1000);
+        var defaultStart = Theme.formatDate(now, true);
+        var defaultEnd = Theme.formatDate(nextWeek, true);
 
         root.currentGoal = {
             id: -1,
@@ -279,15 +280,60 @@ AppPage {
     }
 
     function computeStrictHourBounds(leftMs, rightMs) {
-        var hourMs = 3600 * 1000;
-        var minT = (Math.floor(leftMs / hourMs) + 1) * hourMs;
-        var maxT = (Math.ceil(rightMs / hourMs) - 1) * hourMs;
+        var stepMs = 5 * 60 * 1000;
+        var minT = (Math.floor(leftMs / stepMs) + 1) * stepMs;
+        var maxT = (Math.ceil(rightMs / stepMs) - 1) * stepMs;
         if (minT > maxT)
             return null;
         return {
             min: minT,
             max: maxT
         };
+    }
+
+    readonly property var dayTicksModel: {
+        var minMs = root.taskMinTimestamp;
+        var maxMs = root.taskMaxTimestamp;
+        var span = maxMs - minMs;
+        if (span <= 0)
+            return [];
+
+        var dayMs = 24 * 3600 * 1000;
+        var totalDays = Math.ceil(span / dayMs);
+        if (totalDays > 45)
+            return [];
+
+        var majorStepDays = totalDays <= 8 ? 1 : (totalDays <= 16 ? 2 : 5);
+        var minorStepMs = totalDays <= 8 ? (12 * 3600 * 1000) : dayMs;
+
+        var startDt = new Date(minMs);
+        var baseMidnight = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate(), 0, 0, 0, 0).getTime();
+
+        var ticks = [];
+        for (var t = baseMidnight + minorStepMs; t < maxMs; t += minorStepMs) {
+            if (t <= minMs)
+                continue;
+            var ratio = (t - minMs) / span;
+            if (ratio < 0.04 || ratio > 0.96)
+                continue;
+
+            var d = new Date(t);
+            var isMidnight = (d.getHours() === 0 && d.getMinutes() === 0);
+            var daysFromStart = Math.round((t - baseMidnight) / dayMs);
+            var isMajor = isMidnight && (daysFromStart % majorStepDays === 0);
+
+            if (isMajor && (ratio < 0.06 || ratio > 0.94))
+                isMajor = false;
+
+            var dd = String(d.getDate()).padStart(2, "0");
+            var mm = String(d.getMonth() + 1).padStart(2, "0");
+            ticks.push({
+                ratio: ratio,
+                major: isMajor,
+                label: isMajor ? (dd + "." + mm) : ""
+            });
+        }
+        return ticks;
     }
 
     function getGoalBoundaryMs() {
@@ -1079,9 +1125,12 @@ AppPage {
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: Theme.px(6)
+                    spacing: Theme.px(8)
+
                     RowLayout {
                         Layout.fillWidth: true
+                        spacing: Theme.px(10)
+
                         Label {
                             text: "Срок выполнения:"
                             font.pixelSize: Theme.px(12)
@@ -1089,31 +1138,145 @@ AppPage {
                             color: Theme.textSecondary
                             Layout.fillWidth: true
                         }
-                        Label {
-                            text: Theme.formatDate(new Date(root.taskDraftTimestamp))
+
+                        DateTimeField {
+                            id: taskDeadlineInput
+                            implicitWidth: Theme.px(155)
+                            implicitHeight: Theme.px(36)
                             font.pixelSize: Theme.px(13)
                             font.weight: Font.Bold
-                            color: Theme.accent
+                            allowEmpty: false
+
+                            readonly property bool outOfBounds: {
+                                if (!parsedDate)
+                                    return false;
+                                var ms = parsedDate.getTime();
+                                return ms < root.taskMinTimestamp || ms > root.taskMaxTimestamp;
+                            }
+
+                            hasError: !isValid || outOfBounds
+
+                            Component.onCompleted: text = Theme.formatDate(new Date(root.taskDraftTimestamp))
+
+                            Connections {
+                                target: root
+                                function onTaskDraftTimestampChanged() {
+                                    if (!taskDeadlineInput.activeFocus) {
+                                        var formatted = Theme.formatDate(new Date(root.taskDraftTimestamp));
+                                        if (taskDeadlineInput.text !== formatted) {
+                                            taskDeadlineInput.text = formatted;
+                                        }
+                                    }
+                                }
+                            }
+
+                            onTextEdited: {
+                                if (parsedDate && !outOfBounds) {
+                                    var stepMs = 5 * 60 * 1000;
+                                    var snapped = Math.round(parsedDate.getTime() / stepMs) * stepMs;
+                                    root.taskDraftTimestamp = Math.max(root.taskMinTimestamp, Math.min(root.taskMaxTimestamp, snapped));
+                                }
+                            }
+
+                            onEditingFinished: {
+                                if (parsedDate && !outOfBounds) {
+                                    text = Theme.formatDate(new Date(root.taskDraftTimestamp));
+                                }
+                            }
                         }
                     }
-                    Slider {
+
+                    Item {
                         Layout.fillWidth: true
-                        from: root.taskMinTimestamp
-                        to: root.taskMaxTimestamp
-                        stepSize: 3600 * 1000
-                        snapMode: Slider.SnapAlways
-                        enabled: root.taskMaxTimestamp > root.taskMinTimestamp
-                        value: root.taskDraftTimestamp
-                        onMoved: root.taskDraftTimestamp = value
+                        implicitHeight: Theme.px(26)
+
+                        Slider {
+                            id: taskDeadlineSlider
+                            anchors.fill: parent
+                            from: root.taskMinTimestamp
+                            to: root.taskMaxTimestamp
+                            stepSize: 5 * 60 * 1000
+                            snapMode: Slider.SnapAlways
+                            enabled: root.taskMaxTimestamp > root.taskMinTimestamp
+                            value: root.taskDraftTimestamp
+                            onMoved: {
+                                root.taskDraftTimestamp = value;
+                                taskDeadlineInput.text = Theme.formatDate(new Date(value));
+                            }
+                        }
+
+                        Repeater {
+                            model: root.dayTicksModel
+
+                            delegate: Rectangle {
+                                readonly property real trackStart: taskDeadlineSlider.leftPadding
+                                readonly property real trackSpan: taskDeadlineSlider.availableWidth
+                                x: trackStart + trackSpan * modelData.ratio - width / 2
+                                anchors.verticalCenter: taskDeadlineSlider.verticalCenter
+                                width: modelData.major ? Theme.px(3) : Theme.px(2)
+                                height: modelData.major ? Theme.px(11) : Theme.px(7)
+                                radius: width / 2
+                                color: Theme.surface
+                                border.width: 1
+                                border.color: modelData.ratio <= taskDeadlineSlider.visualPosition ? Theme.accent : Theme.border
+                            }
+                        }
                     }
+
+                    Item {
+                        visible: root.dayTicksModel.length > 0
+                        Layout.fillWidth: true
+                        Layout.topMargin: -Theme.px(4)
+                        implicitHeight: Theme.px(16)
+
+                        Repeater {
+                            model: root.dayTicksModel
+
+                            delegate: Item {
+                                visible: modelData.major
+                                readonly property real trackStart: taskDeadlineSlider.leftPadding
+                                readonly property real trackSpan: taskDeadlineSlider.availableWidth
+                                x: trackStart + trackSpan * modelData.ratio - width / 2
+                                width: tickLbl.implicitWidth + Theme.px(8)
+                                height: parent.height
+
+                                HoverHandler {
+                                    id: tickHover
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+
+                                TapHandler {
+                                    onTapped: {
+                                        var targetMs = root.taskMinTimestamp + (root.taskMaxTimestamp - root.taskMinTimestamp) * modelData.ratio;
+                                        var stepMs = 5 * 60 * 1000;
+                                        var snapped = Math.round(targetMs / stepMs) * stepMs;
+                                        root.taskDraftTimestamp = Math.max(root.taskMinTimestamp, Math.min(root.taskMaxTimestamp, snapped));
+                                        taskDeadlineInput.text = Theme.formatDate(new Date(root.taskDraftTimestamp));
+                                    }
+                                }
+
+                                Label {
+                                    id: tickLbl
+                                    anchors.centerIn: parent
+                                    text: modelData.label
+                                    font.pixelSize: Theme.px(10)
+                                    font.weight: tickHover.hovered ? Font.Bold : Font.Medium
+                                    color: tickHover.hovered ? Theme.accent : Theme.textSecondary
+                                }
+                            }
+                        }
+                    }
+
                     RowLayout {
                         Layout.fillWidth: true
+
                         Label {
                             text: Theme.formatDate(new Date(root.taskMinTimestamp))
                             font.pixelSize: Theme.px(11)
                             color: Theme.textSecondary
                             Layout.fillWidth: true
                         }
+
                         Label {
                             text: Theme.formatDate(new Date(root.taskMaxTimestamp))
                             font.pixelSize: Theme.px(11)
@@ -1121,6 +1284,7 @@ AppPage {
                         }
                     }
                 }
+
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: Theme.px(4)
@@ -1184,7 +1348,7 @@ AppPage {
                     }
                     But {
                         primary: true
-                        enabled: root.taskDraftTitle.trim().length > 0
+                        enabled: root.taskDraftTitle.trim().length > 0 && !taskDeadlineInput.hasError
                         text: root.creatingTask ? "Добавить" : "Готово"
                         onClicked: root.saveTaskDraft()
                     }

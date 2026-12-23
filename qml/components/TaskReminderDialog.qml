@@ -205,8 +205,33 @@ Dialog {
                 id: postponeBtn
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                text: "Перенести ▾"
                 onClicked: postponeMenu.open()
+
+                RowLayout {
+                    anchors.centerIn: parent
+                    spacing: Theme.px(6)
+
+                    Label {
+                        text: "Перенести"
+                        font.pixelSize: Theme.px(14)
+                        font.weight: 500
+                        color: Theme.fontColor
+                    }
+
+                    AppIcon {
+                        source: "qrc:/GoalTracker/svg/chevron-down.svg"
+                        size: Theme.px(14)
+                        color: Theme.textSecondary
+                        rotation: postponeMenu.visible ? 180 : 0
+
+                        Behavior on rotation {
+                            NumberAnimation {
+                                duration: 160
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                    }
+                }
 
                 ActionMenu {
                     id: postponeMenu

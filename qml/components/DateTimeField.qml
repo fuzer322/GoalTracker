@@ -59,20 +59,37 @@ TextField {
     }
 
     onTextEdited: {
+        var oldCursor = cursorPosition;
+        var digitsBeforeCursor = text.slice(0, oldCursor).replace(/\D/g, "").length;
+
         var digits = text.replace(/\D/g, "").slice(0, 12);
         var out = "";
+        var newCursor = 0;
+        var seenDigits = 0;
+
         for (var i = 0; i < digits.length; i++) {
-            if (i === 2 || i === 4)
+            if (i === 2 || i === 4) {
                 out += ".";
-            else if (i === 8)
+                if (seenDigits < digitsBeforeCursor)
+                    newCursor++;
+            } else if (i === 8) {
                 out += " ";
-            else if (i === 10)
+                if (seenDigits < digitsBeforeCursor)
+                    newCursor++;
+            } else if (i === 10) {
                 out += ":";
+                if (seenDigits < digitsBeforeCursor)
+                    newCursor++;
+            }
             out += digits[i];
+            seenDigits++;
+            if (seenDigits <= digitsBeforeCursor)
+                newCursor++;
         }
+
         if (text !== out) {
             text = out;
-            cursorPosition = out.length;
         }
+        cursorPosition = Math.min(out.length, newCursor);
     }
 }

@@ -340,7 +340,7 @@ int DatabaseManager::copyTask(int taskId) {
 
     if (!rightDt.isValid()) return -1;
 
-    qint64 hourSec = 3600;
+    qint64 hourSec = 300;
     qint64 leftSec = leftDt.toSecsSinceEpoch();
     qint64 rightSec = rightDt.toSecsSinceEpoch();
 
@@ -500,221 +500,148 @@ void DatabaseManager::seedDemoData() {
         query.exec("DELETE FROM tasks");
         query.exec("DELETE FROM goals");
 
+        QDateTime now = QDateTime::currentDateTime();
+        QDate today = now.date();
+
+        auto fmt = [](const QDateTime& dt) { return dt.toString("yyyy.MM.dd HH:mm"); };
+        auto atDay = [&today](int daysOffset, int hour, int minute = 0) {
+            return QDateTime(today.addDays(daysOffset), QTime(hour, minute)).toString("yyyy.MM.dd HH:mm");
+        };
+
+        auto insertGoal = [&](const QString& title, const QString& desc, const QString& startStr, const QString& endStr,
+                              const QString& status, bool archived) -> int {
+            query.prepare(
+                "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) "
+                "VALUES (?, ?, ?, ?, ?, ?)");
+            query.addBindValue(title);
+            query.addBindValue(desc);
+            query.addBindValue(startStr);
+            query.addBindValue(endStr);
+            query.addBindValue(status);
+            query.addBindValue(archived ? 1 : 0);
+            query.exec();
+            return query.lastInsertId().toInt();
+        };
+
+        auto insertTask = [&](int goalId, const QString& title, const QString& desc, const QString& deadlineStr,
+                              bool done) {
+            query.prepare(
+                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) "
+                "VALUES (?, ?, ?, ?, ?, ?)");
+            query.addBindValue(goalId);
+            query.addBindValue(title);
+            query.addBindValue(desc);
+            query.addBindValue(deadlineStr);
+            query.addBindValue(done ? 1 : 0);
+            query.addBindValue(done ? 1 : 0);
+            query.exec();
+        };
+
         int id = -1;
 
-        // 1. Завершена (4/4 -> 100%, критерий ТЗ: >= 3 выполненных задач)
-        query.exec(
-            "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) VALUES ('Подтянуть математику "
-            "к "
-            "пробнику', 'Разобрать сложные задания первой и второй части и прорешать варианты.', '2026.11.15 10:00', "
-            "'2026.12.18 20:00', 'Завершена', 0)");
-        id = query.lastInsertId().toInt();
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Повторить "
-                "формулы тригонометрии', 'Выписать основные тождества и решить 15 примеров', '2026.11.22 18:00', 1, 1)")
-                .arg(id));
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Разобрать "
-                "задачи "
-                "по стереометрии', 'Потренироваться строить сечения в пирамиде и призме', '2026.12.01 19:00', 1, 1)")
-                .arg(id));
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Решить два "
-                "полных пробных варианта', 'Засечь время как на настоящем экзамене', '2026.12.10 20:00', 1, 1)")
-                .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Сделать "
-                    "работу над ошибками', 'Разобрать с учителем номера, где были недочёты', '2026.12.17 19:00', 1, 1)")
-                .arg(id));
+        qint64 step5Min = 5 * 60;
+        qint64 targetEpoch = ((now.toSecsSinceEpoch() + 35 * 60 + step5Min - 1) / step5Min) * step5Min;
+        QDateTime soonTaskDt = QDateTime::fromSecsSinceEpoch(targetEpoch);
 
-        // 2. Активна, прогресс до 20% (1/6 -> 17%, критерий ТЗ: >= 4 задач, до 20%)
-        query.exec(
-            "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) VALUES ('Выучить 200 новых "
-            "слов по "
-            "испанскому', 'Учить понемногу каждую неделю, чтобы свободнее читать тексты и понимать речь.', '2026.12.15 "
-            "10:00', '2027.03.15 21:00', 'Активна', 0)");
-        id = query.lastInsertId().toInt();
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Составить "
-                    "список "
-                    "слов по темам', 'Выписать лексику про учёбу, путешествия и технологии', '2026.12.19 18:00', 1, 1)")
-                .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Выучить "
-                    "первые 40 слов', 'Повторять карточки по 15 минут перед сном', '2026.12.30 20:00', 0, 0)")
-                .arg(id));
-        query.exec(QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, "
-                           "'Выучить ещё 40 слов и составить с ними фразы', 'Придумать по одному предложению на каждое "
-                           "слово', '2027.01.18 20:00', 0, 0)")
-                       .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Пройти "
-                    "мини-тест "
-                    "на половину списка', 'Проверить себя без подглядывания в тетрадь', '2027.02.05 19:00', 0, 0)")
-                .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Выучить "
-                    "оставшиеся слова', 'Закрепить сложные глаголы и прилагательные', '2027.02.28 20:00', 0, 0)")
-                .arg(id));
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Повторить все "
-                "200 слов целиком', 'Итоговая проверка по всем карточкам', '2027.03.14 20:00', 0, 0)")
-                .arg(id));
+        id = insertGoal("Сдать отчёт по лабораторной работе",
+                        "Проверить расчёты, оформить графики и отправить файл преподавателю до дедлайна.",
+                        fmt(now.addSecs(-3 * 3600)), fmt(soonTaskDt.addDays(2)), "Активна", false);
+        insertTask(id, "Свести экспериментальные данные в таблицу", "Проверить единицы измерения и погрешности",
+                   fmt(now.addSecs(-3600)), true);
+        insertTask(id, "Отправить готовый отчёт на проверку", "Загрузить PDF в учебный портал", fmt(soonTaskDt), false);
+        insertTask(id, "Подготовить устные ответы на контрольные вопросы", "Повторить теорию по методичке",
+                   fmt(soonTaskDt.addDays(1)), false);
 
-        // 3. Активна, прогресс 50% (3/6 -> 50%, критерий ТЗ: >= 5 этапов, 50% + индикация скорого дедлайна этапа)
-        query.exec(
-            "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) VALUES ('Подготовить проект по "
-            "физике к защите', 'Собрать установку, провести замеры и сделать понятную презентацию для комиссии.', "
-            "'2026.12.01 10:00', '2027.01.15 18:00', 'Активна', 0)");
-        id = query.lastInsertId().toInt();
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Выбрать тему "
-                "и утвердить план с учителем', 'Определиться с опытом и списком приборов', '2026.12.05 16:00', 1, 1)")
-                .arg(id));
-        query.exec(QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, "
-                           "'Собрать экспериментальную установку', 'Проверить работу датчиков и сделать фото сборки', "
-                           "'2026.12.12 18:00', 1, 1)")
-                       .arg(id));
-        query.exec(QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, "
-                           "'Провести серию "
-                           "измерений и записать таблицу', 'Сделать по 5 замеров для точности расчётов', '2026.12.18 "
-                           "19:00', 1, 1)")
-                       .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Оформить "
-                    "текстовую часть и графики', 'Добавить выводы и сравнение с теорией', '2026.12.22 18:00', 0, 0)")
-                .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Сделать "
-                    "слайды "
-                    "презентации', 'Подготовить 8–10 наглядных слайдов без лишнего текста', '2027.01.05 19:00', 0, 0)")
-                .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, "
-                    "'Отрепетировать выступление на 7 минут', 'Проговорить речь по таймеру и подготовить ответы на "
-                    "вопросы', '2027.01.13 18:00', 0, 0)")
-                .arg(id));
+        id = insertGoal("Подтянуть математику к пробнику",
+                        "Разобрать сложные задания первой и второй части и прорешать варианты.", atDay(-35, 10),
+                        atDay(-2, 20), "Завершена", false);
+        insertTask(id, "Повторить формулы тригонометрии", "Выписать основные тождества и решить 15 примеров",
+                   atDay(-28, 18), true);
+        insertTask(id, "Разобрать задачи по стереометрии", "Потренироваться строить сечения в пирамиде и призме",
+                   atDay(-19, 19), true);
+        insertTask(id, "Решить два полных пробных варианта", "Засечь время как на настоящем экзамене", atDay(-10, 20),
+                   true);
+        insertTask(id, "Сделать работу над ошибками", "Разобрать с учителем номера, где были недочёты", atDay(-3, 19),
+                   true);
 
-        // 4. Активна, прогресс 80%–99% (4/5 -> 80%, критерий ТЗ: 80% - 99%)
-        query.exec(
-            "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) VALUES ('Навести порядок в "
-            "комнате "
-            "и на рабочем столе', 'Разобрать старые тетради, провода и подготовить удобное место для занятий.', "
-            "'2026.12.10 12:00', '2026.12.27 21:00', 'Активна', 0)");
-        id = query.lastInsertId().toInt();
-        query.exec(QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, "
-                           "'Разобрать бумаги и старые тетради за 10 класс', 'Оставить только нужные конспекты и "
-                           "справочники', '2026.12.13 18:00', 1, 1)")
-                       .arg(id));
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Спрятать и "
-                "подписать кабели за столом', 'Скрепить провода стяжками, чтобы не путались', '2026.12.16 19:00', 1, "
-                "1)")
-                .arg(id));
-        query.exec(QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, "
-                           "'Навести порядок "
-                           "на книжных полках', 'Расставить учебники и художественные книги по разделам', '2026.12.18 "
-                           "20:00', 1, 1)")
-                       .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Протереть "
-                    "пыль и "
-                    "почистить клавиатуру с монитором', 'Убрать всё лишнее со столешницы', '2026.12.19 21:00', 1, 1)")
-                .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Вынести "
-                    "коробки и ненужные вещи', 'Освободить место в шкафу перед Новым годом', '2026.12.25 19:00', 0, 0)")
-                .arg(id));
+        id = insertGoal("Выучить 200 новых слов по испанскому",
+                        "Учить понемногу каждую неделю, чтобы свободнее читать тексты и понимать речь.", atDay(-5, 10),
+                        atDay(85, 21), "Активна", false);
+        insertTask(id, "Составить список слов по темам", "Выписать лексику про учёбу, путешествия и технологии",
+                   atDay(-1, 18), true);
+        insertTask(id, "Выучить первые 40 слов", "Повторять карточки по 15 минут перед сном", atDay(10, 20), false);
+        insertTask(id, "Выучить ещё 40 слов и составить с ними фразы",
+                   "Придумать по одному предложению на каждое слово", atDay(29, 20), false);
+        insertTask(id, "Пройти мини-тест на половину списка", "Проверить себя без подглядывания в тетрадь",
+                   atDay(47, 19), false);
+        insertTask(id, "Выучить оставшиеся слова", "Закрепить сложные глаголы и прилагательные", atDay(70, 20), false);
+        insertTask(id, "Повторить все 200 слов целиком", "Итоговая проверка по всем карточкам", atDay(84, 20), false);
 
-        // 5. Отменена (критерий ТЗ: одна цель со статусом "Отменена")
-        query.exec(
-            "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) VALUES ('Научиться собирать "
-            "кубик "
-            "Рубика за минуту', 'Освоить базовый метод и ускорить сборку с помощью формул.', '2026.11.01 12:00', "
-            "'2026.12.05 20:00', 'Отменена', 0)");
-        id = query.lastInsertId().toInt();
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Смазать кубик "
-                "и настроить натяжение', 'Чтобы грани крутились плавно без заеданий', '2026.11.06 18:00', 1, 1)")
-                .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Выучить "
-                    "сборку первых двух слоёв', 'Отработать алгоритмы до автоматизма', '2026.11.18 19:00', 0, 0)")
-                .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Запомнить "
-                    "формулы верхнего слоя', 'Потренироваться на время с секундомером', '2026.12.02 18:00', 0, 0)")
-                .arg(id));
+        id = insertGoal("Подготовить проект по физике к защите",
+                        "Собрать установку, провести замеры и сделать понятную презентацию для комиссии.",
+                        atDay(-19, 10), atDay(26, 18), "Активна", false);
+        insertTask(id, "Выбрать тему и утвердить план с учителем", "Определиться с опытом и списком приборов",
+                   atDay(-15, 16), true);
+        insertTask(id, "Собрать экспериментальную установку", "Проверить работу датчиков и сделать фото сборки",
+                   atDay(-8, 18), true);
+        insertTask(id, "Провести серию измерений и записать таблицу", "Сделать по 5 замеров для точности расчётов",
+                   atDay(-2, 19), true);
+        insertTask(id, "Оформить текстовую часть и графики", "Добавить выводы и сравнение с теорией", atDay(2, 18),
+                   false);
+        insertTask(id, "Сделать слайды презентации", "Подготовить 8–10 наглядных слайдов без лишнего текста",
+                   atDay(16, 19), false);
+        insertTask(id, "Отрепетировать выступление на 7 минут",
+                   "Проговорить речь по таймеру и подготовить ответы на вопросы", atDay(24, 18), false);
 
-        // 6. Активна, отстающая по графику (1/5 -> 20%, большая часть времени с 10 ноября уже прошла)
-        query.exec(
-            "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) VALUES ('Прочитать "
-            "«Преступление и "
-            "наказание» по программе', 'Дочитать роман до конца четверти и выписать цитаты для сочинения.', "
-            "'2026.11.10 "
-            "10:00', '2026.12.28 21:00', 'Активна', 0)");
-        id = query.lastInsertId().toInt();
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Прочитать "
-                    "первую и вторую части', 'Познакомиться с завязкой и основными героями', '2026.11.25 20:00', 1, 1)")
-                .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Прочитать "
-                    "третью часть романа', 'Отметить ключевые споры и диалоги', '2026.12.23 20:00', 0, 0)")
-                .arg(id));
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Прочитать "
-                "четвёртую и пятую части', 'Записать краткий пересказ событий по главам', '2026.12.25 20:00', 0, 0)")
-                .arg(id));
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Дочитать "
-                    "шестую часть и эпилог', 'Завершить чтение полного текста книги', '2026.12.27 19:00', 0, 0)")
-                .arg(id));
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Выписать 10 "
-                "цитат "
-                "для итогового сочинения', 'Сгруппировать цитаты по темам выбора и совести', '2026.12.28 18:00', 0, 0)")
-                .arg(id));
+        id = insertGoal("Навести порядок в комнате и на рабочем столе",
+                        "Разобрать старые тетради, провода и подготовить удобное место для занятий.", atDay(-10, 12),
+                        atDay(7, 21), "Активна", false);
+        insertTask(id, "Разобрать бумаги и старые тетради за 10 класс",
+                   "Оставить только нужные конспекты и справочники", atDay(-7, 18), true);
+        insertTask(id, "Спрятать и подписать кабели за столом", "Скрепить провода стяжками, чтобы не путались",
+                   atDay(-4, 19), true);
+        insertTask(id, "Навести порядок на книжных полках", "Расставить учебники и художественные книги по разделам",
+                   atDay(-2, 20), true);
+        insertTask(id, "Протереть пыль и почистить клавиатуру с монитором", "Убрать всё лишнее со столешницы",
+                   atDay(-1, 21), true);
+        insertTask(id, "Вынести коробки и ненужные вещи", "Освободить место в шкафу перед выходными", atDay(5, 19),
+                   false);
 
-        // 7. Создана (без задач)
-        query.exec(
-            "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) VALUES ('Накопить на новые "
-            "беспроводные наушники', 'Откладывать с карманных денег и подработки до конца весны.', '2026.12.20 00:00', "
-            "'2027.05.01 20:00', 'Создана', 0)");
+        id = insertGoal("Научиться собирать кубик Рубика за минуту",
+                        "Освоить базовый метод и ускорить сборку с помощью формул.", atDay(-49, 12), atDay(-15, 20),
+                        "Отменена", false);
+        insertTask(id, "Смазать кубик и настроить натяжение", "Чтобы грани крутились плавно без заеданий",
+                   atDay(-44, 18), true);
+        insertTask(id, "Выучить сборку первых двух слоёв", "Отработать алгоритмы до автоматизма", atDay(-32, 19),
+                   false);
+        insertTask(id, "Запомнить формулы верхнего слоя", "Потренироваться на время с секундомером", atDay(-18, 18),
+                   false);
 
-        // 8. В архиве
-        query.exec(
-            "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) VALUES ('Сдать нормативы ГТО "
-            "по "
-            "бегу и подтягиваниям', 'Подготовиться к школьному дню здоровья и сдать на золотой знак.', '2026.09.15 "
-            "10:00', "
-            "'2026.10.20 18:00', 'Завершена', 1)");
-        id = query.lastInsertId().toInt();
-        query.exec(
-            QString("INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Проверить "
-                    "текущие "
-                    "результаты на стадионе', 'Засечь время на 100 метров и 2 километра', '2026.09.25 17:00', 1, 1)")
-                .arg(id));
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Тренироваться "
-                "на "
-                "турнике 3 раза в неделю', 'Довести количество подтягиваний до норматива', '2026.10.10 18:00', 1, 1)")
-                .arg(id));
-        query.exec(
-            QString(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) VALUES (%1, 'Пройти "
-                "официальную сдачу нормативов', 'Сдать бег, подтягивания и наклон вперёд', '2026.10.18 15:00', 1, 1)")
-                .arg(id));
+        id = insertGoal("Прочитать «Преступление и наказание» по программе",
+                        "Дочитать роман до конца четверти и выписать цитаты для сочинения.", atDay(-40, 10),
+                        atDay(8, 21), "Активна", false);
+        insertTask(id, "Прочитать первую и вторую части", "Познакомиться с завязкой и основными героями",
+                   atDay(-25, 20), true);
+        insertTask(id, "Прочитать третью часть романа", "Отметить ключевые споры и диалоги", atDay(3, 20), false);
+        insertTask(id, "Прочитать четвёртую и пятую части", "Записать краткий пересказ событий по главам", atDay(5, 20),
+                   false);
+        insertTask(id, "Дочитать шестую часть и эпилог", "Завершить чтение полного текста книги", atDay(7, 19), false);
+        insertTask(id, "Выписать 10 цитат для итогового сочинения", "Сгруппировать цитаты по темам выбора и совести",
+                   atDay(8, 18), false);
+
+        insertGoal("Накопить на новые беспроводные наушники",
+                   "Откладывать с карманных денег и подработки до конца сезона.", atDay(0, 0), atDay(130, 20),
+                   "Создана", false);
+
+        id = insertGoal("Сдать нормативы ГТО по бегу и подтягиваниям",
+                        "Подготовиться к школьному дню здоровья и сдать на золотой знак.", atDay(-95, 10),
+                        atDay(-60, 18), "Завершена", true);
+        insertTask(id, "Проверить текущие результаты на стадионе", "Засечь время на 100 метров и 2 километра",
+                   atDay(-85, 17), true);
+        insertTask(id, "Тренироваться на турнике 3 раза в неделю", "Довести количество подтягиваний до норматива",
+                   atDay(-70, 18), true);
+        insertTask(id, "Пройти официальную сдачу нормативов", "Сдать бег, подтягивания и наклон вперёд", atDay(-62, 15),
+                   true);
     }
     m_db.commit();
 
