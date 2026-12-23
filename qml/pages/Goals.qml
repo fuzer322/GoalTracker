@@ -20,6 +20,13 @@ Item {
 
     property var groupedSections: []
 
+    function openGoalAtTask(goalId, taskId) {
+        root.openEditor(goalId);
+        if (taskId > 0) {
+            goalEditor.navigateToTask(taskId, false);
+        }
+    }
+
     function openEditor(goalId) {
         root.selectedGoalId = goalId;
         root.editorOpen = true;

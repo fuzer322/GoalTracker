@@ -31,7 +31,7 @@ AppPage {
     }
 
     property var goalModel
-    signal openGoalRequested(int goalId)
+    signal openGoalRequested(int goalId, int taskId)
 
     property int selectedGoalFilterId: -1
     property int sortMode: 0
@@ -64,8 +64,8 @@ AppPage {
         var progressSum = 0;
 
         var now = new Date();
-        var pastLimit = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-        var weekLimit = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+        var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+        var weekEnd = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() + 7, 0, 0, 0, 0);
 
         var bestNearest = null;
         var weekTotal = 0;
@@ -101,6 +101,7 @@ AppPage {
             if (gDate && (!bestNearest || gDate < bestNearest.date)) {
                 bestNearest = {
                     goalId: g.id,
+                    taskId: -1,
                     title: g.title,
                     sub: "Цель",
                     date: gDate,
@@ -116,6 +117,7 @@ AppPage {
                 if (!t.isCompleted && (!bestNearest || tDate < bestNearest.date)) {
                     bestNearest = {
                         goalId: g.id,
+                        taskId: t.id,
                         title: t.title,
                         sub: g.title,
                         date: tDate,
@@ -123,7 +125,7 @@ AppPage {
                     };
                 }
 
-                if (tDate >= pastLimit && tDate <= weekLimit) {
+                if (tDate >= todayStart && tDate < weekEnd) {
                     weekTotal++;
                     if (t.isCompleted)
                         weekDone++;
@@ -247,7 +249,7 @@ AppPage {
 
             onClicked: {
                 if (root.nearestItem)
-                    root.openGoalRequested(root.nearestItem.goalId);
+                    root.openGoalRequested(root.nearestItem.goalId, root.nearestItem.taskId || -1);
             }
 
             readonly property int daysLeft: root.nearestItem ? Math.ceil((root.nearestItem.date - new Date()) / (1000 * 60 * 60 * 24)) : 0
@@ -398,7 +400,7 @@ AppPage {
                 Layout.preferredWidth: 1
                 goalData: modelData
                 compactTasks: root.selectedGoalFilterId === -1
-                onClicked: root.openGoalRequested(modelData.id)
+                onClicked: root.openGoalRequested(modelData.id, -1)
             }
         }
     }

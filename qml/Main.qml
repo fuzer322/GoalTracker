@@ -38,7 +38,7 @@ ApplicationWindow {
     onHeightChanged: saveWindowTimer.restart()
 
     minimumWidth: sideBar.minExpandedWidth + Theme.px(800)
-    minimumHeight: sideBar.implicitHeight + Theme.px(24)
+    minimumHeight: Math.max(sideBar.implicitHeight + Theme.px(24), Theme.px(600))
 
     GoalModel {
         id: sharedGoalModel
@@ -195,18 +195,73 @@ ApplicationWindow {
                         }
                     }
 
-                    onOpenGoalRequested: function (goalId) {
+                    onOpenGoalRequested: function (goalId, taskId) {
                         pageStack.currentIndex = 2;
-                        goalsPage.openEditor(goalId);
+                        goalsPage.openGoalAtTask(goalId, taskId);
                     }
                 }
 
-                Calendar {
+                Item {
+                    id: calendarStack
+                    clip: true
+
+                    property bool weekMode: false
+
                     opacity: pageStack.currentIndex === 1 ? 1 : 0
                     Behavior on opacity {
                         NumberAnimation {
                             duration: 200
                             easing.type: Easing.OutCubic
+                        }
+                    }
+
+                    Calendar {
+                        id: monthCalendarPage
+                        anchors.fill: parent
+                        goalModel: sharedGoalModel
+
+                        opacity: calendarStack.weekMode ? 0 : 1
+                        visible: opacity > 0
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: 200
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+
+                        onSwitchToWeek: {
+                            weekCalendarPage.resetToToday();
+                            calendarStack.weekMode = true;
+                        }
+
+                        onOpenGoalRequested: function (goalId, taskId) {
+                            pageStack.currentIndex = 2;
+                            goalsPage.openGoalAtTask(goalId, taskId);
+                        }
+                    }
+
+                    WeekCalendar {
+                        id: weekCalendarPage
+                        anchors.fill: parent
+                        calendarData: monthCalendarPage
+
+                        opacity: calendarStack.weekMode ? 1 : 0
+                        visible: opacity > 0
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: 200
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+
+                        onSwitchToMonth: {
+                            monthCalendarPage.resetZoom();
+                            calendarStack.weekMode = false;
+                        }
+
+                        onTaskClicked: function (goalId, taskId) {
+                            pageStack.currentIndex = 2;
+                            goalsPage.openGoalAtTask(goalId, taskId);
                         }
                     }
                 }

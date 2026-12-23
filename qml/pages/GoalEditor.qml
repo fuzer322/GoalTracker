@@ -201,15 +201,44 @@ AppPage {
         root.loadGoalFromModel();
     }
 
-    function openTaskForEditById(targetTaskId) {
+    property int highlightedTaskId: -1
+
+    Timer {
+        id: highlightResetTimer
+        interval: 1800
+        onTriggered: root.highlightedTaskId = -1
+    }
+
+    function navigateToTask(targetTaskId, openEdit) {
         root.loadGoalFromModel();
-        root.enterEditMode();
-        for (var i = 0; i < root.draftTasks.length; i++) {
-            if (root.draftTasks[i].id === targetTaskId) {
-                root.startEditTask(i);
-                return;
+        if (openEdit) {
+            root.enterEditMode();
+            for (var i = 0; i < root.draftTasks.length; i++) {
+                if (root.draftTasks[i].id === targetTaskId) {
+                    root.startEditTask(i);
+                    break;
+                }
             }
         }
+        Qt.callLater(function () {
+            for (var j = 0; j < root.taskList.length; j++) {
+                if (root.taskList[j].id === targetTaskId) {
+                    var rowItem = taskRepeater.itemAt(j);
+                    if (rowItem) {
+                        root.scrollToItem(rowItem);
+                        if (!openEdit) {
+                            root.highlightedTaskId = targetTaskId;
+                            highlightResetTimer.restart();
+                        }
+                    }
+                    break;
+                }
+            }
+        });
+    }
+
+    function openTaskForEditById(targetTaskId) {
+        root.navigateToTask(targetTaskId, true);
     }
 
     function saveGoalChanges() {
@@ -907,7 +936,10 @@ AppPage {
                             SectionCard {
                                 Layout.fillWidth: true
                                 clickable: !root.isTaskBusy
-                                border.color: taskRowWrapper.isThisTaskEditing || taskRowWrapper.isCurrent ? Theme.accent : Theme.border
+
+                                readonly property bool isHighlighted: root.highlightedTaskId === taskRowWrapper.taskObj.id
+                                border.width: isHighlighted ? Theme.px(2) : Theme.px(1)
+                                border.color: (taskRowWrapper.isThisTaskEditing || taskRowWrapper.isCurrent || isHighlighted) ? Theme.accent : Theme.border
 
                                 onClicked: {
                                     if (root.editMode) {

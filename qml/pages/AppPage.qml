@@ -11,6 +11,26 @@ Surface {
     property bool contentLocked: false
     property string title: ""
     property string subTitle: ""
+    property bool fillViewport: false
+
+    function scrollToItem(targetItem) {
+        if (!targetItem || !flickable)
+            return;
+        var mapped = targetItem.mapToItem(contentLayout, 0, 0);
+        var itemCenterY = mapped.y + Theme.px(20) + targetItem.height * 0.5;
+        var targetY = itemCenterY - flickable.height * 0.5;
+        var maxScroll = Math.max(0, flickable.contentHeight - flickable.height);
+        scrollAnim.to = Math.max(0, Math.min(maxScroll, targetY));
+        scrollAnim.restart();
+    }
+
+    NumberAnimation {
+        id: scrollAnim
+        target: flickable
+        property: "contentY"
+        duration: 340
+        easing.type: Easing.OutCubic
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -134,6 +154,7 @@ Surface {
                 anchors.topMargin: Theme.px(20)
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: flickable.width - Theme.px(40)
+                height: root.fillViewport ? Math.max(Theme.px(320), flickable.height - Theme.px(40)) : implicitHeight
                 spacing: Theme.px(16)
             }
         }
