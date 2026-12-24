@@ -12,6 +12,10 @@ ColumnLayout {
     property bool isCustom: false
     property bool isAddCard: false
 
+    property bool previewOnly: false
+    signal editRequested
+    signal deleteRequested
+
     signal clicked
     signal editClicked
     signal deleteClicked
@@ -236,7 +240,26 @@ ColumnLayout {
         }
 
         Row {
-            visible: !root.isAddCard && root.isCustom && (cardHover.hovered || editHover.hovered || delHover.hovered)
+            id: customActionsRow
+            readonly property bool shown: !root.isAddCard && !root.previewOnly && root.isCustom && (cardHover.hovered || editHover.hovered || delHover.hovered)
+            opacity: shown ? 1.0 : 0.0
+            visible: opacity > 0
+            scale: shown ? 1.0 : 0.9
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 150
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Behavior on scale {
+                NumberAnimation {
+                    duration: 150
+                    easing.type: Easing.OutCubic
+                }
+            }
+
             anchors.bottom: parent.bottom
             anchors.right: parent.right
             anchors.margins: Theme.px(5)

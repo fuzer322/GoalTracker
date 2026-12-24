@@ -13,7 +13,41 @@ QtObject {
     }
 
     property ThemePresets presets: ThemePresets {}
-    readonly property var colors: presets.list[currentTheme] || presets.list["light"]
+
+    readonly property var allThemes: {
+        var map = {};
+        var builtIn = presets.list;
+        for (var k in builtIn) {
+            map[k] = {
+                id: k,
+                name: k,
+                background: builtIn[k].background,
+                surface: builtIn[k].surface,
+                accent: builtIn[k].accent,
+                fontColor: builtIn[k].fontColor,
+                accentText: builtIn[k].accentText,
+                completed: builtIn[k].completed,
+                deadline: builtIn[k].deadline,
+                danger: builtIn[k].danger,
+                isCustom: false
+            };
+        }
+        var customs = SettingsManager.customThemes || [];
+        for (var i = 0; i < customs.length; i++) {
+            var c = customs[i];
+            map[c.name] = {
+                name: c.name,
+                background: c.back,
+                surface: c.surface,
+                accent: c.accent,
+                isCustom: true
+            };
+        }
+
+        return map;
+    }
+
+    readonly property var colors: allThemes[currentTheme] || allThemes["light"]
 
     readonly property color background: colors.background
     readonly property color surface: colors.surface

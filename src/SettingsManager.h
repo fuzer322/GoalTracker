@@ -25,6 +25,8 @@ class SettingsManager : public QObject {
     Q_PROPERTY(int windowHeight READ windowHeight WRITE setWindowHeight NOTIFY windowHeightChanged)
     Q_PROPERTY(bool sidebarCollapsed READ sidebarCollapsed WRITE setSidebarCollapsed NOTIFY sidebarCollapsedChanged)
 
+    Q_PROPERTY(QVariantList customThemes READ customThemes NOTIFY customThemesChanged)
+
    public:
     static SettingsManager* instance() {
         static SettingsManager manager;
@@ -81,6 +83,12 @@ class SettingsManager : public QObject {
     Q_INVOKABLE void setSidebarCollapsed(bool collapsed);
     Q_INVOKABLE void saveWindowState(int w, int h, bool collapsed);
 
+    QVariantList customThemes() const { return m_customThemes; }
+    Q_INVOKABLE bool saveCustomTheme(const QString& oldName, const QString& newName, const QString& backHex,
+                                     const QString& surfaceHex, const QString& accentHex);
+    Q_INVOKABLE void removeCustomTheme(const QString& name);
+    Q_INVOKABLE void openThemesFolder();
+
    signals:
     void themeNameChanged();
     void startPageChanged();
@@ -97,6 +105,8 @@ class SettingsManager : public QObject {
     void windowWidthChanged();
     void windowHeightChanged();
     void sidebarCollapsedChanged();
+
+    void customThemesChanged();
 
    private:
     explicit SettingsManager(QObject* parent = nullptr);
@@ -117,5 +127,8 @@ class SettingsManager : public QObject {
     int m_windowHeight = 640;
     bool m_sidebarCollapsed = false;
 
-    QString getSettingsFilePath() const;
+    QVariantList m_customThemes;
+    void loadCustomThemes();
+
+    QString getAppFolder() const;
 };

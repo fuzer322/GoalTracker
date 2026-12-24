@@ -5,7 +5,7 @@ project(GoalTracker VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.12 COMPONENTS Quick QuickControls2 Core Svg Sql REQUIRED)
+find_package(Qt6 6.12 COMPONENTS Quick QuickControls2 Core Svg Sql Gui REQUIRED)
 
 qt_policy(SET QTP0001 NEW)
 qt_policy(SET QTP0004 NEW)
@@ -81,6 +81,7 @@ qt_add_qml_module(appGoalTracker
         qml/components/TaskReminderDialog.qml
         qml/components/ToastNotification.qml
         qml/components/DateTimeField.qml
+        qml/components/HexColorField.qml
         qml/components/Divider.qml
         qml/components/GoalCard.qml
         qml/components/But.qml
@@ -120,6 +121,7 @@ target_link_libraries(appGoalTracker
         Qt6::QuickControls2
         Qt6::Core
         Qt6::Sql
+        Qt6::Gui
 )
 
 target_include_directories(appGoalTracker PRIVATE src)

@@ -1,20 +1,24 @@
 #include "SettingsManager.h"
 
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QStandardPaths>
+#include <QUrl>
 
 SettingsManager::SettingsManager(QObject* parent) : QObject(parent) { loadSettings(); }
 
-QString SettingsManager::getSettingsFilePath() const {
+QString SettingsManager::getAppFolder() const {
     QString dirPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir dir(dirPath);
     if (!dir.exists()) {
         dir.mkpath(".");
     }
-    return dirPath + "/settings.json";
+    return dirPath;
 }
 
 QString SettingsManager::themeName() const { return m_themeName; }
@@ -91,9 +95,9 @@ void SettingsManager::resetToDefaults() {
 }
 
 void SettingsManager::loadSettings() {
-    QString filePath = getSettingsFilePath();
-    QFile file(filePath);
+    loadCustomThemes();
 
+    QFile file(getAppFolder() + "/settings.json");
     if (!file.open(QIODevice::ReadOnly)) return;
     QByteArray data = file.readAll();
     file.close();
@@ -143,8 +147,7 @@ void SettingsManager::saveSettings() {
     obj["sidebarCollapsed"] = m_sidebarCollapsed;
 
     QJsonDocument doc(obj);
-    QString filePath = getSettingsFilePath();
-    QFile file(filePath);
+    QFile file(getAppFolder() + "/settings.json");
 
     if (file.open(QIODevice::WriteOnly)) {
         file.write(doc.toJson());
@@ -241,4 +244,100 @@ void SettingsManager::saveWindowState(int w, int h, bool collapsed) {
     if (changed) {
         saveSettings();
     }
+}
+
+void SettingsManager::loadCustomThemes() {
+    m_customThemes.clear();
+    QString themesPath = getAppFolder() + "/themes";
+    QDir().mkpath(themesPath);
+
+    QDir themesDir(themesPath);
+    QStringList files = themesDir.entryList(QStringList() << "*.json", QDir::Files, QDir::Name);
+
+    for (const QString& fileName : files) {
+        QFile file(themesDir.filePath(fileName));
+        if (!file.open(QIODevice::ReadOnly)) continue;
+
+        QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
+        file.close();
+
+        if (!doc.isObject()) continue;
+        QJsonObject obj = doc.object();
+
+        QString themeName = obj["name"].toString().trimmed();
+        if (themeName.isEmpty()) themeName = QFileInfo(fileName).baseName();
+
+        QVariantMap entry;
+        entry["name"] = themeName;
+        entry["back"] = obj["back"].toString("#1e2024");
+        entry["surface"] = obj["surface"].toString("#282b30");
+        entry["accent"] = obj["accent"].toString("#5ba4cf");
+        m_customThemes.append(entry);
+    }
+}
+
+bool SettingsManager::saveCustomTheme(const QString& oldName, const QString& newName, const QString& backHex,
+                                      const QString& surfaceHex, const QString& accentHex) {
+    QString cleanNew = newName.trimmed();
+    QString cleanOld = oldName.trimmed();
+
+    static const QRegularExpression badChars("[\\\\/:*?\"<>|]");
+    cleanNew.remove(badChars);
+    cleanNew = cleanNew.trimmed();
+    if (cleanNew.isEmpty()) return false;
+
+    static const QStringList builtIn = {"light",      "dark", "sakura", "cyberpunk",
+                                        "catppuccin", "nord", "sage",   "espresso"};
+    for (const QString& b : builtIn) {
+        if (b.compare(cleanNew, Qt::CaseInsensitive) == 0) {
+            return false;
+        }
+    }
+    for (const QVariant& item : m_customThemes) {
+        QString existingName = item.toMap()["name"].toString();
+        if (existingName.compare(cleanNew, Qt::CaseInsensitive) == 0 &&
+            existingName.compare(cleanOld, Qt::CaseInsensitive) != 0) {
+            return false;
+        }
+    }
+    QString themesPath = getAppFolder() + "/themes";
+    QDir().mkpath(themesPath);
+    if (!cleanOld.isEmpty() && cleanOld != cleanNew) {
+        QFile::remove(themesPath + "/" + cleanOld + ".json");
+    }
+    QJsonObject obj;
+    obj["name"] = cleanNew;
+    obj["back"] = backHex.toLower();
+    obj["surface"] = surfaceHex.toLower();
+    obj["accent"] = accentHex.toLower();
+    QFile file(themesPath + "/" + cleanNew + ".json");
+    if (!file.open(QIODevice::WriteOnly)) {
+        return false;
+    }
+    file.write(QJsonDocument(obj).toJson());
+    file.close();
+    loadCustomThemes();
+    emit customThemesChanged();
+    if (!cleanOld.isEmpty() && m_themeName == cleanOld && cleanOld != cleanNew) {
+        setThemeName(cleanNew);
+    }
+    return true;
+}
+void SettingsManager::removeCustomTheme(const QString& name) {
+    QString themesPath = getAppFolder() + "/themes";
+    QString filePath = themesPath + "/" + name + ".json";
+    if (QFile::exists(filePath)) {
+        QFile::remove(filePath);
+    }
+    if (m_themeName == name) {
+        setThemeName("light");
+    }
+    loadCustomThemes();
+    emit customThemesChanged();
+}
+
+void SettingsManager::openThemesFolder() {
+    QString themesPath = getAppFolder() + "/themes";
+    QDir().mkpath(themesPath);
+    QDesktopServices::openUrl(QUrl::fromLocalFile(themesPath));
 }
