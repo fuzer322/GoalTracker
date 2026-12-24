@@ -21,14 +21,14 @@ Dialog {
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    onOpened: {
+    onAboutToShow: {
         if (!modalCounted) {
             modalCounted = true;
             Theme.modalCount++;
         }
     }
 
-    onClosed: {
+    onAboutToHide: {
         if (modalCounted) {
             modalCounted = false;
             Theme.modalCount = Math.max(0, Theme.modalCount - 1);

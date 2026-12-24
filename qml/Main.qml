@@ -125,6 +125,7 @@ QQC.ApplicationWindow {
         id: sceneRoot
 
         anchors.fill: parent
+        layer.enabled: Theme.modalCount > 0 || blurEffect.visible
 
         RowLayout {
             id: main
@@ -364,15 +365,17 @@ QQC.ApplicationWindow {
 
         anchors.fill: sceneRoot
         source: sceneRoot
-        opacity: blur > 0.001 ? 1.0 : 0.0
+        autoPaddingEnabled: false
         blurEnabled: true
         blurMax: 12
-        blur: Theme.modalCount > 0 ? 0.35 : 0.0
+        blur: Theme.modalCount > 0 ? 0.35 : 0.0001
+        opacity: Math.min(1.0, (blur - 0.0001) / 0.05)
+        visible: opacity > 0.0
 
         Behavior on blur {
             NumberAnimation {
-                duration: 150
-                easing.type: Easing.OutCubic
+                duration: Theme.modalCount > 0 ? 160 : 130
+                easing.type: Theme.modalCount > 0 ? Easing.OutCubic : Easing.InCubic
             }
         }
     }

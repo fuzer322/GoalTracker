@@ -22,7 +22,7 @@ Dialog {
     focus: true
     closePolicy: Popup.NoAutoClose
 
-    onOpened: {
+    onAboutToShow: {
         if (!modalCounted) {
             modalCounted = true;
             Theme.modalCount++;
@@ -30,7 +30,7 @@ Dialog {
         }
     }
 
-    onClosed: {
+    onAboutToHide: {
         if (modalCounted) {
             modalCounted = false;
             Theme.modalCount = Math.max(0, Theme.modalCount - 1);
