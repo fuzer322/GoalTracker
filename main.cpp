@@ -15,8 +15,8 @@ Q_IMPORT_PLUGIN(QSQLiteDriverPlugin)
 
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
-    app.setWindowIcon(QIcon(":/GoalTracker/svg/appicon.svg"));
 
+    app.setWindowIcon(QIcon(":/GoalTracker/svg/appicon.svg"));
     app.setOrganizationName("fuzer322");
     app.setApplicationName("GoalTracker");
 
@@ -24,6 +24,7 @@ int main(int argc, char* argv[]) {
         return -1;
     }
 
+    QQuickStyle::setStyle("Basic");
     QDirIterator it(":/GoalTracker/fonts", {"*.ttf", "*.otf"}, QDir::Files);
     QString fontFamily;
 

@@ -629,6 +629,13 @@ AppPage {
                                 bottomRightRadius: dayCell.brRadius
                                 color: Theme.fontColor
                                 opacity: cellArea.containsMouse && !dayDetailsDialog.opened ? 0.05 : 0.0
+
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: 140
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
                             }
 
                             Rectangle {
