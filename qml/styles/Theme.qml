@@ -141,9 +141,7 @@ QtObject {
         });
     }
 
-    Timer {
-        id: clockTimer
-
+    property Timer clockTimer: Timer {
         interval: 60000
         running: true
         repeat: true

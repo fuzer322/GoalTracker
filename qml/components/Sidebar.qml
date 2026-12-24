@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 Surface {
@@ -14,9 +15,9 @@ Surface {
     property int currentIndex: 0
     property var activeGoalsList: []
 
+    property real targetWidth: root.collapsed ? collapsedWidth : Math.max(minExpandedWidth, Math.min(expandedWidth, maxExpandedWidth))
     readonly property real minExpandedWidth: Theme.px(160)
     readonly property real collapsedWidth: Theme.px(66)
-    readonly property real targetWidth: root.collapsed ? collapsedWidth : Math.max(minExpandedWidth, Math.min(expandedWidth, maxExpandedWidth))
     readonly property bool treeExpanded: !root.collapsed && root.currentIndex === 2
 
     signal pageSelected(int index)

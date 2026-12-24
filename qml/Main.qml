@@ -1,9 +1,11 @@
 import QtQuick
+import QtQuick.Controls as QQC
+import QtQuick.Layouts
 import QtQuick.Effects
 import QtQuick.Window
 import GoalTracker
 
-ApplicationWindow {
+QQC.ApplicationWindow {
     id: app
 
     width: SettingsManager.windowWidth

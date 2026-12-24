@@ -116,12 +116,12 @@ AppPage {
 
         property bool modalCounted: false
 
-        anchors.centerIn: Overlay.overlay
+        anchors.centerIn: QQC.Overlay.overlay
         width: Math.min(root.width - Theme.px(32), Theme.px(440))
         padding: Theme.px(20)
         modal: true
         focus: true
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        closePolicy: QQC.Popup.CloseOnEscape | QQC.Popup.CloseOnPressOutside
 
         onOpened: {
             if (!modalCounted) {
@@ -137,7 +137,7 @@ AppPage {
             }
         }
 
-        Overlay.modal: Rectangle {
+        QQC.Overlay.modal: Rectangle {
             color: Qt.alpha("#000000", 0.32)
 
             Behavior on color {
