@@ -17,6 +17,7 @@ QtObject {
             map[k] = {
                 id: k,
                 name: k,
+                label: builtIn[k].label || k,
                 background: builtIn[k].background,
                 surface: builtIn[k].surface,
                 accent: builtIn[k].accent,
@@ -33,6 +34,7 @@ QtObject {
             var c = customs[i];
             map[c.name] = {
                 name: c.name,
+                label: c.name,
                 background: c.back,
                 surface: c.surface,
                 accent: c.accent,
@@ -43,6 +45,7 @@ QtObject {
     }
 
     readonly property var colors: allThemes[currentTheme] || allThemes["light"]
+    readonly property string themeLabel: colors.label || currentTheme
     readonly property color background: colors.background
     readonly property color surface: colors.surface
     readonly property color accent: colors.accent

@@ -2,6 +2,7 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QtPlugin>
@@ -14,11 +15,10 @@ Q_IMPORT_PLUGIN(QSQLiteDriverPlugin)
 
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
+    app.setWindowIcon(QIcon(":/GoalTracker/svg/appicon.svg"));
 
     app.setOrganizationName("fuzer322");
     app.setApplicationName("GoalTracker");
-
-    QQuickStyle::setStyle("Basic");
 
     if (!DatabaseManager::instance()->initDatabase()) {
         return -1;

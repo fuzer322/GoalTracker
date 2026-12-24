@@ -12,6 +12,7 @@ qt_policy(SET QTP0004 NEW)
 
 qt_add_executable(appGoalTracker
     main.cpp
+    appicon.rc
 )
 
 set_source_files_properties(

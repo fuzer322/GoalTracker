@@ -283,10 +283,8 @@ bool SettingsManager::saveCustomTheme(const QString& oldName, const QString& new
     cleanNew = cleanNew.trimmed();
     if (cleanNew.isEmpty()) return false;
 
-    static const QStringList builtIn = {"light",  "dark",     "sakura",   "cyberpunk", "catppuccin", "nord",
-                                        "sage",   "espresso", "sand",     "mist",      "forest",     "Светлая",
-                                        "Тёмная", "Темная",   "Сакура",   "Киберпанк", "Капучино",   "Норд",
-                                        "Шалфей", "Эспрессо", "Песочная", "Туман",     "Хвоя"};
+    static const QStringList builtIn = {"light", "dark",     "sakura", "cyberpunk", "catppuccin", "nord",
+                                        "sage",  "espresso", "sand",   "orange",    "forest"};
     for (const QString& b : builtIn) {
         if (b.compare(cleanNew, Qt::CaseInsensitive) == 0) {
             return false;

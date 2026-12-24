@@ -11,7 +11,7 @@ QQC.ApplicationWindow {
     width: SettingsManager.windowWidth
     height: SettingsManager.windowHeight
     visible: true
-    title: "GoalTracker"
+    title: "Цель. Код будущего"
     color: Theme.background
     minimumWidth: sideBar.minExpandedWidth + Theme.px(800)
     minimumHeight: Math.max(sideBar.implicitHeight + Theme.px(24), Theme.px(600))

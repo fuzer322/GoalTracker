@@ -102,15 +102,16 @@ AppPage {
             }
 
             Label {
-                text: Theme.currentTheme
+                text: Theme.themeLabel
                 font.pixelSize: Theme.px(13)
                 color: Theme.textSecondary
             }
 
-            Label {
-                text: "›"
-                font.pixelSize: Theme.px(20)
+            AppIcon {
+                source: "qrc:/GoalTracker/svg/chevron-down.svg"
+                size: Theme.px(16)
                 color: Theme.textSecondary
+                rotation: -90
             }
         }
     }

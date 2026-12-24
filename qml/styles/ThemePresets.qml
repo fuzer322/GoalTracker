@@ -3,14 +3,14 @@ import QtQuick
 QtObject {
     id: root
 
-    readonly property var order: ["light", "dark", "sakura", "sage", "sand", "mist", "nord", "forest", "catppuccin", "espresso", "cyberpunk"]
+    readonly property var order: ["light", "dark", "sakura", "sage", "sand", "orange", "nord", "forest", "catppuccin", "espresso", "cyberpunk"]
 
     readonly property var list: ({
             "light": {
                 "label": "Светлая",
-                "background": "#efeae4",
-                "surface": "#faf8f5",
-                "accent": "#e07a5f"
+                "background": "#d8dfe6",
+                "surface": "#e6ecf2",
+                "accent": "#3b6e9c"
             },
             "dark": {
                 "label": "Тёмная",
@@ -36,11 +36,11 @@ QtObject {
                 "surface": "#ebe5dc",
                 "accent": "#b5653b"
             },
-            "mist": {
-                "label": "Туман",
-                "background": "#d8dfe6",
-                "surface": "#e6ecf2",
-                "accent": "#3b6e9c"
+            "orange": {
+                "label": "Апельсин",
+                "background": "#efeae4",
+                "surface": "#faf8f5",
+                "accent": "#e07a5f"
             },
             "nord": {
                 "label": "Норд",
