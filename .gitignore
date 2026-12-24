@@ -84,7 +84,3 @@ CMakeLists.txt.user*
 
 build/
 .vscode/
-.kilo/
-TZ.md
-KR.csv
-*.user
