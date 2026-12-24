@@ -81,7 +81,7 @@ QtObject {
     }
 
     function px(sz) {
-        return sz * scale;
+        return sz * 1.2 * scale;
     }
 
     function parseDate(str) {

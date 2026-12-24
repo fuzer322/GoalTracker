@@ -6,8 +6,6 @@ import GoalTracker
 AppPage {
     id: root
 
-    readonly property var builtInThemeKeys: ["light", "dark", "sakura", "cyberpunk", "catppuccin", "nord", "sage", "espresso"]
-
     property var themeItemsList: []
     property string editingThemeName: ""
     property string draftName: ""
@@ -24,11 +22,13 @@ AppPage {
 
     function rebuildThemeItems() {
         var items = [];
-        for (var i = 0; i < builtInThemeKeys.length; i++) {
-            var key = builtInThemeKeys[i];
+        var order = Theme.presets.order;
+        for (var i = 0; i < order.length; i++) {
+            var key = order[i];
             var p = Theme.presets.list[key];
             items.push({
                 name: key,
+                label: p.label,
                 background: p.background,
                 surface: p.surface,
                 accent: p.accent,
@@ -40,6 +40,7 @@ AppPage {
             var c = customs[j];
             items.push({
                 name: c.name,
+                label: c.name,
                 background: c.back,
                 surface: c.surface,
                 accent: c.accent,
@@ -360,7 +361,7 @@ AppPage {
 
                 delegate: ThemeCard {
                     Layout.fillWidth: true
-                    themeName: modelData.name
+                    themeName: modelData.label
                     previewBg: modelData.background
                     previewSurface: modelData.surface
                     previewAccent: modelData.accent

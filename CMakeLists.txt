@@ -114,6 +114,7 @@ target_link_libraries(appGoalTracker
         Qt6::Core
         Qt6::Sql
         Qt6::Gui
+        Qt6::Svg
 )
 
 if(NOT BUILD_SHARED_LIBS AND COMMAND qt_import_qml_plugins)
