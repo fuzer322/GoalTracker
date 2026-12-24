@@ -5,6 +5,9 @@ import GoalTracker
 QtObject {
     id: root
 
+    Component.onCompleted: SettingsManager.applySystemColorScheme(isLight)
+    onIsLightChanged: SettingsManager.applySystemColorScheme(isLight)
+
     property string currentTheme: SettingsManager.themeName
     property ThemePresets presets: ThemePresets {}
     property int modalCount: 0

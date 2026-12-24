@@ -4,10 +4,12 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <QUrl>
 
 SettingsManager::SettingsManager(QObject* parent) : QObject(parent) { loadSettings(); }
@@ -19,6 +21,12 @@ QString SettingsManager::getAppFolder() const {
         dir.mkpath(".");
     }
     return dirPath;
+}
+
+void SettingsManager::applySystemColorScheme(bool isLight) {
+    if (auto* hints = QGuiApplication::styleHints()) {
+        hints->setColorScheme(isLight ? Qt::ColorScheme::Light : Qt::ColorScheme::Dark);
+    }
 }
 
 QString SettingsManager::themeName() const { return m_themeName; }

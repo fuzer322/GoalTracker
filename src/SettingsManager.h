@@ -53,6 +53,8 @@ class SettingsManager : public QObject {
     bool notifications() const;
     int reminderIndex() const;
 
+    Q_INVOKABLE void applySystemColorScheme(bool isLight);
+
     Q_INVOKABLE void setThemeName(const QString& name);
     Q_INVOKABLE void setStartPage(int page);
     Q_INVOKABLE void setWindowScale(double scale);
