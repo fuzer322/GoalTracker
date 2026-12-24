@@ -3,21 +3,38 @@ import GoalTracker
 
 Surface {
     id: root
-    enabled: !navigationLocked
 
     property var goalModel
     property int selectedGoalId: -1
-
     property bool navigationLocked: false
     property bool collapsed: SettingsManager.sidebarCollapsed
     property bool manualResize: false
     property real expandedWidth: Theme.px(192)
+    property real maxExpandedWidth: Theme.px(280)
+    property int currentIndex: 0
+    property var activeGoalsList: []
 
     readonly property real minExpandedWidth: Theme.px(160)
-    property real maxExpandedWidth: Theme.px(280)
     readonly property real collapsedWidth: Theme.px(66)
+    readonly property real targetWidth: root.collapsed ? collapsedWidth : Math.max(minExpandedWidth, Math.min(expandedWidth, maxExpandedWidth))
+    readonly property bool treeExpanded: !root.collapsed && root.currentIndex === 2
 
-    property real targetWidth: root.collapsed ? collapsedWidth : Math.max(minExpandedWidth, Math.min(expandedWidth, maxExpandedWidth))
+    signal pageSelected(int index)
+    signal goalSelected(int goalId)
+    signal createGoalRequested
+    signal exitRequest
+
+    enabled: !navigationLocked
+    implicitWidth: root.targetWidth
+    Layout.preferredWidth: root.targetWidth
+    Layout.minimumWidth: root.targetWidth
+    implicitHeight: content.implicitHeight + Theme.px(24)
+    radius: Theme.px(8)
+    clip: true
+
+    Component.onCompleted: rebuildTree()
+    onGoalModelChanged: rebuildTree()
+
     Behavior on targetWidth {
         enabled: !root.manualResize
         NumberAnimation {
@@ -25,22 +42,6 @@ Surface {
             easing.type: Easing.OutCubic
         }
     }
-
-    implicitWidth: root.targetWidth
-    Layout.preferredWidth: root.targetWidth
-    Layout.minimumWidth: root.targetWidth
-
-    implicitHeight: content.implicitHeight + Theme.px(24)
-    radius: Theme.px(8)
-    clip: true
-
-    property int currentIndex: 0
-    signal pageSelected(int index)
-    signal goalSelected(int goalId)
-    signal createGoalRequested
-    signal exitRequest
-
-    property var activeGoalsList: []
 
     function rebuildTree() {
         if (!root.goalModel) {
@@ -67,20 +68,17 @@ Surface {
         root.activeGoalsList = list;
     }
 
-    Component.onCompleted: rebuildTree()
-    onGoalModelChanged: rebuildTree()
-
     Connections {
         target: root.goalModel
+
         function onModelReset() {
             root.rebuildTree();
         }
+
         function onDataChanged() {
             root.rebuildTree();
         }
     }
-
-    readonly property bool treeExpanded: !root.collapsed && root.currentIndex === 2
 
     ColumnLayout {
         id: content
@@ -122,6 +120,7 @@ Surface {
 
             Surface {
                 id: goalsTreeContainer
+
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.treeExpanded ? (treeCol.implicitHeight + Theme.px(10)) : 0
                 opacity: root.treeExpanded ? (root.navigationLocked ? 0.45 : 1.0) : 0.0
@@ -147,18 +146,18 @@ Surface {
 
                 Item {
                     id: treeWrapper
+
+                    property real stemX: Math.round(Theme.px(7))
+                    property real lineW: Math.max(1.5, Theme.px(1.5))
+                    property real curveR: Math.round(Theme.px(5))
+                    property real branchEndX: Math.round(Theme.px(18))
+                    property color branchColor: Qt.rgba(Theme.elevated.r * 0.76 + Theme.fontColor.r * 0.24, Theme.elevated.g * 0.76 + Theme.fontColor.g * 0.24, Theme.elevated.b * 0.76 + Theme.fontColor.b * 0.24, 1.0)
+
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: Theme.px(5)
                     implicitHeight: treeCol.implicitHeight
-
-                    readonly property real stemX: Math.round(Theme.px(7))
-                    readonly property real lineW: Math.max(1.5, Theme.px(1.5))
-                    readonly property real curveR: Math.round(Theme.px(5))
-                    readonly property real branchEndX: Math.round(Theme.px(18))
-
-                    readonly property color branchColor: Qt.rgba(Theme.elevated.r * 0.76 + Theme.fontColor.r * 0.24, Theme.elevated.g * 0.76 + Theme.fontColor.g * 0.24, Theme.elevated.b * 0.76 + Theme.fontColor.b * 0.24, 1.0)
 
                     Rectangle {
                         visible: root.activeGoalsList.length > 0
@@ -171,6 +170,7 @@ Surface {
 
                     ColumnLayout {
                         id: treeCol
+
                         anchors.left: parent.left
                         anchors.right: parent.right
                         spacing: Theme.px(2)
@@ -195,29 +195,34 @@ Surface {
 
                             delegate: Item {
                                 id: treeItem
+
+                                property bool isCurrentGoal: !modelData.isCreate && root.selectedGoalId === modelData.id
+
                                 Layout.fillWidth: true
                                 implicitHeight: Theme.px(30)
 
-                                readonly property bool isCurrentGoal: !modelData.isCreate && root.selectedGoalId === modelData.id
-
                                 HoverHandler {
                                     id: itemHover
+
                                     cursorShape: root.navigationLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
                                 }
 
                                 TapHandler {
                                     id: itemTap
+
                                     enabled: !root.navigationLocked
                                     onTapped: {
-                                        if (modelData.isCreate)
+                                        if (modelData.isCreate) {
                                             root.createGoalRequested();
-                                        else
+                                        } else {
                                             root.goalSelected(modelData.id);
+                                        }
                                     }
                                 }
 
                                 Item {
                                     id: branchCurve
+
                                     visible: !modelData.isCreate
                                     x: treeWrapper.stemX
                                     y: Math.round(parent.height * 0.5) - treeWrapper.curveR
@@ -245,8 +250,8 @@ Surface {
                                     height: Theme.px(26)
                                     radius: Theme.px(6)
                                     color: treeItem.isCurrentGoal ? Theme.accentSoft : (itemTap.pressed && !root.navigationLocked ? Qt.alpha(Theme.fontColor, 0.12) : (itemHover.hovered && !root.navigationLocked ? (modelData.isCreate ? Theme.accentSoft : Qt.alpha(Theme.fontColor, 0.06)) : "transparent"))
-
                                     scale: itemTap.pressed && !root.navigationLocked ? 0.97 : 1.0
+
                                     Behavior on scale {
                                         NumberAnimation {
                                             duration: 110

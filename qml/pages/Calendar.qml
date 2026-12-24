@@ -5,18 +5,12 @@ import GoalTracker
 
 AppPage {
     id: root
-    title: "Календарь"
-    subTitle: "Планирование этапов по месяцам и ближайшим 7 дням"
 
     property var goalModel
-    signal switchToWeek
-    signal openGoalRequested(int goalId, int taskId)
-
     property int zoomLevel: 0
     property int displayYear: Theme.currentTime.getFullYear()
     property int displayMonth: Theme.currentTime.getMonth()
     property date selectedDate: stripTime(Theme.currentTime)
-
     property var eventsByDay: ({})
     property var heatByDay: ({})
     property var monthGridCells: []
@@ -25,6 +19,24 @@ AppPage {
     readonly property var monthNames: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
     readonly property var monthNamesGen: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
     readonly property var weekDayShort: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+    readonly property var selectedDayEvents: root.eventsByDay[dayKey(root.selectedDate)] || []
+    readonly property string headerPeriodText: {
+        if (root.zoomLevel === 0)
+            return monthNames[root.displayMonth] + " " + root.displayYear;
+        if (root.zoomLevel === 1)
+            return String(root.displayYear);
+        var decadeStart = Math.floor(root.displayYear / 10) * 10;
+        return decadeStart + " – " + (decadeStart + 9);
+    }
+
+    signal switchToWeek
+    signal openGoalRequested(int goalId, int taskId)
+
+    title: "Календарь"
+    subTitle: "Планирование этапов по месяцам и ближайшим 7 дням"
+
+    Component.onCompleted: rebuildAllEvents()
+    onGoalModelChanged: rebuildAllEvents()
 
     function stripTime(d) {
         return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
@@ -228,19 +240,9 @@ AppPage {
         };
     }
 
-    readonly property var selectedDayEvents: root.eventsByDay[dayKey(root.selectedDate)] || []
-
-    readonly property string headerPeriodText: {
-        if (root.zoomLevel === 0)
-            return monthNames[root.displayMonth] + " " + root.displayYear;
-        if (root.zoomLevel === 1)
-            return String(root.displayYear);
-        var decadeStart = Math.floor(root.displayYear / 10) * 10;
-        return decadeStart + " – " + (decadeStart + 9);
-    }
-
     NumberAnimation {
         id: gridPulseAnim
+
         target: root
         property: "gridFadeOpacity"
         from: 0.35
@@ -249,14 +251,13 @@ AppPage {
         easing.type: Easing.OutCubic
     }
 
-    Component.onCompleted: rebuildAllEvents()
-    onGoalModelChanged: rebuildAllEvents()
-
     Connections {
         target: root.goalModel
+
         function onModelReset() {
             root.rebuildAllEvents();
         }
+
         function onDataChanged() {
             root.rebuildAllEvents();
         }
@@ -278,13 +279,33 @@ AppPage {
 
     QQC.Dialog {
         id: dayDetailsDialog
+
+        property bool modalCounted: false
+
         anchors.centerIn: Overlay.overlay
         width: Math.min(root.width - Theme.px(32), Theme.px(480))
         padding: Theme.px(20)
         modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        onOpened: {
+            if (!modalCounted) {
+                modalCounted = true;
+                Theme.modalCount++;
+            }
+        }
+
+        onClosed: {
+            if (modalCounted) {
+                modalCounted = false;
+                Theme.modalCount = Math.max(0, Theme.modalCount - 1);
+            }
+        }
 
         Overlay.modal: Rectangle {
             color: Qt.alpha("#000000", 0.32)
+
             Behavior on color {
                 ColorAnimation {
                     duration: 180
@@ -292,22 +313,6 @@ AppPage {
             }
         }
 
-        focus: true
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-
-        property bool modalCounted: false
-        onOpened: {
-            if (!modalCounted) {
-                modalCounted = true;
-                Theme.modalCount++;
-            }
-        }
-        onClosed: {
-            if (modalCounted) {
-                modalCounted = false;
-                Theme.modalCount = Math.max(0, Theme.modalCount - 1);
-            }
-        }
         enter: Transition {
             NumberAnimation {
                 property: "opacity"
@@ -316,6 +321,7 @@ AppPage {
                 duration: 160
                 easing.type: Easing.OutCubic
             }
+
             NumberAnimation {
                 property: "scale"
                 from: 0.94
@@ -324,6 +330,7 @@ AppPage {
                 easing.type: Easing.OutCubic
             }
         }
+
         exit: Transition {
             NumberAnimation {
                 property: "opacity"
@@ -332,6 +339,7 @@ AppPage {
                 duration: 130
                 easing.type: Easing.InCubic
             }
+
             NumberAnimation {
                 property: "scale"
                 from: 1.0
@@ -340,27 +348,33 @@ AppPage {
                 easing.type: Easing.InCubic
             }
         }
+
         background: Surface {
             radius: Theme.px(12)
             color: Theme.surface
             border.width: Theme.px(2)
             border.color: Theme.border
         }
+
         contentItem: ColumnLayout {
             width: dayDetailsDialog.availableWidth
             spacing: Theme.px(12)
+
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(12)
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(2)
+
                     Label {
                         text: root.selectedDate.getDate() + " " + root.monthNamesGen[root.selectedDate.getMonth()] + " " + root.selectedDate.getFullYear()
                         font.pixelSize: Theme.px(16)
                         font.weight: Font.Bold
                         Layout.fillWidth: true
                     }
+
                     Label {
                         text: root.selectedDayEvents.length > 0 ? ("Запланировано этапов: " + root.selectedDayEvents.length) : "На этот день этапов не запланировано"
                         font.pixelSize: Theme.px(12)
@@ -368,12 +382,14 @@ AppPage {
                         Layout.fillWidth: true
                     }
                 }
+
                 But {
                     Layout.alignment: Qt.AlignTop | Qt.AlignRight
                     implicitWidth: Theme.px(32)
                     implicitHeight: Theme.px(32)
                     leftPadding: 0
                     rightPadding: 0
+
                     AppIcon {
                         anchors.centerIn: parent
                         source: "qrc:/GoalTracker/svg/plus.svg"
@@ -381,9 +397,11 @@ AppPage {
                         rotation: 45
                         color: Theme.textSecondary
                     }
+
                     onClicked: dayDetailsDialog.close()
                 }
             }
+
             Surface {
                 visible: root.selectedDayEvents.length > 0
                 Layout.fillWidth: true
@@ -391,6 +409,7 @@ AppPage {
                 radius: 0
                 color: Theme.border
             }
+
             Flickable {
                 visible: root.selectedDayEvents.length > 0
                 Layout.fillWidth: true
@@ -398,12 +417,16 @@ AppPage {
                 contentHeight: dayEventsCol.implicitHeight
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+
                 ColumnLayout {
                     id: dayEventsCol
+
                     width: parent.width
                     spacing: Theme.px(8)
+
                     Repeater {
                         model: root.selectedDayEvents
+
                         delegate: CalendarTaskCard {
                             Layout.fillWidth: true
                             taskEvent: modelData
@@ -420,6 +443,7 @@ AppPage {
             }
         }
     }
+
     Surface {
         Layout.fillWidth: true
         implicitHeight: navRow.height + Theme.px(28) + bodyArea.height + Theme.px(12)
@@ -427,19 +451,23 @@ AppPage {
         color: Theme.elevated
         border.width: Theme.px(1)
         border.color: Theme.border
+
         RowLayout {
             id: navRow
+
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: Theme.px(14)
             height: Theme.px(36)
             spacing: Theme.px(8)
+
             But {
                 implicitWidth: Theme.px(36)
                 implicitHeight: Theme.px(36)
                 leftPadding: 0
                 rightPadding: 0
+
                 AppIcon {
                     anchors.centerIn: parent
                     source: "qrc:/GoalTracker/svg/chevron-down.svg"
@@ -447,12 +475,15 @@ AppPage {
                     rotation: 90
                     color: Theme.fontColor
                 }
+
                 onClicked: root.shiftPeriod(-1)
             }
+
             But {
                 Layout.fillWidth: true
                 implicitHeight: Theme.px(36)
                 enabled: root.zoomLevel < 2
+
                 Label {
                     anchors.centerIn: parent
                     text: root.headerPeriodText
@@ -460,16 +491,19 @@ AppPage {
                     font.weight: 700
                     color: Theme.fontColor
                 }
+
                 onClicked: {
                     if (root.zoomLevel < 2)
                         root.zoomLevel += 1;
                 }
             }
+
             But {
                 implicitWidth: Theme.px(36)
                 implicitHeight: Theme.px(36)
                 leftPadding: 0
                 rightPadding: 0
+
                 AppIcon {
                     anchors.centerIn: parent
                     source: "qrc:/GoalTracker/svg/chevron-down.svg"
@@ -477,11 +511,14 @@ AppPage {
                     rotation: -90
                     color: Theme.fontColor
                 }
+
                 onClicked: root.shiftPeriod(1)
             }
         }
+
         Item {
             id: bodyArea
+
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: navRow.bottom
@@ -490,34 +527,42 @@ AppPage {
             height: tableBox.headerH + tableBox.rowH * 6
             opacity: root.gridFadeOpacity
             layer.enabled: opacity < 1.0
-            // Уровень 0: Сетка 6x7 (с fade при переключении уровней)
+
             Item {
                 id: tableBox
+
+                readonly property real headerH: Theme.px(30)
+                readonly property real cellW: width / 7.0
+                readonly property real rowH: Theme.px(84)
+
                 anchors.fill: parent
                 opacity: root.zoomLevel === 0 ? 1 : 0
                 visible: opacity > 0
                 layer.enabled: opacity < 1.0
+
                 Behavior on opacity {
                     NumberAnimation {
                         duration: 180
                         easing.type: Easing.OutCubic
                     }
                 }
-                readonly property real headerH: Theme.px(30)
-                readonly property real cellW: width / 7.0
-                readonly property real rowH: Theme.px(84)
+
                 Row {
                     id: headerRow
+
                     width: parent.width
                     height: tableBox.headerH
+
                     Repeater {
                         model: root.weekDayShort
+
                         delegate: Rectangle {
                             width: tableBox.cellW
                             height: tableBox.headerH
                             color: Qt.alpha(Theme.fontColor, 0.03)
                             topLeftRadius: index === 0 ? Theme.px(10) : 0
                             topRightRadius: index === 6 ? Theme.px(10) : 0
+
                             Rectangle {
                                 visible: index < 6
                                 anchors.right: parent.right
@@ -526,6 +571,7 @@ AppPage {
                                 width: Theme.px(1)
                                 color: Theme.border
                             }
+
                             Rectangle {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
@@ -533,6 +579,7 @@ AppPage {
                                 height: Theme.px(1)
                                 color: Theme.border
                             }
+
                             Label {
                                 anchors.centerIn: parent
                                 text: modelData
@@ -543,15 +590,19 @@ AppPage {
                         }
                     }
                 }
+
                 Item {
                     anchors.top: headerRow.bottom
                     anchors.left: parent.left
                     anchors.right: parent.right
                     height: tableBox.rowH * 6
+
                     Repeater {
                         model: root.monthGridCells
+
                         delegate: Item {
                             id: dayCell
+
                             readonly property var cellData: modelData
                             readonly property int colIdx: index % 7
                             readonly property int rowIdx: Math.floor(index / 7)
@@ -559,16 +610,19 @@ AppPage {
                             readonly property real brRadius: (rowIdx === 5 && colIdx === 6) ? Theme.px(10) : 0
                             readonly property int maxVisibleTasks: cellData.events.length <= 2 ? cellData.events.length : 2
                             readonly property int hiddenCount: Math.max(0, cellData.events.length - maxVisibleTasks)
+
                             x: colIdx * tableBox.cellW
                             y: rowIdx * tableBox.rowH
                             width: tableBox.cellW
                             height: tableBox.rowH
+
                             Rectangle {
                                 anchors.fill: parent
                                 bottomLeftRadius: dayCell.blRadius
                                 bottomRightRadius: dayCell.brRadius
                                 color: root.heatmapColor(dayCell.cellData.heatScore)
                             }
+
                             Rectangle {
                                 anchors.fill: parent
                                 bottomLeftRadius: dayCell.blRadius
@@ -576,6 +630,7 @@ AppPage {
                                 color: Theme.fontColor
                                 opacity: cellArea.containsMouse && !dayDetailsDialog.opened ? 0.05 : 0.0
                             }
+
                             Rectangle {
                                 visible: dayCell.colIdx < 6
                                 anchors.right: parent.right
@@ -584,6 +639,7 @@ AppPage {
                                 width: Theme.px(1)
                                 color: Theme.border
                             }
+
                             Rectangle {
                                 visible: dayCell.rowIdx < 5
                                 anchors.left: parent.left
@@ -592,8 +648,10 @@ AppPage {
                                 height: Theme.px(1)
                                 color: Theme.border
                             }
+
                             MouseArea {
                                 id: cellArea
+
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 enabled: !dayDetailsDialog.opened
@@ -603,16 +661,19 @@ AppPage {
                                     dayDetailsDialog.open();
                                 }
                             }
+
                             ColumnLayout {
                                 anchors.fill: parent
                                 anchors.margins: Theme.px(5)
                                 spacing: Theme.px(3)
                                 opacity: dayCell.cellData.inCurrentMonth ? 1.0 : 0.38
+
                                 Rectangle {
                                     implicitWidth: Theme.px(22)
                                     implicitHeight: Theme.px(19)
                                     radius: Theme.px(5)
                                     color: dayCell.cellData.isToday ? Qt.alpha(Theme.fontColor, 0.14) : "transparent"
+
                                     Label {
                                         anchors.centerIn: parent
                                         text: dayCell.cellData.dayNum
@@ -621,25 +682,31 @@ AppPage {
                                         color: Theme.fontColor
                                     }
                                 }
+
                                 Repeater {
                                     model: dayCell.maxVisibleTasks
+
                                     delegate: Rectangle {
                                         readonly property var ev: dayCell.cellData.events[index] || ({})
+
                                         Layout.fillWidth: true
                                         implicitHeight: Theme.px(16)
                                         radius: Theme.px(4)
                                         color: ev.isDone ? Qt.alpha(Theme.completed, 0.16) : (ev.isCurrent ? Qt.alpha(Theme.accent, 0.18) : Qt.alpha(Theme.fontColor, 0.07))
+
                                         RowLayout {
                                             anchors.fill: parent
                                             anchors.leftMargin: Theme.px(5)
                                             anchors.rightMargin: Theme.px(5)
                                             spacing: Theme.px(4)
+
                                             Rectangle {
                                                 width: Theme.px(5)
                                                 height: Theme.px(5)
                                                 radius: width / 2
                                                 color: ev.isDone ? Theme.completed : (ev.isCurrent ? Theme.accent : Theme.textSecondary)
                                             }
+
                                             Label {
                                                 text: ev.title || ""
                                                 font.pixelSize: Theme.px(10)
@@ -652,6 +719,7 @@ AppPage {
                                         }
                                     }
                                 }
+
                                 Label {
                                     visible: dayCell.hiddenCount > 0
                                     text: "Ещё " + root.tasksPlural(dayCell.hiddenCount)
@@ -660,6 +728,7 @@ AppPage {
                                     color: Theme.textSecondary
                                     leftPadding: Theme.px(2)
                                 }
+
                                 Item {
                                     Layout.fillHeight: true
                                 }
@@ -667,6 +736,7 @@ AppPage {
                         }
                     }
                 }
+
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.px(10)
@@ -675,7 +745,7 @@ AppPage {
                     border.color: Theme.border
                 }
             }
-            // Уровень 1: Месяцы года
+
             GridLayout {
                 anchors.fill: parent
                 columns: 4
@@ -684,26 +754,32 @@ AppPage {
                 opacity: root.zoomLevel === 1 ? 1 : 0
                 visible: opacity > 0
                 layer.enabled: opacity < 1.0
+
                 Behavior on opacity {
                     NumberAnimation {
                         duration: 180
                         easing.type: Easing.OutCubic
                     }
                 }
+
                 Repeater {
                     model: 12
+
                     delegate: Surface {
+                        readonly property var stats: root.monthSummary(root.displayYear, index)
+
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.preferredWidth: 1
                         Layout.preferredHeight: 1
                         radius: Theme.px(10)
-                        readonly property var stats: root.monthSummary(root.displayYear, index)
                         color: root.heatmapColor(stats.heatScore)
                         border.width: Theme.px(1)
                         border.color: mArea.containsMouse ? Theme.accent : Theme.border
+
                         MouseArea {
                             id: mArea
+
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
@@ -713,16 +789,19 @@ AppPage {
                                 root.rebuildGrid();
                             }
                         }
+
                         ColumnLayout {
                             anchors.fill: parent
                             anchors.margins: Theme.px(12)
                             spacing: Theme.px(4)
+
                             Label {
                                 text: root.monthNames[index]
                                 font.pixelSize: Theme.px(15)
                                 font.weight: Font.Bold
                                 color: Theme.fontColor
                             }
+
                             Label {
                                 text: stats.total > 0 ? ("Целей: " + stats.goalsCount + " • Этапов: " + stats.total) : "Нет запланированных этапов"
                                 font.pixelSize: Theme.px(12)
@@ -730,9 +809,11 @@ AppPage {
                                 wrapMode: Text.WordWrap
                                 Layout.fillWidth: true
                             }
+
                             Item {
                                 Layout.fillHeight: true
                             }
+
                             Label {
                                 visible: stats.total > 0
                                 text: "Выполнено: " + stats.done + " из " + stats.total
@@ -744,7 +825,7 @@ AppPage {
                     }
                 }
             }
-            // Уровень 2: Десятилетие
+
             GridLayout {
                 anchors.fill: parent
                 columns: 4
@@ -753,30 +834,36 @@ AppPage {
                 opacity: root.zoomLevel === 2 ? 1 : 0
                 visible: opacity > 0
                 layer.enabled: opacity < 1.0
+
                 Behavior on opacity {
                     NumberAnimation {
                         duration: 180
                         easing.type: Easing.OutCubic
                     }
                 }
+
                 Repeater {
                     model: 12
+
                     delegate: Surface {
+                        readonly property int decadeStart: Math.floor(root.displayYear / 10) * 10
+                        readonly property int cellYear: decadeStart - 1 + index
+                        readonly property bool inDecade: index >= 1 && index <= 10
+                        readonly property bool isNowYear: cellYear === Theme.currentTime.getFullYear()
+
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.preferredWidth: 1
                         Layout.preferredHeight: 1
                         radius: Theme.px(10)
-                        readonly property int decadeStart: Math.floor(root.displayYear / 10) * 10
-                        readonly property int cellYear: decadeStart - 1 + index
-                        readonly property bool inDecade: index >= 1 && index <= 10
-                        readonly property bool isNowYear: cellYear === Theme.currentTime.getFullYear()
                         color: isNowYear ? Qt.alpha(Theme.fontColor, 0.08) : Theme.surface
                         border.width: Theme.px(1)
                         border.color: yArea.containsMouse ? Theme.accent : Theme.border
                         opacity: inDecade ? 1.0 : 0.42
+
                         MouseArea {
                             id: yArea
+
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
@@ -785,6 +872,7 @@ AppPage {
                                 root.zoomLevel = 1;
                             }
                         }
+
                         Label {
                             anchors.centerIn: parent
                             text: cellYear

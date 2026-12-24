@@ -54,27 +54,27 @@ void ReminderManager::checkNow() {
     SettingsManager* settings = SettingsManager::instance();
     if (settings && !settings->notifications()) return;
 
-    int offsetMinutes = reminderOffsetMinutes();
-    QDateTime now = QDateTime::currentDateTime();
+    const int offsetMinutes = reminderOffsetMinutes();
+    const QDateTime now = QDateTime::currentDateTime();
 
-    QVariantList goals = DatabaseManager::instance()->getAllGoals();
+    const QVariantList goals = DatabaseManager::instance()->getAllGoals();
     for (const QVariant& goalV : goals) {
-        QVariantMap goal = goalV.toMap();
+        const QVariantMap goal = goalV.toMap();
         if (goal["status"].toString() != "Активна" || goal["isArchived"].toBool()) {
             continue;
         }
 
-        int goalId = goal["id"].toInt();
-        QString goalTitle = goal["title"].toString();
-        QVariantList tasks = goal["tasks"].toList();
+        const int goalId = goal["id"].toInt();
+        const QString goalTitle = goal["title"].toString();
+        const QVariantList tasks = goal["tasks"].toList();
 
         for (const QVariant& taskV : tasks) {
-            QVariantMap task = taskV.toMap();
+            const QVariantMap task = taskV.toMap();
             if (task["isCompleted"].toBool() || task["notified"].toBool()) {
                 continue;
             }
 
-            QString deadlineStr = task["deadline"].toString();
+            const QString deadlineStr = task["deadline"].toString();
             QDateTime deadlineDt = QDateTime::fromString(deadlineStr, "yyyy.MM.dd HH:mm");
             if (!deadlineDt.isValid()) {
                 deadlineDt = QDateTime::fromString(deadlineStr, "yyyy.MM.dd");
@@ -83,7 +83,7 @@ void ReminderManager::checkNow() {
             if (!deadlineDt.isValid()) continue;
 
             if (now >= deadlineDt.addSecs(-static_cast<qint64>(offsetMinutes) * 60)) {
-                int taskId = task["id"].toInt();
+                const int taskId = task["id"].toInt();
                 DatabaseManager::instance()->markTaskNotified(taskId);
                 m_dialogOpen = true;
                 emit reminderTriggered(taskId, goalId, task["title"].toString(), goalTitle, deadlineStr);
@@ -94,25 +94,25 @@ void ReminderManager::checkNow() {
 }
 
 QString ReminderManager::postponeTask(int taskId, int addMinutes) {
-    QVariantList goals = DatabaseManager::instance()->getAllGoals();
+    const QVariantList goals = DatabaseManager::instance()->getAllGoals();
     for (const QVariant& goalV : goals) {
-        QVariantMap goal = goalV.toMap();
-        QVariantList tasks = goal["tasks"].toList();
+        const QVariantMap goal = goalV.toMap();
+        const QVariantList tasks = goal["tasks"].toList();
 
         for (int i = 0; i < tasks.size(); ++i) {
-            QVariantMap task = tasks[i].toMap();
+            const QVariantMap task = tasks[i].toMap();
             if (task["id"].toInt() != taskId) continue;
 
-            QString origStr = task["deadline"].toString();
+            const QString origStr = task["deadline"].toString();
             QDateTime origDt = QDateTime::fromString(origStr, "yyyy.MM.dd HH:mm");
             if (!origDt.isValid()) origDt = QDateTime::fromString(origStr, "yyyy.MM.dd");
             if (!origDt.isValid()) return QString();
 
-            QDateTime baseDt = qMax(origDt, QDateTime::currentDateTime());
+            const QDateTime baseDt = qMax(origDt, QDateTime::currentDateTime());
             QDateTime targetDt = baseDt.addSecs(static_cast<qint64>(addMinutes) * 60);
             targetDt.setTime(QTime(targetDt.time().hour(), targetDt.time().minute(), 0));
 
-            QString rightStr =
+            const QString rightStr =
                 (i + 1 < tasks.size()) ? tasks[i + 1].toMap()["deadline"].toString() : goal["deadline"].toString();
             QDateTime rightDt = QDateTime::fromString(rightStr, "yyyy.MM.dd HH:mm");
             if (!rightDt.isValid()) rightDt = QDateTime::fromString(rightStr, "yyyy.MM.dd");
@@ -121,9 +121,9 @@ QString ReminderManager::postponeTask(int taskId, int addMinutes) {
                 return QString();
             }
 
-            QString newDeadlineStr = targetDt.toString("yyyy.MM.dd HH:mm");
-            bool ok = DatabaseManager::instance()->updateTask(taskId, task["title"].toString(), task["desc"].toString(),
-                                                              newDeadlineStr);
+            const QString newDeadlineStr = targetDt.toString("yyyy.MM.dd HH:mm");
+            const bool ok = DatabaseManager::instance()->updateTask(taskId, task["title"].toString(),
+                                                                    task["desc"].toString(), newDeadlineStr);
             return ok ? newDeadlineStr : QString();
         }
     }
@@ -131,13 +131,13 @@ QString ReminderManager::postponeTask(int taskId, int addMinutes) {
 }
 
 bool ReminderManager::canCompleteTask(int taskId) {
-    QVariantList goals = DatabaseManager::instance()->getAllGoals();
+    const QVariantList goals = DatabaseManager::instance()->getAllGoals();
     for (const QVariant& goalV : goals) {
-        QVariantMap goal = goalV.toMap();
-        QVariantList tasks = goal["tasks"].toList();
+        const QVariantMap goal = goalV.toMap();
+        const QVariantList tasks = goal["tasks"].toList();
 
         for (int i = 0; i < tasks.size(); ++i) {
-            QVariantMap task = tasks[i].toMap();
+            const QVariantMap task = tasks[i].toMap();
             if (task["id"].toInt() != taskId) continue;
 
             if (i > 0 && !tasks[i - 1].toMap()["isCompleted"].toBool()) {
@@ -150,19 +150,19 @@ bool ReminderManager::canCompleteTask(int taskId) {
 }
 
 void ReminderManager::triggerTestReminder() {
-    QVariantList goals = DatabaseManager::instance()->getAllGoals();
+    const QVariantList goals = DatabaseManager::instance()->getAllGoals();
     for (const QVariant& goalV : goals) {
-        QVariantMap goal = goalV.toMap();
+        const QVariantMap goal = goalV.toMap();
         if (goal["status"].toString() != "Активна" || goal["isArchived"].toBool()) {
             continue;
         }
 
-        int goalId = goal["id"].toInt();
-        QString goalTitle = goal["title"].toString();
-        QVariantList tasks = goal["tasks"].toList();
+        const int goalId = goal["id"].toInt();
+        const QString goalTitle = goal["title"].toString();
+        const QVariantList tasks = goal["tasks"].toList();
 
         for (const QVariant& taskV : tasks) {
-            QVariantMap task = taskV.toMap();
+            const QVariantMap task = taskV.toMap();
             if (!task["isCompleted"].toBool()) {
                 m_dialogOpen = true;
                 emit reminderTriggered(task["id"].toInt(), goalId, task["title"].toString(), goalTitle,

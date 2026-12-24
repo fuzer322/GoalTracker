@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import GoalTracker
 
@@ -6,32 +7,39 @@ Dialog {
     id: root
 
     property string goalTitle: ""
+    property bool modalCounted: false
 
     anchors.centerIn: Overlay.overlay
     width: Theme.px(400)
     padding: Theme.px(24)
-
     modal: true
+    focus: true
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+    onOpened: {
+        if (!modalCounted) {
+            modalCounted = true;
+            Theme.modalCount++;
+            ReminderManager.setDialogActive(true);
+        }
+    }
+
+    onClosed: {
+        if (modalCounted) {
+            modalCounted = false;
+            Theme.modalCount = Math.max(0, Theme.modalCount - 1);
+            ReminderManager.setDialogActive(false);
+        }
+    }
+
     Overlay.modal: Rectangle {
         color: Qt.alpha("#000000", 0.3)
+
         Behavior on color {
             ColorAnimation {
                 duration: 180
             }
         }
-    }
-
-    focus: true
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-
-    onAboutToShow: {
-        Theme.modalCount++;
-        ReminderManager.setDialogActive(true);
-    }
-
-    onClosed: {
-        Theme.modalCount = Math.max(0, Theme.modalCount - 1);
-        ReminderManager.setDialogActive(false);
     }
 
     enter: Transition {
@@ -74,6 +82,7 @@ Dialog {
     background: Item {
         Rectangle {
             id: outerGlow
+
             anchors.fill: cardSurface
             anchors.margins: -Theme.px(10)
             radius: Theme.px(20)
@@ -82,12 +91,14 @@ Dialog {
             SequentialAnimation on scale {
                 running: root.visible
                 loops: Animation.Infinite
+
                 NumberAnimation {
                     from: 0.98
                     to: 1.03
                     duration: 1100
                     easing.type: Easing.InOutSine
                 }
+
                 NumberAnimation {
                     from: 1.03
                     to: 0.98
@@ -99,6 +110,7 @@ Dialog {
 
         Surface {
             id: cardSurface
+
             anchors.fill: parent
             radius: Theme.px(14)
             color: Theme.surface

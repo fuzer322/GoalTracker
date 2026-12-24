@@ -4,16 +4,48 @@ import GoalTracker
 
 AppPage {
     id: root
-    title: "Календарь"
-    subTitle: "Планирование этапов по месяцам и ближайшим 7 дням"
 
     property var calendarData
-    signal switchToMonth
-    signal taskClicked(int goalId, int taskId)
-
     property date weekStartDate: new Date()
     property var weekDaysList: []
     property real gridFadeOpacity: 1.0
+
+    readonly property var weekStats: {
+        var total = 0;
+        var done = 0;
+        for (var i = 0; i < root.weekDaysList.length; i++) {
+            var evs = root.weekDaysList[i].events;
+            for (var j = 0; j < evs.length; j++) {
+                total++;
+                if (evs[j].isDone)
+                    done++;
+            }
+        }
+        return {
+            total: total,
+            done: done,
+            ratio: total > 0 ? (done / total) : 0.0
+        };
+    }
+
+    readonly property string headerPeriodText: {
+        if (!root.calendarData || root.weekDaysList.length < 7)
+            return "";
+        var first = root.weekDaysList[0].date;
+        var last = root.weekDaysList[6].date;
+        var mGen = root.calendarData.monthNamesGen;
+        if (first.getMonth() === last.getMonth())
+            return first.getDate() + " – " + last.getDate() + " " + mGen[first.getMonth()] + " " + first.getFullYear();
+        return first.getDate() + " " + mGen[first.getMonth()].slice(0, 3) + ". – " + last.getDate() + " " + mGen[last.getMonth()].slice(0, 3) + ". " + last.getFullYear();
+    }
+
+    signal switchToMonth
+    signal taskClicked(int goalId, int taskId)
+
+    title: "Календарь"
+    subTitle: "Планирование этапов по месяцам и ближайшим 7 дням"
+
+    Component.onCompleted: resetToToday()
 
     function resetToToday() {
         if (!root.calendarData)
@@ -51,38 +83,9 @@ AppPage {
         root.weekDaysList = wDays;
     }
 
-    readonly property var weekStats: {
-        var total = 0;
-        var done = 0;
-        for (var i = 0; i < root.weekDaysList.length; i++) {
-            var evs = root.weekDaysList[i].events;
-            for (var j = 0; j < evs.length; j++) {
-                total++;
-                if (evs[j].isDone)
-                    done++;
-            }
-        }
-        return {
-            total: total,
-            done: done,
-            ratio: total > 0 ? (done / total) : 0.0
-        };
-    }
-
-    readonly property string headerPeriodText: {
-        if (!root.calendarData || root.weekDaysList.length < 7)
-            return "";
-        var first = root.weekDaysList[0].date;
-        var last = root.weekDaysList[6].date;
-        var mGen = root.calendarData.monthNamesGen;
-        if (first.getMonth() === last.getMonth()) {
-            return first.getDate() + " – " + last.getDate() + " " + mGen[first.getMonth()] + " " + first.getFullYear();
-        }
-        return first.getDate() + " " + mGen[first.getMonth()].slice(0, 3) + ". – " + last.getDate() + " " + mGen[last.getMonth()].slice(0, 3) + ". " + last.getFullYear();
-    }
-
     NumberAnimation {
         id: gridPulseAnim
+
         target: root
         property: "gridFadeOpacity"
         from: 0.35
@@ -91,10 +94,9 @@ AppPage {
         easing.type: Easing.OutCubic
     }
 
-    Component.onCompleted: resetToToday()
-
     Connections {
         target: root.calendarData
+
         function onEventsByDayChanged() {
             root.rebuildWeek();
         }
@@ -124,6 +126,7 @@ AppPage {
 
         ColumnLayout {
             id: weekMainCol
+
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
@@ -140,6 +143,7 @@ AppPage {
                     implicitHeight: Theme.px(36)
                     leftPadding: 0
                     rightPadding: 0
+                    onClicked: root.shiftWeek(-1)
 
                     AppIcon {
                         anchors.centerIn: parent
@@ -148,8 +152,6 @@ AppPage {
                         rotation: 90
                         color: Theme.fontColor
                     }
-
-                    onClicked: root.shiftWeek(-1)
                 }
 
                 Surface {
@@ -174,6 +176,7 @@ AppPage {
                     implicitHeight: Theme.px(36)
                     leftPadding: 0
                     rightPadding: 0
+                    onClicked: root.shiftWeek(1)
 
                     AppIcon {
                         anchors.centerIn: parent
@@ -182,8 +185,6 @@ AppPage {
                         rotation: -90
                         color: Theme.fontColor
                     }
-
-                    onClicked: root.shiftWeek(1)
                 }
             }
 
@@ -222,6 +223,7 @@ AppPage {
                         height: parent.height
                         radius: height / 2
                         color: root.weekStats.total > 0 && root.weekStats.done === root.weekStats.total ? Theme.completed : Theme.accent
+
                         Behavior on width {
                             NumberAnimation {
                                 duration: 220
@@ -244,6 +246,7 @@ AppPage {
 
                 ColumnLayout {
                     id: agendaRowsCol
+
                     width: parent.width
                     spacing: 0
 
@@ -252,9 +255,11 @@ AppPage {
 
                         delegate: Item {
                             id: agendaDayRow
-                            readonly property var dayData: modelData
-                            readonly property real topR: index === 0 ? Theme.px(10) : 0
-                            readonly property real botR: index === 6 ? Theme.px(10) : 0
+
+                            property var dayData: modelData
+                            property real topR: index === 0 ? Theme.px(10) : 0
+                            property real botR: index === 6 ? Theme.px(10) : 0
+
                             Layout.fillWidth: true
                             implicitHeight: Math.max(Theme.px(60), rowContentLayout.implicitHeight + Theme.px(16))
 
@@ -275,13 +280,16 @@ AppPage {
                                 height: Theme.px(1)
                                 color: Theme.border
                             }
+
                             RowLayout {
                                 id: rowContentLayout
+
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.margins: Theme.px(10)
                                 spacing: Theme.px(12)
+
                                 ColumnLayout {
                                     Layout.preferredWidth: Theme.px(105)
                                     spacing: Theme.px(1)
@@ -307,11 +315,14 @@ AppPage {
                                     Layout.minimumHeight: Theme.px(36)
                                     color: Theme.border
                                 }
+
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     spacing: Theme.px(6)
+
                                     Repeater {
                                         model: agendaDayRow.dayData.events
+
                                         delegate: CalendarTaskCard {
                                             Layout.fillWidth: true
                                             taskEvent: modelData
@@ -319,6 +330,7 @@ AppPage {
                                             onClicked: root.taskClicked(modelData.goalId, modelData.taskId)
                                         }
                                     }
+
                                     Label {
                                         visible: agendaDayRow.dayData.events.length === 0
                                         text: "Нет запланированных этапов"
@@ -331,6 +343,7 @@ AppPage {
                         }
                     }
                 }
+
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.px(10)

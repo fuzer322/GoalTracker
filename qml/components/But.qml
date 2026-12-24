@@ -1,3 +1,5 @@
+import QtQuick
+import QtQuick.Controls
 import GoalTracker
 
 AbstractButton {
@@ -5,6 +7,7 @@ AbstractButton {
 
     property bool selected: false
     property bool primary: false
+
     default property alias content: contentBox.data
     readonly property bool isHighlighted: root.selected || root.primary
 
@@ -12,8 +15,9 @@ AbstractButton {
     implicitWidth: Math.max(Theme.px(96), defaultLabel.visible ? (defaultLabel.implicitWidth + leftPadding + rightPadding) : Theme.px(96))
     leftPadding: Theme.px(12)
     rightPadding: Theme.px(12)
-
     scale: root.pressed ? 0.97 : 1.0
+    opacity: root.enabled ? 1.0 : 0.45
+
     Behavior on scale {
         NumberAnimation {
             duration: 110
@@ -21,7 +25,6 @@ AbstractButton {
         }
     }
 
-    opacity: root.enabled ? 1.0 : 0.45
     Behavior on opacity {
         NumberAnimation {
             duration: 150
@@ -40,10 +43,12 @@ AbstractButton {
 
     contentItem: Item {
         id: contentBox
+
         clip: true
 
         Label {
             id: defaultLabel
+
             visible: root.text !== "" && contentBox.children.length === 1
             anchors.centerIn: parent
             text: root.text

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import GoalTracker
 
@@ -10,33 +11,41 @@ Dialog {
     property string taskTitle: ""
     property string goalTitle: ""
     property string deadline: ""
+    property bool modalCounted: false
 
     signal openTaskRequested(int goalId, int taskId)
 
     anchors.centerIn: Overlay.overlay
     width: Theme.px(420)
     padding: Theme.px(22)
-
     modal: true
+    focus: true
+    closePolicy: Popup.NoAutoClose
+
+    onOpened: {
+        if (!modalCounted) {
+            modalCounted = true;
+            Theme.modalCount++;
+            ReminderManager.setDialogActive(true);
+        }
+    }
+
+    onClosed: {
+        if (modalCounted) {
+            modalCounted = false;
+            Theme.modalCount = Math.max(0, Theme.modalCount - 1);
+            ReminderManager.setDialogActive(false);
+        }
+    }
+
     Overlay.modal: Rectangle {
         color: Qt.alpha("#000000", 0.52)
+
         Behavior on color {
             ColorAnimation {
                 duration: 180
             }
         }
-    }
-
-    focus: true
-    closePolicy: Popup.NoAutoClose
-
-    onAboutToShow: {
-        Theme.modalCount++;
-        ReminderManager.setDialogActive(true);
-    }
-    onClosed: {
-        Theme.modalCount = Math.max(0, Theme.modalCount - 1);
-        ReminderManager.setDialogActive(false);
     }
 
     enter: Transition {
@@ -47,6 +56,7 @@ Dialog {
             duration: 160
             easing.type: Easing.OutCubic
         }
+
         NumberAnimation {
             property: "scale"
             from: 0.92
@@ -65,6 +75,7 @@ Dialog {
             duration: 130
             easing.type: Easing.InCubic
         }
+
         NumberAnimation {
             property: "scale"
             from: 1.0
@@ -135,6 +146,7 @@ Dialog {
 
             ColumnLayout {
                 id: infoCol
+
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -169,6 +181,17 @@ Dialog {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 primary: true
+                onClicked: {
+                    let tId = root.taskId;
+                    if (!ReminderManager.canCompleteTask(tId)) {
+                        root.close();
+                        Theme.showToast("Нельзя выполнить этот этап раньше предыдущего.", "warning");
+                        return;
+                    }
+                    root.close();
+                    DatabaseManager.setTaskCompleted(tId, true);
+                    Theme.showToast("Задача отмечена выполненной.", "success");
+                }
 
                 RowLayout {
                     anchors.centerIn: parent
@@ -187,22 +210,11 @@ Dialog {
                         color: Theme.accentText
                     }
                 }
-
-                onClicked: {
-                    let tId = root.taskId;
-                    if (!ReminderManager.canCompleteTask(tId)) {
-                        root.close();
-                        Theme.showToast("Нельзя выполнить этот этап раньше предыдущего.", "warning");
-                        return;
-                    }
-                    root.close();
-                    DatabaseManager.setTaskCompleted(tId, true);
-                    Theme.showToast("Задача отмечена выполненной.", "success");
-                }
             }
 
             But {
                 id: postponeBtn
+
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 onClicked: postponeMenu.open()
@@ -235,10 +247,10 @@ Dialog {
 
                 ActionMenu {
                     id: postponeMenu
+
                     x: 0
                     width: parent.width
                     anchorHeight: postponeBtn.height
-
                     items: [
                         {
                             label: "+ 1 час",
@@ -257,7 +269,6 @@ Dialog {
                             minutes: 4320
                         }
                     ]
-
                     onTriggered: function (itemData) {
                         let tId = root.taskId;
                         let newStr = ReminderManager.postponeTask(tId, itemData.minutes);

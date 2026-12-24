@@ -5,14 +5,22 @@ import GoalTracker
 
 AppPage {
     id: root
-    title: "Цветовая тема"
-    subTitle: "Выбор готовой палитры или создание своей"
-
-    signal backRequested
 
     readonly property var builtInThemeKeys: ["light", "dark", "sakura", "cyberpunk", "catppuccin", "nord", "sage", "espresso"]
 
     property var themeItemsList: []
+    property string editingThemeName: ""
+    property string draftName: ""
+    property string draftBack: "#1e2024"
+    property string draftSurface: "#282b30"
+    property string draftAccent: "#5ba4cf"
+
+    signal backRequested
+
+    title: "Цветовая тема"
+    subTitle: "Выбор готовой палитры или создание своей"
+
+    Component.onCompleted: rebuildThemeItems()
 
     function rebuildThemeItems() {
         var items = [];
@@ -41,21 +49,6 @@ AppPage {
         root.themeItemsList = items;
     }
 
-    Component.onCompleted: rebuildThemeItems()
-
-    Connections {
-        target: SettingsManager
-        function onCustomThemesChanged() {
-            root.rebuildThemeItems();
-        }
-    }
-
-    property string editingThemeName: ""
-    property string draftName: ""
-    property string draftBack: "#1e2024"
-    property string draftSurface: "#282b30"
-    property string draftAccent: "#5ba4cf"
-
     function openCreateDialog() {
         root.editingThemeName = "";
         root.draftName = "";
@@ -74,6 +67,14 @@ AppPage {
         themeEditorDialog.open();
     }
 
+    Connections {
+        target: SettingsManager
+
+        function onCustomThemesChanged() {
+            root.rebuildThemeItems();
+        }
+    }
+
     headerActions: RowLayout {
         spacing: Theme.px(8)
 
@@ -83,41 +84,66 @@ AppPage {
         }
 
         But {
-            text: "← Назад"
+            implicitWidth: backRow.implicitWidth + leftPadding + rightPadding
+
+            RowLayout {
+                id: backRow
+
+                anchors.centerIn: parent
+                spacing: Theme.px(6)
+
+                AppIcon {
+                    source: "qrc:/GoalTracker/svg/chevron-down.svg"
+                    size: Theme.px(14)
+                    rotation: 90
+                    color: Theme.fontColor
+                }
+
+                Label {
+                    text: "Назад"
+                    font.pixelSize: Theme.px(14)
+                    font.weight: 500
+                    color: Theme.fontColor
+                }
+            }
+
             onClicked: root.backRequested()
         }
     }
 
     QQC.Dialog {
         id: themeEditorDialog
+
+        property bool modalCounted: false
+
         anchors.centerIn: Overlay.overlay
         width: Math.min(root.width - Theme.px(32), Theme.px(440))
         padding: Theme.px(20)
         modal: true
-
-        Overlay.modal: Rectangle {
-            color: Qt.alpha("#000000", 0.32)
-            Behavior on color {
-                ColorAnimation {
-                    duration: 180
-                }
-            }
-        }
-
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-        property bool modalCounted: false
         onOpened: {
             if (!modalCounted) {
                 modalCounted = true;
                 Theme.modalCount++;
             }
         }
+
         onClosed: {
             if (modalCounted) {
                 modalCounted = false;
                 Theme.modalCount = Math.max(0, Theme.modalCount - 1);
+            }
+        }
+
+        Overlay.modal: Rectangle {
+            color: Qt.alpha("#000000", 0.32)
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: 180
+                }
             }
         }
 
@@ -129,6 +155,7 @@ AppPage {
                 duration: 160
                 easing.type: Easing.OutCubic
             }
+
             NumberAnimation {
                 property: "scale"
                 from: 0.94
@@ -146,6 +173,7 @@ AppPage {
                 duration: 130
                 easing.type: Easing.InCubic
             }
+
             NumberAnimation {
                 property: "scale"
                 from: 1.0
@@ -211,6 +239,7 @@ AppPage {
 
                     HexColorField {
                         id: backHexField
+
                         Layout.fillWidth: true
                         hexValue: root.draftBack
                         onHexValueChanged: root.draftBack = hexValue
@@ -231,6 +260,7 @@ AppPage {
 
                     HexColorField {
                         id: surfaceHexField
+
                         Layout.fillWidth: true
                         hexValue: root.draftSurface
                         onHexValueChanged: root.draftSurface = hexValue
@@ -251,6 +281,7 @@ AppPage {
 
                     HexColorField {
                         id: accentHexField
+
                         Layout.fillWidth: true
                         hexValue: root.draftAccent
                         onHexValueChanged: root.draftAccent = hexValue
@@ -258,7 +289,6 @@ AppPage {
                 }
             }
 
-            // Живой предпросмотр создаваемой темы
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
@@ -346,6 +376,7 @@ AppPage {
                     }
                 }
             }
+
             ThemeCard {
                 Layout.fillWidth: true
                 isAddCard: true

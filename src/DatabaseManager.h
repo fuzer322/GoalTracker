@@ -57,10 +57,13 @@ class DatabaseManager : public QObject {
     void goalsChanged();
     void tasksChanged(int goalId);
     void goalCompleted(int goalId, const QString& goalTitle);
+    void operationFailed(const QString& message);
 
    private:
     explicit DatabaseManager(QObject* parent = nullptr);
+
     QSqlDatabase m_db;
+
     QString getDatabasePath() const;
     void createTables();
     int getGoalIdByTaskId(int taskId) const;

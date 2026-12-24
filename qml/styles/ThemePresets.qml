@@ -1,6 +1,8 @@
-import GoalTracker
+import QtQuick
 
 QtObject {
+    id: root
+
     readonly property var list: ({
             "light": {
                 "background": "#efeae4",

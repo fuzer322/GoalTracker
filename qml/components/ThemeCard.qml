@@ -1,3 +1,5 @@
+import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 ColumnLayout {
@@ -11,34 +13,23 @@ ColumnLayout {
     property bool selected: false
     property bool isCustom: false
     property bool isAddCard: false
-
     property bool previewOnly: false
-    signal editRequested
-    signal deleteRequested
-
-    signal clicked
-    signal editClicked
-    signal deleteClicked
 
     readonly property color pText: Theme.isColorLight(previewSurface, 0.55) ? "#1f1f1e" : "#f1f5f9"
     readonly property color pElevated: Qt.lighter(previewSurface, previewSurface.hslLightness > 0.5 ? 1.03 : 1.25)
     readonly property color pBorder: Qt.alpha(pText, 0.15)
 
+    signal editRequested
+    signal deleteRequested
+    signal clicked
+    signal editClicked
+    signal deleteClicked
+
     spacing: Theme.px(6)
     implicitWidth: Theme.px(110)
     Layout.preferredWidth: 1
-
-    HoverHandler {
-        id: cardHover
-        cursorShape: Qt.PointingHandCursor
-    }
-
-    TapHandler {
-        id: cardTap
-        onTapped: root.clicked()
-    }
-
     scale: cardTap.pressed ? 0.97 : 1.0
+
     Behavior on scale {
         NumberAnimation {
             duration: 110
@@ -46,8 +37,21 @@ ColumnLayout {
         }
     }
 
+    HoverHandler {
+        id: cardHover
+
+        cursorShape: Qt.PointingHandCursor
+    }
+
+    TapHandler {
+        id: cardTap
+
+        onTapped: root.clicked()
+    }
+
     Rectangle {
         id: previewBox
+
         Layout.fillWidth: true
         implicitHeight: Theme.px(76)
         radius: Theme.px(10)
@@ -68,6 +72,7 @@ ColumnLayout {
 
             Rectangle {
                 id: miniSidebar
+
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
@@ -139,6 +144,7 @@ ColumnLayout {
 
             Rectangle {
                 id: miniDivider
+
                 anchors.left: miniSidebar.right
                 anchors.leftMargin: Theme.px(4)
                 anchors.top: parent.top
@@ -160,6 +166,7 @@ ColumnLayout {
 
                 Rectangle {
                     id: miniAccentBar
+
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.margins: Theme.px(5)
@@ -182,6 +189,7 @@ ColumnLayout {
 
                 Rectangle {
                     id: miniHeaderLine
+
                     anchors.top: miniAccentBar.bottom
                     anchors.topMargin: Theme.px(4)
                     anchors.left: parent.left
@@ -193,6 +201,7 @@ ColumnLayout {
 
                 Rectangle {
                     id: miniBottomLeft
+
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     anchors.margins: Theme.px(5)
@@ -241,7 +250,13 @@ ColumnLayout {
 
         Row {
             id: customActionsRow
+
             readonly property bool shown: !root.isAddCard && !root.previewOnly && root.isCustom && (cardHover.hovered || editHover.hovered || delHover.hovered)
+
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            anchors.margins: Theme.px(5)
+            spacing: Theme.px(4)
             opacity: shown ? 1.0 : 0.0
             visible: opacity > 0
             scale: shown ? 1.0 : 0.9
@@ -260,11 +275,6 @@ ColumnLayout {
                 }
             }
 
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
-            anchors.margins: Theme.px(5)
-            spacing: Theme.px(4)
-
             Surface {
                 width: Theme.px(20)
                 height: Theme.px(20)
@@ -274,6 +284,7 @@ ColumnLayout {
 
                 HoverHandler {
                     id: editHover
+
                     cursorShape: Qt.PointingHandCursor
                 }
 
@@ -298,6 +309,7 @@ ColumnLayout {
 
                 HoverHandler {
                     id: delHover
+
                     cursorShape: Qt.PointingHandCursor
                 }
 

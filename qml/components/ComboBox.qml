@@ -1,3 +1,4 @@
+import QtQuick
 import QtQuick.Controls as QQC
 import GoalTracker
 
@@ -14,6 +15,7 @@ QQC.ComboBox {
 
     delegate: QQC.ItemDelegate {
         required property int index
+
         width: ListView.view.width
         height: Theme.px(34)
         highlighted: root.highlightedIndex === index
@@ -89,6 +91,7 @@ QQC.ComboBox {
                 duration: 150
                 easing.type: Easing.OutCubic
             }
+
             NumberAnimation {
                 property: "y"
                 from: root.height - Theme.px(4)
@@ -106,6 +109,7 @@ QQC.ComboBox {
                 duration: 120
                 easing.type: Easing.InCubic
             }
+
             NumberAnimation {
                 property: "y"
                 from: root.height + Theme.px(4)

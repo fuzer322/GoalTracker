@@ -1,3 +1,6 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import GoalTracker
 
 AbstractButton {
@@ -13,6 +16,7 @@ AbstractButton {
 
     contentItem: RowLayout {
         id: contentRow
+
         spacing: Theme.px(8)
 
         Surface {

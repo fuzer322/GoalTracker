@@ -1,3 +1,5 @@
+import QtQuick
+import QtQuick.Controls
 import GoalTracker
 
 AbstractButton {
@@ -5,8 +7,8 @@ AbstractButton {
 
     implicitWidth: Theme.px(56)
     implicitHeight: Theme.px(28)
-
     opacity: root.enabled ? 1.0 : 0.45
+
     Behavior on opacity {
         NumberAnimation {
             duration: 150

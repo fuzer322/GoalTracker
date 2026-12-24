@@ -27,6 +27,7 @@ RowLayout {
         implicitHeight: Theme.px(38)
         leftPadding: 0
         rightPadding: 0
+        onClicked: root.sortAscending = !root.sortAscending
 
         AppIcon {
             anchors.centerIn: parent
@@ -34,7 +35,5 @@ RowLayout {
             size: Theme.px(18)
             color: Theme.fontColor
         }
-
-        onClicked: root.sortAscending = !root.sortAscending
     }
 }

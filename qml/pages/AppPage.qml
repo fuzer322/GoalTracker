@@ -1,17 +1,20 @@
+import QtQuick
 import GoalTracker
 
 Surface {
     id: root
-    clip: true
+
+    property bool contentLocked: false
+    property string title: ""
+    property string subTitle: ""
+    property bool fillViewport: false
 
     default property alias content: contentLayout.data
     property alias headerActions: actionsRow.data
     property alias floatingFooter: footerLayer.data
     property alias overlayContent: overlayLayer.data
-    property bool contentLocked: false
-    property string title: ""
-    property string subTitle: ""
-    property bool fillViewport: false
+
+    clip: true
 
     function scrollToItem(targetItem) {
         if (!targetItem || !flickable)
@@ -26,6 +29,7 @@ Surface {
 
     NumberAnimation {
         id: scrollAnim
+
         target: flickable
         property: "contentY"
         duration: 340
@@ -62,6 +66,7 @@ Surface {
 
             ColumnLayout {
                 id: titleCol
+
                 Layout.fillWidth: true
                 spacing: Theme.px(2)
 
@@ -85,6 +90,7 @@ Surface {
 
             RowLayout {
                 id: actionsRow
+
                 spacing: Theme.px(8)
             }
         }
@@ -99,33 +105,34 @@ Surface {
 
         Flickable {
             id: flickable
+
+            property real activeFooterHeight: footerLayer.childrenRect.height > 0 ? (footerLayer.childrenRect.height + Theme.px(20)) : 0
+
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.topMargin: Theme.px(6)
             Layout.bottomMargin: Theme.px(10)
             clip: true
-
             contentWidth: width
-            readonly property real activeFooterHeight: footerLayer.childrenRect.height > 0 ? (footerLayer.childrenRect.height + Theme.px(20)) : 0
             contentHeight: contentLayout.implicitHeight + Theme.px(40) + activeFooterHeight
             boundsBehavior: Flickable.StopAtBounds
 
             ScrollBar.vertical: ScrollBar {
                 id: vBar
-                readonly property bool needScroll: flickable.contentHeight > flickable.height
+
+                property bool needScroll: flickable.contentHeight > flickable.height
 
                 policy: ScrollBar.AsNeeded
                 enabled: needScroll
-
                 opacity: needScroll ? 1.0 : 0
+                implicitWidth: Theme.px(8)
+                padding: Theme.px(2)
+
                 Behavior on opacity {
                     NumberAnimation {
                         duration: 150
                     }
                 }
-
-                implicitWidth: Theme.px(8)
-                padding: Theme.px(2)
 
                 contentItem: Rectangle {
                     radius: width / 2
@@ -150,6 +157,7 @@ Surface {
 
             ColumnLayout {
                 id: contentLayout
+
                 anchors.top: parent.top
                 anchors.topMargin: Theme.px(20)
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -162,6 +170,7 @@ Surface {
 
     Item {
         id: footerLayer
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -171,6 +180,7 @@ Surface {
 
     Item {
         id: overlayLayer
+
         anchors.fill: parent
     }
 }

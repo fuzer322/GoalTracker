@@ -41,27 +41,27 @@ QVariant GoalModel::data(const QModelIndex& index, int role) const {
         return QVariant();
     }
 
-    QVariantMap goal = m_goals[index.row()].toMap();
+    const QVariantMap goal = m_goals[index.row()].toMap();
 
     switch (role) {
         case IdRole:
-            return goal["id"];
+            return goal.value("id");
         case TitleRole:
-            return goal["title"];
+            return goal.value("title");
         case DescRole:
-            return goal["desc"];
+            return goal.value("desc");
         case StartDateRole:
-            return goal["startDate"];
+            return goal.value("startDate");
         case DeadlineRole:
-            return goal["deadline"];
+            return goal.value("deadline");
         case StatusRole:
-            return goal["status"];
+            return goal.value("status");
         case IsArchivedRole:
-            return goal["isArchived"];
+            return goal.value("isArchived");
         case ProgressRole:
-            return goal["progress"];
+            return goal.value("progress");
         case TasksRole:
-            return goal["tasks"];
+            return goal.value("tasks");
         default:
             return QVariant();
     }

@@ -5,6 +5,7 @@ TextField {
     id: root
 
     property string hexValue: "#3b82f6"
+
     readonly property bool isValidHex: /^#[0-9a-fA-F]{6}$/.test(text)
     readonly property color parsedColor: isValidHex ? Qt.color(text) : Qt.color("#000000")
 
@@ -25,6 +26,19 @@ TextField {
         var norm = normalizeHex(hexValue);
         if (text !== norm && !activeFocus) {
             text = norm;
+        }
+    }
+
+    onTextEdited: {
+        var oldPos = cursorPosition;
+        var rawBefore = text.slice(0, oldPos).replace(/[^0-9a-fA-F]/g, "").length;
+        var norm = normalizeHex(text);
+        if (text !== norm) {
+            text = norm;
+        }
+        cursorPosition = Math.min(norm.length, 1 + rawBefore);
+        if (root.isValidHex) {
+            root.hexValue = norm.toLowerCase();
         }
     }
 
@@ -51,7 +65,6 @@ TextField {
         }
     }
 
-    // Квадрат предпросмотра цвета справа внутри поля
     Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: Theme.px(8)
@@ -62,18 +75,5 @@ TextField {
         color: root.isValidHex ? root.parsedColor : "transparent"
         border.width: Theme.px(1)
         border.color: Theme.border
-    }
-
-    onTextEdited: {
-        var oldPos = cursorPosition;
-        var rawBefore = text.slice(0, oldPos).replace(/[^0-9a-fA-F]/g, "").length;
-        var norm = normalizeHex(text);
-        if (text !== norm) {
-            text = norm;
-        }
-        cursorPosition = Math.min(norm.length, 1 + rawBefore);
-        if (root.isValidHex) {
-            root.hexValue = norm.toLowerCase();
-        }
     }
 }

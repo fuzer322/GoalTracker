@@ -46,68 +46,60 @@ qt_add_qml_module(appGoalTracker
     URI GoalTracker
     VERSION 1.0
     RESOURCE_PREFIX /
-    IMPORTS
-        QtQuick
-        QtQuick.Controls
-        QtQuick.Layouts
-        QtCore
     SOURCES
-        src/SettingsManager.h
-        src/SettingsManager.cpp
-        src/ReminderManager.h
-        src/ReminderManager.cpp
-        src/DatabaseManager.h
         src/DatabaseManager.cpp
-        src/GoalModel.h
+        src/DatabaseManager.h
         src/GoalModel.cpp
+        src/GoalModel.h
+        src/ReminderManager.cpp
+        src/ReminderManager.h
+        src/SettingsManager.cpp
+        src/SettingsManager.h
     QML_FILES
         qml/Main.qml
         qml/pages/AppPage.qml
+        qml/pages/Calendar.qml
         qml/pages/Dashboard.qml
-        qml/pages/Goals.qml
         qml/pages/GoalEditor.qml
+        qml/pages/Goals.qml
         qml/pages/Settings.qml
         qml/pages/ThemesPage.qml
-        qml/pages/Calendar.qml
         qml/pages/WeekCalendar.qml
         qml/styles/Theme.qml
         qml/styles/ThemePresets.qml
+        qml/components/ActionMenu.qml
         qml/components/AppIcon.qml
-        qml/components/Sidebar.qml
+        qml/components/But.qml
+        qml/components/CalendarTaskCard.qml
         qml/components/Checkbox.qml
-        qml/components/NavButton.qml
+        qml/components/ComboBox.qml
         qml/components/ConfirmDialog.qml
-        qml/components/GoalCompletedDialog.qml
-        qml/components/TaskReminderDialog.qml
-        qml/components/ToastNotification.qml
         qml/components/DateTimeField.qml
-        qml/components/HexColorField.qml
         qml/components/Divider.qml
         qml/components/GoalCard.qml
-        qml/components/But.qml
-        qml/components/SectionCard.qml
-        qml/components/CalendarTaskCard.qml
-        qml/components/ThemeCard.qml
-        qml/components/Surface.qml
+        qml/components/GoalCompletedDialog.qml
+        qml/components/HexColorField.qml
         qml/components/Label.qml
-        qml/components/Slider.qml
+        qml/components/NavButton.qml
         qml/components/ProgressBar.qml
+        qml/components/SectionCard.qml
+        qml/components/Sidebar.qml
+        qml/components/Slider.qml
+        qml/components/SortControl.qml
+        qml/components/Surface.qml
+        qml/components/Switch.qml
         qml/components/TaskPreview.qml
+        qml/components/TaskReminderDialog.qml
         qml/components/TextArea.qml
         qml/components/TextField.qml
-        qml/components/ComboBox.qml
-        qml/components/Switch.qml
-        qml/components/ActionMenu.qml
-        qml/components/SortControl.qml
+        qml/components/ThemeCard.qml
+        qml/components/ToastNotification.qml
     RESOURCES
         README.md
         ${FONT_FILES}
         ${SVG_FILES}
 )
 
-# Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
-# If you are developing for iOS or macOS you should consider setting an
-# explicit, fixed bundle identifier manually though.
 set_target_properties(appGoalTracker PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
@@ -124,8 +116,11 @@ target_link_libraries(appGoalTracker
         Qt6::Gui
 )
 
-target_include_directories(appGoalTracker PRIVATE src)
+if(NOT BUILD_SHARED_LIBS AND COMMAND qt_import_qml_plugins)
+    qt_import_qml_plugins(appGoalTracker)
+endif()
 
+target_include_directories(appGoalTracker PRIVATE src)
 
 include(GNUInstallDirs)
 install(TARGETS appGoalTracker

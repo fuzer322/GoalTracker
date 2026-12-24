@@ -4,8 +4,13 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
+#include <QtPlugin>
 
 #include "DatabaseManager.h"
+
+#if defined(QT_STATIC)
+Q_IMPORT_PLUGIN(QSQLiteDriverPlugin)
+#endif
 
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
@@ -13,15 +18,20 @@ int main(int argc, char* argv[]) {
     app.setOrganizationName("fuzer322");
     app.setApplicationName("GoalTracker");
 
-    DatabaseManager::instance()->initDatabase();
-
     QQuickStyle::setStyle("Basic");
-    QDirIterator it(":/GoalTracker/fonts", {"*.ttf"}, QDir::Files);
+
+    if (!DatabaseManager::instance()->initDatabase()) {
+        return -1;
+    }
+
+    QDirIterator it(":/GoalTracker/fonts", {"*.ttf", "*.otf"}, QDir::Files);
     QString fontFamily;
 
     while (it.hasNext()) {
         int id = QFontDatabase::addApplicationFont(it.next());
-        if (id != -1 && fontFamily.isEmpty()) fontFamily = QFontDatabase::applicationFontFamilies(id).at(0);
+        if (id != -1 && fontFamily.isEmpty()) {
+            fontFamily = QFontDatabase::applicationFontFamilies(id).at(0);
+        }
     }
 
     if (!fontFamily.isEmpty()) {

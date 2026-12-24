@@ -1,6 +1,9 @@
+import QtQuick
 import GoalTracker
 
 Rectangle {
+    id: root
+
     radius: Theme.px(8)
     color: Theme.surface
     border.width: 0

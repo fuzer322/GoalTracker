@@ -1,3 +1,6 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import GoalTracker
 
 Dialog {
@@ -7,28 +10,40 @@ Dialog {
     property string message: ""
     property string cancelText: "Отмена"
     property string confirmText: "Подтвердить"
+    property bool modalCounted: false
 
     signal confirmed
 
     anchors.centerIn: Overlay.overlay
     width: Theme.px(360)
     padding: Theme.px(20)
-
     modal: true
+    focus: true
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+    onOpened: {
+        if (!modalCounted) {
+            modalCounted = true;
+            Theme.modalCount++;
+        }
+    }
+
+    onClosed: {
+        if (modalCounted) {
+            modalCounted = false;
+            Theme.modalCount = Math.max(0, Theme.modalCount - 1);
+        }
+    }
+
     Overlay.modal: Rectangle {
         color: Qt.alpha("#000000", 0.52)
+
         Behavior on color {
             ColorAnimation {
                 duration: 180
             }
         }
     }
-
-    focus: true
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-
-    onAboutToShow: Theme.modalCount++
-    onClosed: Theme.modalCount = Math.max(0, Theme.modalCount - 1)
 
     enter: Transition {
         NumberAnimation {

@@ -24,7 +24,10 @@ bool DatabaseManager::initDatabase() {
     m_db = QSqlDatabase::addDatabase("QSQLITE");
     m_db.setDatabaseName(getDatabasePath());
 
-    if (!m_db.open()) return false;
+    if (!m_db.open()) {
+        emit operationFailed("Не удалось открыть базу данных.");
+        return false;
+    }
 
     QSqlQuery pragmaQuery(m_db);
     pragmaQuery.exec("PRAGMA foreign_keys = ON;");
@@ -92,13 +95,9 @@ void DatabaseManager::recalculateGoalStatus(int goalId, bool triggeredByTaskAdd)
     if (triggeredByTaskAdd && currentStatus == "Создана" && totalTasks > 0) {
         newStatus = "Активна";
     } else if (totalTasks > 0 && completedTasks == totalTasks) {
-        if (currentStatus == "Активна") {
-            newStatus = "Завершена";
-        }
+        if (currentStatus == "Активна") newStatus = "Завершена";
     } else if (totalTasks > 0 && completedTasks < totalTasks) {
-        if (currentStatus == "Завершена") {
-            newStatus = "Активна";
-        }
+        if (currentStatus == "Завершена") newStatus = "Активна";
     }
 
     if (newStatus != currentStatus) {
@@ -132,6 +131,7 @@ int DatabaseManager::addGoal(const QString& title, const QString& desc, const QS
         emit goalsChanged();
         return newId;
     }
+    emit operationFailed("Не удалось создать цель.");
     return -1;
 }
 
@@ -187,7 +187,10 @@ int DatabaseManager::copyGoal(int goalId) {
     query.prepare("SELECT title, desc, deadline FROM goals WHERE id = ?");
     query.addBindValue(goalId);
 
-    if (!query.exec() || !query.next()) return -1;
+    if (!query.exec() || !query.next()) {
+        emit operationFailed("Не удалось найти исходную цель для копирования.");
+        return -1;
+    }
 
     QString title = query.value("title").toString() + " (Копия)";
     QString desc = query.value("desc").toString();
@@ -227,9 +230,7 @@ QVariantList DatabaseManager::getAllGoals() const {
         int totalTasks = tasksList.size();
         int completedTasks = 0;
         for (const QVariant& taskV : tasksList) {
-            if (taskV.toMap()["isCompleted"].toBool()) {
-                completedTasks++;
-            }
+            if (taskV.toMap()["isCompleted"].toBool()) completedTasks++;
         }
         map["progress"] = totalTasks > 0 ? qRound((completedTasks * 100.0) / totalTasks) : 0;
 
@@ -244,7 +245,6 @@ int DatabaseManager::addTask(int goalId, const QString& title, const QString& de
     query.prepare(
         "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) "
         "VALUES (?, ?, ?, ?, 0, 0)");
-
     query.addBindValue(goalId);
     query.addBindValue(title);
     query.addBindValue(desc);
@@ -256,6 +256,7 @@ int DatabaseManager::addTask(int goalId, const QString& title, const QString& de
         emit tasksChanged(goalId);
         return newId;
     }
+    emit operationFailed("Не удалось добавить этап.");
     return -1;
 }
 
@@ -266,7 +267,7 @@ bool DatabaseManager::updateTask(int taskId, const QString& title, const QString
     QSqlQuery query(m_db);
     query.prepare(
         "UPDATE tasks "
-        "SET title = ?, desc = ?, deadline = ?, notified = 0  "
+        "SET title = ?, desc = ?, deadline = ?, notified = 0 "
         "WHERE id = ?");
     query.addBindValue(title);
     query.addBindValue(desc);
@@ -301,7 +302,10 @@ int DatabaseManager::copyTask(int taskId) {
     query.prepare("SELECT goal_id, title, desc, deadline FROM tasks WHERE id = ?");
     query.addBindValue(taskId);
 
-    if (!query.exec() || !query.next()) return -1;
+    if (!query.exec() || !query.next()) {
+        emit operationFailed("Не удалось найти этап для копирования.");
+        return -1;
+    }
 
     int goalId = query.value("goal_id").toInt();
     QString title = query.value("title").toString() + " (Копия)";
@@ -309,10 +313,11 @@ int DatabaseManager::copyTask(int taskId) {
     QString origDeadlineStr = query.value("deadline").toString();
 
     QDateTime leftDt = QDateTime::fromString(origDeadlineStr, "yyyy.MM.dd HH:mm");
+    if (!leftDt.isValid()) leftDt = QDateTime::fromString(origDeadlineStr, "yyyy.MM.dd");
     if (!leftDt.isValid()) {
-        leftDt = QDateTime::fromString(origDeadlineStr, "yyyy.MM.dd");
+        emit operationFailed("Некорректный срок исходного этапа.");
+        return -1;
     }
-    if (!leftDt.isValid()) return -1;
 
     QDateTime rightDt;
     QSqlQuery nextTaskQuery(m_db);
@@ -338,20 +343,24 @@ int DatabaseManager::copyTask(int taskId) {
         }
     }
 
-    if (!rightDt.isValid()) return -1;
-
-    qint64 hourSec = 300;
-    qint64 leftSec = leftDt.toSecsSinceEpoch();
-    qint64 rightSec = rightDt.toSecsSinceEpoch();
-
-    qint64 minSec = (leftSec / hourSec + 1) * hourSec;
-    qint64 maxSec = ((rightSec - 1) / hourSec) * hourSec;
-
-    if (minSec > maxSec) {
+    if (!rightDt.isValid()) {
+        emit operationFailed("Не удалось определить верхнюю границу для копии этапа.");
         return -1;
     }
 
-    qint64 midSec = ((minSec + maxSec) / 2 / hourSec) * hourSec;
+    constexpr qint64 stepSec = 300;
+    qint64 leftSec = leftDt.toSecsSinceEpoch();
+    qint64 rightSec = rightDt.toSecsSinceEpoch();
+
+    qint64 minSec = (leftSec / stepSec + 1) * stepSec;
+    qint64 maxSec = ((rightSec - 1) / stepSec) * stepSec;
+
+    if (minSec > maxSec) {
+        emit operationFailed("Нет свободного окна (кратно 5 мин) для вставки копии этапа.");
+        return -1;
+    }
+
+    qint64 midSec = ((minSec + maxSec) / 2 / stepSec) * stepSec;
     qint64 targetSec = qBound(minSec, midSec, maxSec);
     QString newDeadline = QDateTime::fromSecsSinceEpoch(targetSec).toString("yyyy.MM.dd HH:mm");
 
@@ -410,7 +419,10 @@ QVariantList DatabaseManager::getTasksForGoal(int goalId) const {
 
 bool DatabaseManager::saveGoalWithTasks(int goalId, const QString& title, const QString& desc, const QString& deadline,
                                         const QString& status, const QString& startDate, const QVariantList& tasks) {
-    m_db.transaction();
+    if (!m_db.transaction()) {
+        emit operationFailed("Не удалось открыть транзакцию сохранения.");
+        return false;
+    }
 
     QSqlQuery goalQ(m_db);
     goalQ.prepare(
@@ -426,6 +438,7 @@ bool DatabaseManager::saveGoalWithTasks(int goalId, const QString& title, const 
 
     if (!goalQ.exec()) {
         m_db.rollback();
+        emit operationFailed("Ошибка сохранения параметров цели.");
         return false;
     }
 
@@ -453,7 +466,11 @@ bool DatabaseManager::saveGoalWithTasks(int goalId, const QString& title, const 
             updQ.addBindValue(tDeadline);
             updQ.addBindValue(tId);
             updQ.addBindValue(goalId);
-            updQ.exec();
+            if (!updQ.exec()) {
+                m_db.rollback();
+                emit operationFailed("Ошибка обновления этапа цели.");
+                return false;
+            }
         } else {
             QSqlQuery insQ(m_db);
             insQ.prepare(
@@ -464,28 +481,41 @@ bool DatabaseManager::saveGoalWithTasks(int goalId, const QString& title, const 
             insQ.addBindValue(tDesc);
             insQ.addBindValue(tDeadline);
             insQ.addBindValue(tDone ? 1 : 0);
-            if (insQ.exec()) {
-                keptIds.insert(insQ.lastInsertId().toInt());
+            if (!insQ.exec()) {
+                m_db.rollback();
+                emit operationFailed("Ошибка добавления этапа цели.");
+                return false;
             }
+            keptIds.insert(insQ.lastInsertId().toInt());
         }
     }
 
     QSqlQuery selQ(m_db);
     selQ.prepare("SELECT id FROM tasks WHERE goal_id = ?");
     selQ.addBindValue(goalId);
-    if (selQ.exec()) {
-        while (selQ.next()) {
-            int existingId = selQ.value(0).toInt();
-            if (!keptIds.contains(existingId)) {
-                QSqlQuery delQ(m_db);
-                delQ.prepare("DELETE FROM tasks WHERE id = ?");
-                delQ.addBindValue(existingId);
-                delQ.exec();
+    if (!selQ.exec()) {
+        m_db.rollback();
+        emit operationFailed("Ошибка проверки этапов цели.");
+        return false;
+    }
+    while (selQ.next()) {
+        int existingId = selQ.value(0).toInt();
+        if (!keptIds.contains(existingId)) {
+            QSqlQuery delQ(m_db);
+            delQ.prepare("DELETE FROM tasks WHERE id = ?");
+            delQ.addBindValue(existingId);
+            if (!delQ.exec()) {
+                m_db.rollback();
+                emit operationFailed("Ошибка удаления устаревшего этапа.");
+                return false;
             }
         }
     }
 
-    m_db.commit();
+    if (!m_db.commit()) {
+        emit operationFailed("Ошибка фиксации изменений в базе данных.");
+        return false;
+    }
 
     recalculateGoalStatus(goalId, status == "Создана" && !tasks.isEmpty());
     emit goalsChanged();
@@ -494,156 +524,100 @@ bool DatabaseManager::saveGoalWithTasks(int goalId, const QString& title, const 
 }
 
 void DatabaseManager::seedDemoData() {
-    m_db.transaction();
-    {
-        QSqlQuery query(m_db);
-        query.exec("DELETE FROM tasks");
-        query.exec("DELETE FROM goals");
+    if (!m_db.transaction()) return;
 
-        QDateTime now = QDateTime::currentDateTime();
-        QDate today = now.date();
+    QSqlQuery query(m_db);
+    query.exec("DELETE FROM tasks");
+    query.exec("DELETE FROM goals");
 
-        auto fmt = [](const QDateTime& dt) { return dt.toString("yyyy.MM.dd HH:mm"); };
-        auto atDay = [&today](int daysOffset, int hour, int minute = 0) {
-            return QDateTime(today.addDays(daysOffset), QTime(hour, minute)).toString("yyyy.MM.dd HH:mm");
-        };
+    QDateTime now = QDateTime::currentDateTime();
+    QDate today = now.date();
 
-        auto insertGoal = [&](const QString& title, const QString& desc, const QString& startStr, const QString& endStr,
-                              const QString& status, bool archived) -> int {
-            query.prepare(
-                "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) "
-                "VALUES (?, ?, ?, ?, ?, ?)");
-            query.addBindValue(title);
-            query.addBindValue(desc);
-            query.addBindValue(startStr);
-            query.addBindValue(endStr);
-            query.addBindValue(status);
-            query.addBindValue(archived ? 1 : 0);
-            query.exec();
-            return query.lastInsertId().toInt();
-        };
+    auto fmt = [](const QDateTime& dt) { return dt.toString("yyyy.MM.dd HH:mm"); };
+    auto atDay = [&today](int daysOffset, int hour, int minute = 0) {
+        return QDateTime(today.addDays(daysOffset), QTime(hour, minute)).toString("yyyy.MM.dd HH:mm");
+    };
 
-        auto insertTask = [&](int goalId, const QString& title, const QString& desc, const QString& deadlineStr,
-                              bool done) {
-            query.prepare(
-                "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) "
-                "VALUES (?, ?, ?, ?, ?, ?)");
-            query.addBindValue(goalId);
-            query.addBindValue(title);
-            query.addBindValue(desc);
-            query.addBindValue(deadlineStr);
-            query.addBindValue(done ? 1 : 0);
-            query.addBindValue(done ? 1 : 0);
-            query.exec();
-        };
+    auto insertGoal = [&](const QString& title, const QString& desc, const QString& startStr, const QString& endStr,
+                          const QString& status, bool archived) -> int {
+        query.prepare(
+            "INSERT INTO goals (title, desc, start_date, deadline, status, is_archived) "
+            "VALUES (?, ?, ?, ?, ?, ?)");
+        query.addBindValue(title);
+        query.addBindValue(desc);
+        query.addBindValue(startStr);
+        query.addBindValue(endStr);
+        query.addBindValue(status);
+        query.addBindValue(archived ? 1 : 0);
+        query.exec();
+        return query.lastInsertId().toInt();
+    };
 
-        int id = -1;
+    auto insertTask = [&](int goalId, const QString& title, const QString& desc, const QString& deadlineStr,
+                          bool done) {
+        query.prepare(
+            "INSERT INTO tasks (goal_id, title, desc, deadline, is_completed, notified) "
+            "VALUES (?, ?, ?, ?, ?, ?)");
+        query.addBindValue(goalId);
+        query.addBindValue(title);
+        query.addBindValue(desc);
+        query.addBindValue(deadlineStr);
+        query.addBindValue(done ? 1 : 0);
+        query.addBindValue(done ? 1 : 0);
+        query.exec();
+    };
 
-        qint64 step5Min = 5 * 60;
-        qint64 targetEpoch = ((now.toSecsSinceEpoch() + 35 * 60 + step5Min - 1) / step5Min) * step5Min;
-        QDateTime soonTaskDt = QDateTime::fromSecsSinceEpoch(targetEpoch);
+    constexpr qint64 stepSec = 300;
+    qint64 targetEpoch = ((now.toSecsSinceEpoch() + 35 * 60 + stepSec - 1) / stepSec) * stepSec;
+    QDateTime soonTaskDt = QDateTime::fromSecsSinceEpoch(targetEpoch);
 
-        id = insertGoal("Сдать отчёт по лабораторной работе",
-                        "Проверить расчёты, оформить графики и отправить файл преподавателю до дедлайна.",
-                        fmt(now.addSecs(-3 * 3600)), fmt(soonTaskDt.addDays(2)), "Активна", false);
-        insertTask(id, "Свести экспериментальные данные в таблицу", "Проверить единицы измерения и погрешности",
-                   fmt(now.addSecs(-3600)), true);
-        insertTask(id, "Отправить готовый отчёт на проверку", "Загрузить PDF в учебный портал", fmt(soonTaskDt), false);
-        insertTask(id, "Подготовить устные ответы на контрольные вопросы", "Повторить теорию по методичке",
-                   fmt(soonTaskDt.addDays(1)), false);
+    int id =
+        insertGoal("Подтянуть математику к пробнику", "Разобрать задания второй части и закрепить темы до экзамена.",
+                   atDay(-25, 10), atDay(-1, 20), "Завершена", false);
+    insertTask(id, "Повторить тригонометрию", "Формулы и базовые уравнения", atDay(-20, 18), true);
+    insertTask(id, "Разобрать стереометрию", "Сечения многогранников", atDay(-12, 19), true);
+    insertTask(id, "Решить два пробных варианта", "Контроль времени", atDay(-5, 20), true);
 
-        id = insertGoal("Подтянуть математику к пробнику",
-                        "Разобрать сложные задания первой и второй части и прорешать варианты.", atDay(-35, 10),
-                        atDay(-2, 20), "Завершена", false);
-        insertTask(id, "Повторить формулы тригонометрии", "Выписать основные тождества и решить 15 примеров",
-                   atDay(-28, 18), true);
-        insertTask(id, "Разобрать задачи по стереометрии", "Потренироваться строить сечения в пирамиде и призме",
-                   atDay(-19, 19), true);
-        insertTask(id, "Решить два полных пробных варианта", "Засечь время как на настоящем экзамене", atDay(-10, 20),
-                   true);
-        insertTask(id, "Сделать работу над ошибками", "Разобрать с учителем номера, где были недочёты", atDay(-3, 19),
-                   true);
+    id = insertGoal("Подготовить проект по физике к защите",
+                    "Собрать установку, провести замеры и оформить презентацию.", atDay(-6, 10), atDay(14, 20),
+                    "Активна", false);
+    insertTask(id, "Утвердить тему и план", "Список приборов и гипотеза", atDay(-3, 18), true);
+    insertTask(id, "Собрать экспериментальную установку", "Проверка датчиков", atDay(1, 18), false);
+    insertTask(id, "Провести серию измерений", "Таблица с погрешностями", atDay(5, 19), false);
+    insertTask(id, "Сделать презентацию и речь", "Репетиция выступления", atDay(11, 18), false);
 
-        id = insertGoal("Выучить 200 новых слов по испанскому",
-                        "Учить понемногу каждую неделю, чтобы свободнее читать тексты и понимать речь.", atDay(-5, 10),
-                        atDay(85, 21), "Активна", false);
-        insertTask(id, "Составить список слов по темам", "Выписать лексику про учёбу, путешествия и технологии",
-                   atDay(-1, 18), true);
-        insertTask(id, "Выучить первые 40 слов", "Повторять карточки по 15 минут перед сном", atDay(10, 20), false);
-        insertTask(id, "Выучить ещё 40 слов и составить с ними фразы",
-                   "Придумать по одному предложению на каждое слово", atDay(29, 20), false);
-        insertTask(id, "Пройти мини-тест на половину списка", "Проверить себя без подглядывания в тетрадь",
-                   atDay(47, 19), false);
-        insertTask(id, "Выучить оставшиеся слова", "Закрепить сложные глаголы и прилагательные", atDay(70, 20), false);
-        insertTask(id, "Повторить все 200 слов целиком", "Итоговая проверка по всем карточкам", atDay(84, 20), false);
+    id = insertGoal("Выучить английский до уровня B1", "Системная практика чтения, лексики и аудирования.",
+                    atDay(-10, 10), atDay(30, 21), "Активна", false);
+    insertTask(id, "Пройти входной тест", "Определить слабые темы", atDay(-7, 18), true);
+    insertTask(id, "Выучить 300 базовых слов", "Карточки с примерами", atDay(0, 20), true);
+    insertTask(id, "Повторить времена глаголов", "Практика в предложениях", atDay(4, 19), false);
+    insertTask(id, "Прочитать адаптированную книгу", "Разбор новой лексики", atDay(12, 20), false);
+    insertTask(id, "Пройти итоговый тест B1", "Проверка результата", atDay(24, 19), false);
 
-        id = insertGoal("Подготовить проект по физике к защите",
-                        "Собрать установку, провести замеры и сделать понятную презентацию для комиссии.",
-                        atDay(-19, 10), atDay(26, 18), "Активна", false);
-        insertTask(id, "Выбрать тему и утвердить план с учителем", "Определиться с опытом и списком приборов",
-                   atDay(-15, 16), true);
-        insertTask(id, "Собрать экспериментальную установку", "Проверить работу датчиков и сделать фото сборки",
-                   atDay(-8, 18), true);
-        insertTask(id, "Провести серию измерений и записать таблицу", "Сделать по 5 замеров для точности расчётов",
-                   atDay(-2, 19), true);
-        insertTask(id, "Оформить текстовую часть и графики", "Добавить выводы и сравнение с теорией", atDay(2, 18),
-                   false);
-        insertTask(id, "Сделать слайды презентации", "Подготовить 8–10 наглядных слайдов без лишнего текста",
-                   atDay(16, 19), false);
-        insertTask(id, "Отрепетировать выступление на 7 минут",
-                   "Проговорить речь по таймеру и подготовить ответы на вопросы", atDay(24, 18), false);
+    id = insertGoal("Сдать отчёт по лабораторной работе", "Проверить расчёты, оформить графики и отправить отчёт.",
+                    fmt(now.addSecs(-3 * 3600)), fmt(soonTaskDt.addDays(4)), "Активна", false);
+    insertTask(id, "Свести данные в таблицу", "Единицы измерения и погрешности", fmt(now.addSecs(-3600)), true);
+    insertTask(id, "Оформить графики", "Подписи осей и легенда", fmt(soonTaskDt), false);
+    insertTask(id, "Написать выводы", "Сравнение с теорией", atDay(1, 19), false);
+    insertTask(id, "Отправить PDF преподавателю", "Проверка перед отправкой", atDay(2, 18), false);
+    insertTask(id, "Подготовить ответы на вопросы", "Повторить методичку", atDay(3, 17), false);
 
-        id = insertGoal("Навести порядок в комнате и на рабочем столе",
-                        "Разобрать старые тетради, провода и подготовить удобное место для занятий.", atDay(-10, 12),
-                        atDay(7, 21), "Активна", false);
-        insertTask(id, "Разобрать бумаги и старые тетради за 10 класс",
-                   "Оставить только нужные конспекты и справочники", atDay(-7, 18), true);
-        insertTask(id, "Спрятать и подписать кабели за столом", "Скрепить провода стяжками, чтобы не путались",
-                   atDay(-4, 19), true);
-        insertTask(id, "Навести порядок на книжных полках", "Расставить учебники и художественные книги по разделам",
-                   atDay(-2, 20), true);
-        insertTask(id, "Протереть пыль и почистить клавиатуру с монитором", "Убрать всё лишнее со столешницы",
-                   atDay(-1, 21), true);
-        insertTask(id, "Вынести коробки и ненужные вещи", "Освободить место в шкафу перед выходными", atDay(5, 19),
-                   false);
+    id = insertGoal("Научиться собирать кубик Рубика за минуту", "Отработать базовый алгоритм и ускорение.",
+                    atDay(-30, 12), atDay(-5, 20), "Отменена", false);
+    insertTask(id, "Смазать и настроить механизм", "Плавное вращение граней", atDay(-25, 18), true);
+    insertTask(id, "Собрать первые два слоя", "Алгоритмы F2L", atDay(-15, 19), false);
 
-        id = insertGoal("Научиться собирать кубик Рубика за минуту",
-                        "Освоить базовый метод и ускорить сборку с помощью формул.", atDay(-49, 12), atDay(-15, 20),
-                        "Отменена", false);
-        insertTask(id, "Смазать кубик и настроить натяжение", "Чтобы грани крутились плавно без заеданий",
-                   atDay(-44, 18), true);
-        insertTask(id, "Выучить сборку первых двух слоёв", "Отработать алгоритмы до автоматизма", atDay(-32, 19),
-                   false);
-        insertTask(id, "Запомнить формулы верхнего слоя", "Потренироваться на время с секундомером", atDay(-18, 18),
-                   false);
+    id = insertGoal("Прочитать «Преступление и наказание»", "Дочитать роман и выписать цитаты для сочинения.",
+                    atDay(-8, 10), atDay(12, 21), "Активна", false);
+    insertTask(id, "Части 1–2", "Завязка и герои", atDay(-4, 20), true);
+    insertTask(id, "Части 3–4", "Ключевые диалоги", atDay(2, 20), true);
+    insertTask(id, "Части 5–6", "Развязка и эпилог", atDay(6, 20), true);
+    insertTask(id, "Выписать цитаты", "Темы выбора и совести", atDay(9, 19), true);
+    insertTask(id, "Написать тезисы сочинения", "Проверка аргументов", atDay(11, 18), false);
 
-        id = insertGoal("Прочитать «Преступление и наказание» по программе",
-                        "Дочитать роман до конца четверти и выписать цитаты для сочинения.", atDay(-40, 10),
-                        atDay(8, 21), "Активна", false);
-        insertTask(id, "Прочитать первую и вторую части", "Познакомиться с завязкой и основными героями",
-                   atDay(-25, 20), true);
-        insertTask(id, "Прочитать третью часть романа", "Отметить ключевые споры и диалоги", atDay(3, 20), false);
-        insertTask(id, "Прочитать четвёртую и пятую части", "Записать краткий пересказ событий по главам", atDay(5, 20),
-                   false);
-        insertTask(id, "Дочитать шестую часть и эпилог", "Завершить чтение полного текста книги", atDay(7, 19), false);
-        insertTask(id, "Выписать 10 цитат для итогового сочинения", "Сгруппировать цитаты по темам выбора и совести",
-                   atDay(8, 18), false);
+    insertGoal("Накопить на беспроводные наушники", "Откладывать средства до конца сезона.", atDay(0, 0), atDay(60, 20),
+               "Создана", false);
 
-        insertGoal("Накопить на новые беспроводные наушники",
-                   "Откладывать с карманных денег и подработки до конца сезона.", atDay(0, 0), atDay(130, 20),
-                   "Создана", false);
-
-        id = insertGoal("Сдать нормативы ГТО по бегу и подтягиваниям",
-                        "Подготовиться к школьному дню здоровья и сдать на золотой знак.", atDay(-95, 10),
-                        atDay(-60, 18), "Завершена", true);
-        insertTask(id, "Проверить текущие результаты на стадионе", "Засечь время на 100 метров и 2 километра",
-                   atDay(-85, 17), true);
-        insertTask(id, "Тренироваться на турнике 3 раза в неделю", "Довести количество подтягиваний до норматива",
-                   atDay(-70, 18), true);
-        insertTask(id, "Пройти официальную сдачу нормативов", "Сдать бег, подтягивания и наклон вперёд", atDay(-62, 15),
-                   true);
-    }
     m_db.commit();
-
     emit goalsChanged();
 }

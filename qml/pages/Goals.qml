@@ -1,30 +1,40 @@
+import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 Item {
     id: root
-    clip: true
 
     property var goalModel
     property int selectedGoalId: -1
     property bool editorOpen: false
-    readonly property bool isEditingGoal: root.editorOpen && goalEditor.editMode
+    property int sortMode: 0
+    property bool sortAscending: true
+    property var groupedSections: []
 
+    readonly property bool isEditingGoal: root.editorOpen && goalEditor.editMode
     readonly property bool showCreated: SettingsManager.filterCreated
     readonly property bool showActive: SettingsManager.filterActive
     readonly property bool showCompleted: SettingsManager.filterCompleted
     readonly property bool showCancelled: SettingsManager.filterCancelled
     readonly property bool showArchived: SettingsManager.filterArchived
 
-    property int sortMode: 0
-    property bool sortAscending: true
+    clip: true
 
-    property var groupedSections: []
+    Component.onCompleted: rebuildGroups()
+    onGoalModelChanged: rebuildGroups()
+    onShowCreatedChanged: rebuildGroups()
+    onShowActiveChanged: rebuildGroups()
+    onShowCompletedChanged: rebuildGroups()
+    onShowCancelledChanged: rebuildGroups()
+    onShowArchivedChanged: rebuildGroups()
+    onSortModeChanged: rebuildGroups()
+    onSortAscendingChanged: rebuildGroups()
 
     function openGoalAtTask(goalId, taskId) {
         root.openEditor(goalId);
-        if (taskId > 0) {
+        if (taskId > 0)
             goalEditor.navigateToTask(taskId, false);
-        }
     }
 
     function openEditor(goalId) {
@@ -51,6 +61,7 @@ Item {
     function rebuildGroups() {
         if (!root.goalModel)
             return;
+
         var createdList = [];
         var activeList = [];
         var completedList = [];
@@ -89,55 +100,39 @@ Item {
         }
 
         var sections = [];
-
-        if (root.showActive) {
+        if (root.showActive)
             sections.push({
                 key: "active",
                 label: "Активные",
                 items: Theme.sortGoals(activeList, root.sortMode, root.sortAscending)
             });
-        }
-        if (root.showCreated) {
+        if (root.showCreated)
             sections.push({
                 key: "created",
                 label: "Созданные",
                 items: Theme.sortGoals(createdList, root.sortMode, root.sortAscending)
             });
-        }
-        if (root.showCompleted) {
+        if (root.showCompleted)
             sections.push({
                 key: "completed",
                 label: "Завершённые",
                 items: Theme.sortGoals(completedList, root.sortMode, root.sortAscending)
             });
-        }
-        if (root.showCancelled) {
+        if (root.showCancelled)
             sections.push({
                 key: "cancelled",
                 label: "Отменённые",
                 items: Theme.sortGoals(cancelledList, root.sortMode, root.sortAscending)
             });
-        }
-        if (root.showArchived) {
+        if (root.showArchived)
             sections.push({
                 key: "archived",
                 label: "Архивированные",
                 items: Theme.sortGoals(archivedList, root.sortMode, root.sortAscending)
             });
-        }
 
         root.groupedSections = sections;
     }
-
-    Component.onCompleted: rebuildGroups()
-    onGoalModelChanged: rebuildGroups()
-    onShowCreatedChanged: rebuildGroups()
-    onShowActiveChanged: rebuildGroups()
-    onShowCompletedChanged: rebuildGroups()
-    onShowCancelledChanged: rebuildGroups()
-    onShowArchivedChanged: rebuildGroups()
-    onSortModeChanged: rebuildGroups()
-    onSortAscendingChanged: rebuildGroups()
 
     Connections {
         target: root.goalModel
@@ -153,9 +148,12 @@ Item {
 
     AppPage {
         id: listPage
+
         anchors.fill: parent
         opacity: !root.editorOpen ? 1 : 0
         visible: opacity > 0
+        title: "Цели"
+        subTitle: "Управление целями, статусами и этапами достижения"
 
         Behavior on opacity {
             NumberAnimation {
@@ -163,9 +161,6 @@ Item {
                 easing.type: Easing.OutCubic
             }
         }
-
-        title: "Цели"
-        subTitle: "Управление целями, статусами и этапами достижения"
 
         headerActions: But {
             text: "+ Создать цель"
@@ -232,10 +227,10 @@ Item {
             model: root.groupedSections
 
             delegate: ColumnLayout {
+                property var sectionItems: modelData.items
+
                 Layout.fillWidth: true
                 spacing: Theme.px(12)
-
-                readonly property var sectionItems: modelData.items
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -318,23 +313,22 @@ Item {
 
     GoalEditor {
         id: goalEditor
+
         anchors.fill: parent
         goalModel: root.goalModel
         goalId: root.selectedGoalId
-
+        opacity: root.editorOpen ? 1 : 0
+        visible: opacity > 0
         onGoalCreated: function (newId) {
             root.selectedGoalId = newId;
         }
+        onBackRequested: root.closeEditor()
 
-        opacity: root.editorOpen ? 1 : 0
-        visible: opacity > 0
         Behavior on opacity {
             NumberAnimation {
                 duration: 200
                 easing.type: Easing.OutCubic
             }
         }
-
-        onBackRequested: root.closeEditor()
     }
 }

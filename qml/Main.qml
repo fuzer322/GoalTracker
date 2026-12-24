@@ -5,22 +5,38 @@ import GoalTracker
 
 ApplicationWindow {
     id: app
-    Component.onCompleted: ReminderManager.start()
 
     width: SettingsManager.windowWidth
     height: SettingsManager.windowHeight
     visible: true
     title: "GoalTracker"
-
     color: Theme.background
+    minimumWidth: sideBar.minExpandedWidth + Theme.px(800)
+    minimumHeight: Math.max(sideBar.implicitHeight + Theme.px(24), Theme.px(600))
+
+    Component.onCompleted: ReminderManager.start()
+
     Behavior on color {
         ColorAnimation {
             duration: 150
         }
     }
 
+    onWidthChanged: {
+        sideBar.maxExpandedWidth = Math.max(sideBar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35));
+        saveWindowTimer.restart();
+    }
+
+    onHeightChanged: saveWindowTimer.restart()
+
+    onClosing: function (close) {
+        close.accepted = false;
+        exitDialog.open();
+    }
+
     Timer {
         id: saveWindowTimer
+
         interval: 400
         onTriggered: {
             if (app.visibility === Window.Windowed) {
@@ -31,14 +47,17 @@ ApplicationWindow {
         }
     }
 
-    onWidthChanged: {
-        sideBar.maxExpandedWidth = Math.max(sideBar.minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35));
-        saveWindowTimer.restart();
-    }
-    onHeightChanged: saveWindowTimer.restart()
+    Timer {
+        id: congratsTimer
 
-    minimumWidth: sideBar.minExpandedWidth + Theme.px(800)
-    minimumHeight: Math.max(sideBar.implicitHeight + Theme.px(24), Theme.px(600))
+        property string targetTitle: ""
+
+        interval: 200
+        onTriggered: {
+            goalCompletedDialog.goalTitle = targetTitle;
+            goalCompletedDialog.open();
+        }
+    }
 
     GoalModel {
         id: sharedGoalModel
@@ -46,6 +65,7 @@ ApplicationWindow {
 
     ConfirmDialog {
         id: exitDialog
+
         dialogTitle: "Выход"
         message: "Вы действительно хотите выйти из приложения?"
         confirmText: "Выйти"
@@ -64,26 +84,9 @@ ApplicationWindow {
         id: goalCompletedDialog
     }
 
-    Timer {
-        id: congratsTimer
-        interval: 200
-        property string targetTitle: ""
-        onTriggered: {
-            goalCompletedDialog.goalTitle = targetTitle;
-            goalCompletedDialog.open();
-        }
-    }
-
-    Connections {
-        target: DatabaseManager
-        function onGoalCompleted(goalId, goalTitle) {
-            congratsTimer.targetTitle = goalTitle;
-            congratsTimer.restart();
-        }
-    }
-
     TaskReminderDialog {
         id: taskReminderDialog
+
         onOpenTaskRequested: function (goalId, taskId) {
             pageStack.currentIndex = 2;
             goalsPage.openGoalAndTask(goalId, taskId);
@@ -91,7 +94,21 @@ ApplicationWindow {
     }
 
     Connections {
+        target: DatabaseManager
+
+        function onGoalCompleted(goalId, goalTitle) {
+            congratsTimer.targetTitle = goalTitle;
+            congratsTimer.restart();
+        }
+
+        function onOperationFailed(message) {
+            Theme.showToast(message, "warning");
+        }
+    }
+
+    Connections {
         target: ReminderManager
+
         function onReminderTriggered(taskId, goalId, taskTitle, goalTitle, deadline) {
             taskReminderDialog.taskId = taskId;
             taskReminderDialog.goalId = goalId;
@@ -102,32 +119,29 @@ ApplicationWindow {
         }
     }
 
-    onClosing: function (close) {
-        close.accepted = false;
-        exitDialog.open();
-    }
-
     Item {
         id: sceneRoot
+
         anchors.fill: parent
 
         RowLayout {
             id: main
+
             anchors.fill: parent
             anchors.margins: Theme.px(12)
             spacing: Theme.px(8)
 
             Sidebar {
                 id: sideBar
+
                 Layout.fillHeight: true
                 goalModel: sharedGoalModel
                 selectedGoalId: goalsPage.selectedGoalId
                 currentIndex: pageStack.currentIndex
                 collapsed: SettingsManager.sidebarCollapsed
-                onCollapsedChanged: saveWindowTimer.restart()
                 navigationLocked: goalsPage.isEditingGoal
-
                 maxExpandedWidth: Math.max(minExpandedWidth, Math.min(Theme.px(280), app.width * 0.35))
+                onCollapsedChanged: saveWindowTimer.restart()
 
                 onPageSelected: function (targetIdx) {
                     if (goalsPage.isEditingGoal)
@@ -165,6 +179,7 @@ ApplicationWindow {
 
             StackLayout {
                 id: pageStack
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 currentIndex: SettingsManager.startPage
@@ -176,18 +191,18 @@ ApplicationWindow {
 
                 Connections {
                     target: pageStack
+
                     function onCurrentIndexChanged() {
                         sideBar.currentIndex = pageStack.currentIndex;
-                        if (pageStack.currentIndex !== 2) {
+                        if (pageStack.currentIndex !== 2)
                             goalsPage.closeEditor();
-                        }
                     }
                 }
 
                 Dashboard {
                     goalModel: sharedGoalModel
-
                     opacity: pageStack.currentIndex === 0 ? 1 : 0
+
                     Behavior on opacity {
                         NumberAnimation {
                             duration: 200
@@ -203,11 +218,12 @@ ApplicationWindow {
 
                 Item {
                     id: calendarStack
-                    clip: true
 
                     property bool weekMode: false
 
+                    clip: true
                     opacity: pageStack.currentIndex === 1 ? 1 : 0
+
                     Behavior on opacity {
                         NumberAnimation {
                             duration: 200
@@ -217,11 +233,12 @@ ApplicationWindow {
 
                     Calendar {
                         id: monthCalendarPage
+
                         anchors.fill: parent
                         goalModel: sharedGoalModel
-
                         opacity: calendarStack.weekMode ? 0 : 1
                         visible: opacity > 0
+
                         Behavior on opacity {
                             NumberAnimation {
                                 duration: 200
@@ -242,11 +259,12 @@ ApplicationWindow {
 
                     WeekCalendar {
                         id: weekCalendarPage
+
                         anchors.fill: parent
                         calendarData: monthCalendarPage
-
                         opacity: calendarStack.weekMode ? 1 : 0
                         visible: opacity > 0
+
                         Behavior on opacity {
                             NumberAnimation {
                                 duration: 200
@@ -268,11 +286,11 @@ ApplicationWindow {
 
                 Goals {
                     id: goalsPage
-                    goalModel: sharedGoalModel
 
+                    goalModel: sharedGoalModel
+                    opacity: pageStack.currentIndex === 2 ? 1 : 0
                     onIsEditingGoalChanged: ReminderManager.setEditingGoal(isEditingGoal)
 
-                    opacity: pageStack.currentIndex === 2 ? 1 : 0
                     Behavior on opacity {
                         NumberAnimation {
                             duration: 200
@@ -283,10 +301,12 @@ ApplicationWindow {
 
                 Item {
                     id: settingsStack
-                    property int currentIndex: 0
-                    clip: true
 
+                    property int currentIndex: 0
+
+                    clip: true
                     opacity: pageStack.currentIndex === 3 ? 1 : 0
+
                     Behavior on opacity {
                         NumberAnimation {
                             duration: 200
@@ -296,18 +316,18 @@ ApplicationWindow {
 
                     Connections {
                         target: pageStack
+
                         function onCurrentIndexChanged() {
-                            if (pageStack.currentIndex !== 3) {
+                            if (pageStack.currentIndex !== 3)
                                 settingsStack.currentIndex = 0;
-                            }
                         }
                     }
 
                     Settings {
                         anchors.fill: parent
-
                         opacity: settingsStack.currentIndex === 0 ? 1 : 0
                         visible: opacity > 0
+
                         Behavior on opacity {
                             NumberAnimation {
                                 duration: 200
@@ -315,16 +335,14 @@ ApplicationWindow {
                             }
                         }
 
-                        onOpenThemesRequested: {
-                            settingsStack.currentIndex = 1;
-                        }
+                        onOpenThemesRequested: settingsStack.currentIndex = 1
                     }
 
                     ThemesPage {
                         anchors.fill: parent
-
                         opacity: settingsStack.currentIndex === 1 ? 1 : 0
                         visible: opacity > 0
+
                         Behavior on opacity {
                             NumberAnimation {
                                 duration: 200
@@ -332,9 +350,7 @@ ApplicationWindow {
                             }
                         }
 
-                        onBackRequested: {
-                            settingsStack.currentIndex = 0;
-                        }
+                        onBackRequested: settingsStack.currentIndex = 0
                     }
                 }
             }
@@ -343,6 +359,7 @@ ApplicationWindow {
 
     MultiEffect {
         id: blurEffect
+
         anchors.fill: sceneRoot
         source: sceneRoot
         opacity: blur > 0.001 ? 1.0 : 0.0
@@ -360,6 +377,7 @@ ApplicationWindow {
 
     ToastNotification {
         id: globalToast
+
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.px(22)

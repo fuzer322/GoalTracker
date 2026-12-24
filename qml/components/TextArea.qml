@@ -1,3 +1,4 @@
+import QtQuick
 import QtQuick.Controls as QQC
 import GoalTracker
 
@@ -22,6 +23,7 @@ QQC.ScrollView {
 
     QQC.TextArea {
         id: area
+
         wrapMode: TextEdit.Wrap
         padding: Theme.px(12)
         font.pixelSize: Theme.px(13)

@@ -1,3 +1,4 @@
+import QtQuick
 import QtQuick.Controls as QQC
 import GoalTracker
 
@@ -36,8 +37,8 @@ QQC.Slider {
         color: root.pressed ? Qt.darker(Theme.accent, 1.1) : Theme.accent
         border.width: Theme.px(2)
         border.color: Theme.surface
-
         scale: root.hovered || root.pressed ? 1.12 : 1.0
+
         Behavior on scale {
             NumberAnimation {
                 duration: 120

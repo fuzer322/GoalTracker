@@ -1,3 +1,5 @@
+import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 ColumnLayout {
@@ -14,9 +16,6 @@ ColumnLayout {
         }
         return -1;
     }
-
-    spacing: Theme.px(4)
-
     readonly property var summary: {
         var list = root.tasks || [];
         var lastDone = null;
@@ -42,6 +41,8 @@ ColumnLayout {
             remainingCount: Math.max(0, activeList.length - 2)
         };
     }
+
+    spacing: Theme.px(4)
 
     ColumnLayout {
         visible: root.compact && (root.tasks || []).length > 0
@@ -132,11 +133,11 @@ ColumnLayout {
             model: root.tasks
 
             delegate: RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.px(6)
-
                 readonly property bool isDone: Boolean(modelData.isCompleted)
                 readonly property bool isCurrent: !isDone && (index === root.firstActiveIndex)
+
+                Layout.fillWidth: true
+                spacing: Theme.px(6)
 
                 Label {
                     text: (index + 1) + ". " + modelData.title

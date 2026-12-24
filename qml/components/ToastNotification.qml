@@ -13,20 +13,6 @@ Surface {
     readonly property color accentColor: kind === "success" ? Theme.completed : (kind === "info" ? Theme.accent : Theme.deadline)
     readonly property color textAccentColor: Theme.textSafe(accentColor)
 
-    function show(msg, msgKind) {
-        lifeAnim.stop();
-        root.message = msg;
-        root.kind = msgKind || "warning";
-        root.timeLeftRatio = 1.0;
-        root.shown = true;
-        lifeAnim.restart();
-    }
-
-    function hide() {
-        lifeAnim.stop();
-        root.shown = false;
-    }
-
     width: Math.min(parent ? parent.width - Theme.px(32) : Theme.px(460), Math.max(Theme.px(260), rowLayout.implicitWidth + Theme.px(28)))
     height: rowLayout.implicitHeight + Theme.px(22)
     radius: Theme.px(12)
@@ -34,12 +20,12 @@ Surface {
     border.width: Theme.px(1)
     border.color: Theme.border
     clip: true
-
     opacity: root.shown ? 1.0 : 0.0
     visible: opacity > 0.01
 
     transform: Translate {
         y: root.shown ? 0 : Theme.px(28)
+
         Behavior on y {
             NumberAnimation {
                 duration: 240
@@ -56,8 +42,23 @@ Surface {
         }
     }
 
+    function show(msg, msgKind) {
+        lifeAnim.stop();
+        root.message = msg;
+        root.kind = msgKind || "warning";
+        root.timeLeftRatio = 1.0;
+        root.shown = true;
+        lifeAnim.restart();
+    }
+
+    function hide() {
+        lifeAnim.stop();
+        root.shown = false;
+    }
+
     NumberAnimation {
         id: lifeAnim
+
         target: root
         property: "timeLeftRatio"
         from: 1.0
@@ -68,6 +69,7 @@ Surface {
 
     Connections {
         target: Theme
+
         function onToastRequested(msg, msgKind) {
             root.show(msg, msgKind);
         }
@@ -75,6 +77,7 @@ Surface {
 
     RowLayout {
         id: rowLayout
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top

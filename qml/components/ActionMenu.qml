@@ -29,6 +29,7 @@ QQC.Popup {
             duration: 140
             easing.type: Easing.OutCubic
         }
+
         NumberAnimation {
             property: "y"
             from: root.anchorHeight - Theme.px(4)
@@ -55,11 +56,11 @@ QQC.Popup {
             model: root.items
 
             delegate: ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theme.px(3)
-
                 readonly property bool isDanger: Boolean(modelData.danger)
                 readonly property string iconSource: modelData.icon || ""
+
+                Layout.fillWidth: true
+                spacing: Theme.px(3)
 
                 Surface {
                     visible: isDanger
@@ -71,8 +72,14 @@ QQC.Popup {
 
                 QQC.AbstractButton {
                     id: menuItemBtn
+
                     Layout.fillWidth: true
                     implicitHeight: Theme.px(33)
+
+                    onClicked: {
+                        root.close();
+                        root.triggered(modelData);
+                    }
 
                     HoverHandler {
                         cursorShape: Qt.PointingHandCursor
@@ -104,11 +111,6 @@ QQC.Popup {
                             color: isDanger ? Theme.dangerText : Theme.fontColor
                             verticalAlignment: Text.AlignVCenter
                         }
-                    }
-
-                    onClicked: {
-                        root.close();
-                        root.triggered(modelData);
                     }
                 }
             }

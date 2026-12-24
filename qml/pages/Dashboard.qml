@@ -1,42 +1,14 @@
+import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 AppPage {
     id: root
-    title: "Дашборд"
-    subTitle: "Сводка и динамика достижения активных целей"
-
-    headerActions: RowLayout {
-        spacing: Theme.px(8)
-
-        But {
-            text: "Тест напоминания"
-            onClicked: ReminderManager.triggerTestReminder()
-        }
-
-        But {
-            text: "Заполнить данными"
-            onClicked: seedConfirmDialog.open()
-        }
-    }
-
-    ConfirmDialog {
-        id: seedConfirmDialog
-        dialogTitle: "Заполнение тестовыми данными"
-        message: "Все текущие цели и задачи будут удалены и заменены демонстрационным набором из 8 целей. Продолжить?"
-        confirmText: "Заменить"
-        onConfirmed: {
-            DatabaseManager.seedDemoData();
-            Theme.showToast("Демонстрационные цели успешно загружены.", "success");
-        }
-    }
 
     property var goalModel
-    signal openGoalRequested(int goalId, int taskId)
-
     property int selectedGoalFilterId: -1
     property int sortMode: 0
     property bool sortAscending: true
-
     property var activeGoals: []
     property var filteredGoals: []
     property var goalFilterOptions: [
@@ -45,15 +17,26 @@ AppPage {
             title: "Все активные цели"
         }
     ]
-
     property int avgProgress: 0
     property var nearestItem: null
     property int weekTasksTotal: 0
     property int weekTasksDone: 0
 
+    signal openGoalRequested(int goalId, int taskId)
+
+    title: "Дашборд"
+    subTitle: "Сводка и динамика достижения активных целей"
+
+    Component.onCompleted: rebuildDashboard()
+    onGoalModelChanged: rebuildDashboard()
+    onSelectedGoalFilterIdChanged: applyFiltersAndSort()
+    onSortModeChanged: applyFiltersAndSort()
+    onSortAscendingChanged: applyFiltersAndSort()
+
     function rebuildDashboard() {
         if (!root.goalModel)
             return;
+
         var allActive = [];
         var filterOpts = [
             {
@@ -75,10 +58,11 @@ AppPage {
         for (var i = 0; i < count; i++) {
             var idx = root.goalModel.index(i, 0);
             var status = root.goalModel.data(idx, GoalModel.StatusRole);
-            var isArchived = root.goalModel.data(idx, GoalModel.IsArchivedRole);
+            var isArchived = Boolean(root.goalModel.data(idx, GoalModel.IsArchivedRole));
 
             if (status !== "Активна" || isArchived)
                 continue;
+
             var g = {
                 id: root.goalModel.data(idx, GoalModel.IdRole),
                 title: root.goalModel.data(idx, GoalModel.TitleRole),
@@ -114,6 +98,7 @@ AppPage {
                 var tDate = Theme.parseDate(t.deadline);
                 if (!tDate)
                     continue;
+
                 if (!t.isCompleted && (!bestNearest || tDate < bestNearest.date)) {
                     bestNearest = {
                         goalId: g.id,
@@ -155,21 +140,39 @@ AppPage {
 
     function applyFiltersAndSort() {
         var list = root.activeGoals;
-
         if (root.selectedGoalFilterId !== -1) {
             list = list.filter(function (item) {
                 return item.id === root.selectedGoalFilterId;
             });
         }
-
         root.filteredGoals = Theme.sortGoals(list, root.sortMode, root.sortAscending);
     }
 
-    Component.onCompleted: rebuildDashboard()
-    onGoalModelChanged: rebuildDashboard()
-    onSelectedGoalFilterIdChanged: applyFiltersAndSort()
-    onSortModeChanged: applyFiltersAndSort()
-    onSortAscendingChanged: applyFiltersAndSort()
+    headerActions: RowLayout {
+        spacing: Theme.px(8)
+
+        But {
+            text: "Тест напоминания"
+            onClicked: ReminderManager.triggerTestReminder()
+        }
+
+        But {
+            text: "Заполнить данными"
+            onClicked: seedConfirmDialog.open()
+        }
+    }
+
+    ConfirmDialog {
+        id: seedConfirmDialog
+
+        dialogTitle: "Заполнение тестовыми данными"
+        message: "Все текущие цели и задачи будут удалены и заменены демонстрационным набором. Продолжить?"
+        confirmText: "Заменить"
+        onConfirmed: {
+            DatabaseManager.seedDemoData();
+            Theme.showToast("Демонстрационные цели загружены.", "success");
+        }
+    }
 
     Connections {
         target: root.goalModel
@@ -242,17 +245,17 @@ AppPage {
 
         SectionCard {
             id: nearestCard
+
+            property int daysLeft: root.nearestItem ? Math.ceil((root.nearestItem.date - new Date()) / (1000 * 60 * 60 * 24)) : 0
+
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             clickable: root.nearestItem !== null
-
             onClicked: {
                 if (root.nearestItem)
                     root.openGoalRequested(root.nearestItem.goalId, root.nearestItem.taskId || -1);
             }
-
-            readonly property int daysLeft: root.nearestItem ? Math.ceil((root.nearestItem.date - new Date()) / (1000 * 60 * 60 * 24)) : 0
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -304,10 +307,13 @@ AppPage {
             }
         }
     }
+
     SectionCard {
         id: weekCard
+
+        property real weekRatio: root.weekTasksTotal > 0 ? (root.weekTasksDone / root.weekTasksTotal) : 0.0
+
         Layout.fillWidth: true
-        readonly property real weekRatio: root.weekTasksTotal > 0 ? (root.weekTasksDone / root.weekTasksTotal) : 0.0
 
         RowLayout {
             Layout.fillWidth: true
@@ -368,6 +374,7 @@ AppPage {
 
         ComboBox {
             id: goalFilterCombo
+
             Layout.fillWidth: true
             Layout.minimumWidth: Theme.px(140)
             model: root.goalFilterOptions
@@ -420,7 +427,7 @@ AppPage {
             }
 
             Label {
-                text: "В статистике отображаются только цели со статусом «Активна». Выберите цель на вкладке «Цели» и переведите её в статус «Активна»."
+                text: "В отчёте отображаются только цели со статусом «Активна». Выберите цель на вкладке «Цели» и добавьте этапы или возобновите её."
                 font.pixelSize: Theme.px(12)
                 color: Theme.textSecondary
                 wrapMode: Text.WordWrap

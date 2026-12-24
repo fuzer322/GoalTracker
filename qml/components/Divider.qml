@@ -1,3 +1,5 @@
+import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 Item {
@@ -19,13 +21,14 @@ Item {
 
     MouseArea {
         id: dividerArea
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.SplitHCursor
 
         property real pressGlobalX: 0
         property real pressStartWidth: 0
         readonly property real snapThreshold: Theme.px(125)
+
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.SplitHCursor
 
         onPressed: function (mouse) {
             pressGlobalX = mapToItem(root.windowRef, mouse.x, 0).x;

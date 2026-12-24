@@ -1,3 +1,4 @@
+import QtQuick
 import GoalTracker
 
 TextField {
@@ -5,8 +6,8 @@ TextField {
 
     property bool allowEmpty: false
     property bool hasError: false
-    readonly property string maskTemplate: "ДД.ММ.ГГГГ ЧЧ:ММ"
 
+    readonly property string maskTemplate: "ДД.ММ.ГГГГ ЧЧ:ММ"
     readonly property var parsedDate: {
         var trimmed = root.text.trim();
         if (trimmed === "")
@@ -28,35 +29,10 @@ TextField {
             return null;
         return dt;
     }
-
     readonly property bool isValid: (root.allowEmpty && root.text.trim() === "") || root.parsedDate !== null
 
     placeholderText: ""
     maximumLength: 16
-
-    background: Surface {
-        radius: Theme.px(8)
-        color: Theme.elevated
-        border.width: Theme.px(2)
-        border.color: (!root.isValid || root.hasError) ? Theme.danger : (root.activeFocus ? Theme.accent : (root.hovered ? Theme.textSecondary : Theme.border))
-    }
-
-    Label {
-        anchors.fill: parent
-        leftPadding: root.leftPadding
-        rightPadding: root.rightPadding
-        verticalAlignment: Text.AlignVCenter
-        font: root.font
-        textFormat: Text.RichText
-        visible: root.text.length < root.maskTemplate.length
-
-        text: {
-            var typed = root.text;
-            var rest = root.maskTemplate.slice(typed.length);
-            var escapedTyped = typed.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            return "<span style='color: transparent;'>" + escapedTyped + "</span>" + "<span style='color: " + Qt.alpha(Theme.textSecondary, 0.55) + ";'>" + rest + "</span>";
-        }
-    }
 
     onTextEdited: {
         var oldCursor = cursorPosition;
@@ -87,9 +63,32 @@ TextField {
                 newCursor++;
         }
 
-        if (text !== out) {
+        if (text !== out)
             text = out;
-        }
         cursorPosition = Math.min(out.length, newCursor);
+    }
+
+    background: Surface {
+        radius: Theme.px(8)
+        color: Theme.elevated
+        border.width: Theme.px(2)
+        border.color: (!root.isValid || root.hasError) ? Theme.danger : (root.activeFocus ? Theme.accent : (root.hovered ? Theme.textSecondary : Theme.border))
+    }
+
+    Label {
+        anchors.fill: parent
+        leftPadding: root.leftPadding
+        rightPadding: root.rightPadding
+        verticalAlignment: Text.AlignVCenter
+        font: root.font
+        textFormat: Text.RichText
+        visible: root.text.length < root.maskTemplate.length
+
+        text: {
+            var typed = root.text;
+            var rest = root.maskTemplate.slice(typed.length);
+            var escapedTyped = typed.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            return "<span style='color: transparent;'>" + escapedTyped + "</span>" + "<span style='color: " + Qt.alpha(Theme.textSecondary, 0.55) + ";'>" + rest + "</span>";
+        }
     }
 }

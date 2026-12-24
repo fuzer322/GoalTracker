@@ -4,8 +4,10 @@ import GoalTracker
 
 Surface {
     id: root
+
     property var taskEvent: ({})
     property bool compact: false
+
     signal clicked
 
     radius: Theme.px(8)
@@ -13,16 +15,8 @@ Surface {
     border.width: Theme.px(1)
     border.color: cardArea.containsMouse ? Theme.accent : (taskEvent.isCurrent ? Qt.alpha(Theme.accent, 0.55) : Theme.border)
     implicitHeight: cardRow.implicitHeight + Theme.px(14)
-
-    MouseArea {
-        id: cardArea
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
-    }
-
     scale: cardArea.pressed ? 0.985 : 1.0
+
     Behavior on scale {
         NumberAnimation {
             duration: 100
@@ -30,8 +24,18 @@ Surface {
         }
     }
 
+    MouseArea {
+        id: cardArea
+
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.clicked()
+    }
+
     RowLayout {
         id: cardRow
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter

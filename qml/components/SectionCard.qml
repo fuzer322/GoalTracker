@@ -1,3 +1,5 @@
+import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 Surface {
@@ -7,9 +9,9 @@ Surface {
     property string subTitle: ""
     property bool clickable: false
 
-    signal clicked
-
     default property alias content: contentCol.data
+
+    signal clicked
 
     clip: true
     radius: Theme.px(10)
@@ -17,20 +19,8 @@ Surface {
     border.width: Theme.px(1)
     border.color: root.clickable && hoverHandler.hovered ? Theme.accent : Theme.border
     implicitHeight: mainCol.implicitHeight + Theme.px(32)
-
-    HoverHandler {
-        id: hoverHandler
-        enabled: root.clickable
-        cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
-    }
-
-    TapHandler {
-        id: cardTap
-        enabled: root.clickable
-        onTapped: root.clicked()
-    }
-
     scale: root.clickable && cardTap.pressed ? 0.985 : 1.0
+
     Behavior on scale {
         NumberAnimation {
             duration: 110
@@ -38,8 +28,23 @@ Surface {
         }
     }
 
+    HoverHandler {
+        id: hoverHandler
+
+        enabled: root.clickable
+        cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
+    }
+
+    TapHandler {
+        id: cardTap
+
+        enabled: root.clickable
+        onTapped: root.clicked()
+    }
+
     ColumnLayout {
         id: mainCol
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -73,6 +78,7 @@ Surface {
 
         ColumnLayout {
             id: contentCol
+
             Layout.fillWidth: true
             spacing: Theme.px(12)
         }

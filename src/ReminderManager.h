@@ -27,10 +27,8 @@ class ReminderManager : public QObject {
     }
 
     Q_INVOKABLE void start();
-
     Q_INVOKABLE void setDialogActive(bool active);
     Q_INVOKABLE void setEditingGoal(bool editing);
-
     Q_INVOKABLE void checkNow();
     Q_INVOKABLE QString postponeTask(int taskId, int addMinutes);
     Q_INVOKABLE bool canCompleteTask(int taskId);

@@ -13,7 +13,7 @@
 SettingsManager::SettingsManager(QObject* parent) : QObject(parent) { loadSettings(); }
 
 QString SettingsManager::getAppFolder() const {
-    QString dirPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    const QString dirPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir dir(dirPath);
     if (!dir.exists()) {
         dir.mkpath(".");
@@ -99,35 +99,33 @@ void SettingsManager::loadSettings() {
 
     QFile file(getAppFolder() + "/settings.json");
     if (!file.open(QIODevice::ReadOnly)) return;
-    QByteArray data = file.readAll();
+    const QByteArray data = file.readAll();
     file.close();
 
-    QJsonDocument doc = QJsonDocument::fromJson(data);
-    if (doc.isObject()) {
-        QJsonObject obj = doc.object();
-        if (obj.contains("themeName") && obj["themeName"].isString()) m_themeName = obj["themeName"].toString();
-        if (obj.contains("startPage") && obj["startPage"].isDouble()) m_startPage = obj["startPage"].toInt();
-        if (obj.contains("windowScale") && obj["windowScale"].isDouble()) m_windowScale = obj["windowScale"].toDouble();
-        if (obj.contains("notifications") && obj["notifications"].isBool())
-            m_notifications = obj["notifications"].toBool();
-        if (obj.contains("reminderIndex") && obj["reminderIndex"].isDouble())
-            m_reminderIndex = obj["reminderIndex"].toInt();
-        if (obj.contains("filterActive") && obj["filterActive"].isBool()) m_filterActive = obj["filterActive"].toBool();
-        if (obj.contains("filterCreated") && obj["filterCreated"].isBool())
-            m_filterCreated = obj["filterCreated"].toBool();
-        if (obj.contains("filterCompleted") && obj["filterCompleted"].isBool())
-            m_filterCompleted = obj["filterCompleted"].toBool();
-        if (obj.contains("filterCancelled") && obj["filterCancelled"].isBool())
-            m_filterCancelled = obj["filterCancelled"].toBool();
-        if (obj.contains("filterArchived") && obj["filterArchived"].isBool())
-            m_filterArchived = obj["filterArchived"].toBool();
-        if (obj.contains("windowWidth") && obj["windowWidth"].isDouble())
-            m_windowWidth = qMax(600, obj["windowWidth"].toInt());
-        if (obj.contains("windowHeight") && obj["windowHeight"].isDouble())
-            m_windowHeight = qMax(450, obj["windowHeight"].toInt());
-        if (obj.contains("sidebarCollapsed") && obj["sidebarCollapsed"].isBool())
-            m_sidebarCollapsed = obj["sidebarCollapsed"].toBool();
-    }
+    const QJsonDocument doc = QJsonDocument::fromJson(data);
+    if (!doc.isObject()) return;
+
+    const QJsonObject obj = doc.object();
+    if (obj.contains("themeName") && obj["themeName"].isString()) m_themeName = obj["themeName"].toString();
+    if (obj.contains("startPage") && obj["startPage"].isDouble()) m_startPage = obj["startPage"].toInt();
+    if (obj.contains("windowScale") && obj["windowScale"].isDouble()) m_windowScale = obj["windowScale"].toDouble();
+    if (obj.contains("notifications") && obj["notifications"].isBool()) m_notifications = obj["notifications"].toBool();
+    if (obj.contains("reminderIndex") && obj["reminderIndex"].isDouble())
+        m_reminderIndex = obj["reminderIndex"].toInt();
+    if (obj.contains("filterActive") && obj["filterActive"].isBool()) m_filterActive = obj["filterActive"].toBool();
+    if (obj.contains("filterCreated") && obj["filterCreated"].isBool()) m_filterCreated = obj["filterCreated"].toBool();
+    if (obj.contains("filterCompleted") && obj["filterCompleted"].isBool())
+        m_filterCompleted = obj["filterCompleted"].toBool();
+    if (obj.contains("filterCancelled") && obj["filterCancelled"].isBool())
+        m_filterCancelled = obj["filterCancelled"].toBool();
+    if (obj.contains("filterArchived") && obj["filterArchived"].isBool())
+        m_filterArchived = obj["filterArchived"].toBool();
+    if (obj.contains("windowWidth") && obj["windowWidth"].isDouble())
+        m_windowWidth = qMax(600, obj["windowWidth"].toInt());
+    if (obj.contains("windowHeight") && obj["windowHeight"].isDouble())
+        m_windowHeight = qMax(450, obj["windowHeight"].toInt());
+    if (obj.contains("sidebarCollapsed") && obj["sidebarCollapsed"].isBool())
+        m_sidebarCollapsed = obj["sidebarCollapsed"].toBool();
 }
 
 void SettingsManager::saveSettings() {
@@ -146,9 +144,8 @@ void SettingsManager::saveSettings() {
     obj["windowHeight"] = m_windowHeight;
     obj["sidebarCollapsed"] = m_sidebarCollapsed;
 
-    QJsonDocument doc(obj);
+    const QJsonDocument doc(obj);
     QFile file(getAppFolder() + "/settings.json");
-
     if (file.open(QIODevice::WriteOnly)) {
         file.write(doc.toJson());
         file.close();
@@ -248,21 +245,21 @@ void SettingsManager::saveWindowState(int w, int h, bool collapsed) {
 
 void SettingsManager::loadCustomThemes() {
     m_customThemes.clear();
-    QString themesPath = getAppFolder() + "/themes";
+    const QString themesPath = getAppFolder() + "/themes";
     QDir().mkpath(themesPath);
 
-    QDir themesDir(themesPath);
-    QStringList files = themesDir.entryList(QStringList() << "*.json", QDir::Files, QDir::Name);
+    const QDir themesDir(themesPath);
+    const QStringList files = themesDir.entryList(QStringList() << "*.json", QDir::Files, QDir::Name);
 
     for (const QString& fileName : files) {
         QFile file(themesDir.filePath(fileName));
         if (!file.open(QIODevice::ReadOnly)) continue;
 
-        QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
+        const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
         file.close();
 
         if (!doc.isObject()) continue;
-        QJsonObject obj = doc.object();
+        const QJsonObject obj = doc.object();
 
         QString themeName = obj["name"].toString().trimmed();
         if (themeName.isEmpty()) themeName = QFileInfo(fileName).baseName();
@@ -279,7 +276,7 @@ void SettingsManager::loadCustomThemes() {
 bool SettingsManager::saveCustomTheme(const QString& oldName, const QString& newName, const QString& backHex,
                                       const QString& surfaceHex, const QString& accentHex) {
     QString cleanNew = newName.trimmed();
-    QString cleanOld = oldName.trimmed();
+    const QString cleanOld = oldName.trimmed();
 
     static const QRegularExpression badChars("[\\\\/:*?\"<>|]");
     cleanNew.remove(badChars);
@@ -294,28 +291,32 @@ bool SettingsManager::saveCustomTheme(const QString& oldName, const QString& new
         }
     }
     for (const QVariant& item : m_customThemes) {
-        QString existingName = item.toMap()["name"].toString();
+        const QString existingName = item.toMap()["name"].toString();
         if (existingName.compare(cleanNew, Qt::CaseInsensitive) == 0 &&
             existingName.compare(cleanOld, Qt::CaseInsensitive) != 0) {
             return false;
         }
     }
-    QString themesPath = getAppFolder() + "/themes";
+
+    const QString themesPath = getAppFolder() + "/themes";
     QDir().mkpath(themesPath);
     if (!cleanOld.isEmpty() && cleanOld != cleanNew) {
         QFile::remove(themesPath + "/" + cleanOld + ".json");
     }
+
     QJsonObject obj;
     obj["name"] = cleanNew;
     obj["back"] = backHex.toLower();
     obj["surface"] = surfaceHex.toLower();
     obj["accent"] = accentHex.toLower();
+
     QFile file(themesPath + "/" + cleanNew + ".json");
     if (!file.open(QIODevice::WriteOnly)) {
         return false;
     }
     file.write(QJsonDocument(obj).toJson());
     file.close();
+
     loadCustomThemes();
     emit customThemesChanged();
     if (!cleanOld.isEmpty() && m_themeName == cleanOld && cleanOld != cleanNew) {
@@ -323,9 +324,10 @@ bool SettingsManager::saveCustomTheme(const QString& oldName, const QString& new
     }
     return true;
 }
+
 void SettingsManager::removeCustomTheme(const QString& name) {
-    QString themesPath = getAppFolder() + "/themes";
-    QString filePath = themesPath + "/" + name + ".json";
+    const QString themesPath = getAppFolder() + "/themes";
+    const QString filePath = themesPath + "/" + name + ".json";
     if (QFile::exists(filePath)) {
         QFile::remove(filePath);
     }
@@ -337,7 +339,7 @@ void SettingsManager::removeCustomTheme(const QString& name) {
 }
 
 void SettingsManager::openThemesFolder() {
-    QString themesPath = getAppFolder() + "/themes";
+    const QString themesPath = getAppFolder() + "/themes";
     QDir().mkpath(themesPath);
     QDesktopServices::openUrl(QUrl::fromLocalFile(themesPath));
 }

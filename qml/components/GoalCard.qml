@@ -1,3 +1,5 @@
+import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 SectionCard {

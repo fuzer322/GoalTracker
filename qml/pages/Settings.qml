@@ -1,11 +1,9 @@
+import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 AppPage {
     id: root
-    title: "Настройки"
-    subTitle: "Персонализация интерфейса и параметров уведомлений"
-
-    signal openThemesRequested
 
     readonly property var reminderOptions: [
         {
@@ -46,6 +44,11 @@ AppPage {
         }
     ]
 
+    signal openThemesRequested
+
+    title: "Настройки"
+    subTitle: "Персонализация интерфейса и параметров уведомлений"
+
     headerActions: But {
         text: "По умолчанию"
         onClicked: {
@@ -72,6 +75,7 @@ AppPage {
                     font.pixelSize: Theme.px(15)
                     font.weight: 600
                 }
+
                 Label {
                     text: "Выбор готовой палитры или создание своей"
                     font.pixelSize: Theme.px(12)
@@ -86,6 +90,7 @@ AppPage {
 
                 Repeater {
                     model: [Theme.background, Theme.surface, Theme.accent]
+
                     delegate: Surface {
                         width: Theme.px(14)
                         height: Theme.px(14)
@@ -205,23 +210,20 @@ AppPage {
 
             Slider {
                 id: scaleSlider
+
                 Layout.fillWidth: true
                 from: 75
                 to: 200
                 stepSize: 5
                 snapMode: Slider.SnapAlways
                 value: SettingsManager.windowScale * 100
-
                 onValueChanged: {
-                    if (!scaleSlider.pressed) {
+                    if (!scaleSlider.pressed)
                         SettingsManager.windowScale = value / 100.0;
-                    }
                 }
-
                 onPressedChanged: {
-                    if (!scaleSlider.pressed) {
+                    if (!scaleSlider.pressed)
                         SettingsManager.windowScale = scaleSlider.value / 100.0;
-                    }
                 }
             }
 
@@ -233,6 +235,7 @@ AppPage {
 
                 Label {
                     id: scaleLabel
+
                     anchors.centerIn: parent
                     text: Math.round(scaleSlider.value) + "%"
                     font.pixelSize: Theme.px(13)

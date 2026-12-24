@@ -1,3 +1,5 @@
+import QtQuick
+import QtQuick.Layouts
 import GoalTracker
 
 ColumnLayout {
@@ -7,9 +9,6 @@ ColumnLayout {
     property string goalDeadline: ""
     property var tasks: []
 
-    implicitWidth: Theme.px(200)
-    spacing: Theme.px(6)
-
     property color completedColor: Theme.completed
     property color warningColor: Theme.deadline
     property color dangerColor: Theme.danger
@@ -18,7 +17,6 @@ ColumnLayout {
     property var now: Theme.currentTime
     property var startDate: root.now
     property var endDate: root.now
-    onNowChanged: recalculate()
 
     property real taskProgress: 0.0
     property real timeProgress: 0.0
@@ -27,6 +25,15 @@ ColumnLayout {
     property string leftStatusText: ""
     property string rightStatusText: ""
     property color statusColor: root.completedColor
+
+    implicitWidth: Theme.px(200)
+    spacing: Theme.px(6)
+
+    Component.onCompleted: recalculate()
+    onNowChanged: recalculate()
+    onTasksChanged: recalculate()
+    onGoalStartDateChanged: recalculate()
+    onGoalDeadlineChanged: recalculate()
 
     function formatShortDate(d) {
         if (!d)
@@ -49,29 +56,25 @@ ColumnLayout {
             var task = list[i];
             var d = Theme.parseDate(task.deadline);
 
-            if (d && d < earliest) {
+            if (d && d < earliest)
                 earliest = d;
-            }
 
             if (task.isCompleted) {
                 completedCount++;
             } else if (d) {
                 var daysLeft = Math.ceil((d - root.now) / (1000 * 60 * 60 * 24));
                 if (daysLeft < 0) {
-                    if (!overdueTask || d < Theme.parseDate(overdueTask.deadline)) {
+                    if (!overdueTask || d < Theme.parseDate(overdueTask.deadline))
                         overdueTask = task;
-                    }
                 } else if (daysLeft <= 3) {
-                    if (!soonTask || d < Theme.parseDate(soonTask.deadline)) {
+                    if (!soonTask || d < Theme.parseDate(soonTask.deadline))
                         soonTask = task;
-                    }
                 }
             }
         }
 
-        if (earliest >= goalEnd) {
+        if (earliest >= goalEnd)
             earliest = root.now < goalEnd ? root.now : new Date(goalEnd.getTime() - 86400000);
-        }
 
         root.startDate = earliest;
         root.endDate = goalEnd;
@@ -112,11 +115,6 @@ ColumnLayout {
         }
     }
 
-    Component.onCompleted: recalculate()
-    onTasksChanged: recalculate()
-    onGoalStartDateChanged: recalculate()
-    onGoalDeadlineChanged: recalculate()
-
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.px(8)
@@ -149,6 +147,7 @@ ColumnLayout {
 
         Rectangle {
             id: track
+
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: Theme.px(6)
@@ -202,12 +201,14 @@ ColumnLayout {
             SequentialAnimation on opacity {
                 running: root.visible && root.timeProgress > 0.0 && root.timeProgress < 1.0
                 loops: Animation.Infinite
+
                 NumberAnimation {
                     from: 0.95
                     to: 0.45
                     duration: 1400
                     easing.type: Easing.InOutSine
                 }
+
                 NumberAnimation {
                     from: 0.45
                     to: 0.95

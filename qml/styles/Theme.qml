@@ -1,18 +1,14 @@
 pragma Singleton
+import QtQuick
 import GoalTracker
 
 QtObject {
     id: root
 
     property string currentTheme: SettingsManager.themeName
-
-    onCurrentThemeChanged: {
-        if (SettingsManager.themeName !== currentTheme) {
-            SettingsManager.themeName = currentTheme;
-        }
-    }
-
     property ThemePresets presets: ThemePresets {}
+    property int modalCount: 0
+    property var currentTime: new Date()
 
     readonly property var allThemes: {
         var map = {};
@@ -43,46 +39,34 @@ QtObject {
                 isCustom: true
             };
         }
-
         return map;
     }
 
     readonly property var colors: allThemes[currentTheme] || allThemes["light"]
-
     readonly property color background: colors.background
     readonly property color surface: colors.surface
     readonly property color accent: colors.accent
-
     readonly property bool isLight: surface.hslLightness > 0.5
-
     readonly property color fontColor: colors.fontColor ? colors.fontColor : (isColorLight(surface, 0.55) ? "#1f1f1e" : "#f1f5f9")
     readonly property color accentText: colors.accentText ? colors.accentText : (isColorLight(accent, 0.62) ? "#1f1f1e" : "#ffffff")
-
     readonly property color elevated: Qt.lighter(surface, isLight ? 1.03 : 1.25)
     readonly property color border: Qt.alpha(fontColor, 0.15)
     readonly property color textSecondary: Qt.alpha(fontColor, 0.6)
     readonly property color accentSoft: Qt.alpha(accent, 0.15)
-
     readonly property color completed: colors.completed || "#10b981"
     readonly property color deadline: colors.deadline || "#f59e0b"
     readonly property color danger: colors.danger || "#ef4444"
-
     readonly property color completedText: textSafe(completed)
     readonly property color deadlineText: textSafe(deadline)
     readonly property color dangerText: textSafe(danger)
-
-    property int modalCount: 0
-
-    property var currentTime: new Date()
-
-    property Timer clockTimer: Timer {
-        interval: 60000
-        running: true
-        repeat: true
-        onTriggered: root.currentTime = new Date()
-    }
+    readonly property real scale: SettingsManager.windowScale
 
     signal toastRequested(string message, string kind)
+
+    onCurrentThemeChanged: {
+        if (SettingsManager.themeName !== currentTheme)
+            SettingsManager.themeName = currentTheme;
+    }
 
     function isColorLight(c, t) {
         return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b > t;
@@ -96,7 +80,6 @@ QtObject {
         return isLight ? Qt.darker(c, 1.3) : c;
     }
 
-    readonly property real scale: SettingsManager.windowScale
     function px(sz) {
         return sz * scale;
     }
@@ -150,14 +133,20 @@ QtObject {
             if (sortMode === 0) {
                 var da = parseDate(a.deadline);
                 var db = parseDate(b.deadline);
-                var ta = da ? da.getTime() : 0;
-                var tb = db ? db.getTime() : 0;
-                return (ta - tb) * dir;
-            } else if (sortMode === 1) {
-                return (a.progress - b.progress) * dir;
-            } else {
-                return a.title.localeCompare(b.title) * dir;
+                return ((da ? da.getTime() : 0) - (db ? db.getTime() : 0)) * dir;
             }
+            if (sortMode === 1)
+                return (a.progress - b.progress) * dir;
+            return a.title.localeCompare(b.title) * dir;
         });
+    }
+
+    Timer {
+        id: clockTimer
+
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: root.currentTime = new Date()
     }
 }
